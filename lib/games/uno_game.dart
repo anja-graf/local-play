@@ -2,6 +2,7 @@
 import 'dart:math';
 
 enum RobotDifficulty { easy, medium, hard }
+
 enum UnoColor { red, yellow, green, blue, wild }
 
 class UnoCard {
@@ -12,8 +13,7 @@ class UnoCard {
 
   bool get isWild => color == UnoColor.wild;
 
-  bool get isAction =>
-      ['Skip', 'Reverse', '+2', '+4'].contains(value);
+  bool get isAction => ['Skip', 'Reverse', '+2', '+4'].contains(value);
 
   String get label => value;
 }
@@ -39,8 +39,13 @@ class UnoGame {
   int direction = 1;
 
   UnoColor activeColor = UnoColor.red;
+
   String? winner;
   String message = 'Game started';
+
+  // UNO announcement state.
+  int? unoPlayerIndex;
+  bool unoCalled = false;
 
   UnoGame(
     List<String> playerNames, {
@@ -70,10 +75,12 @@ class UnoGame {
 
     discardPile.add(firstCard);
     activeColor = firstCard.color;
+
     message = '${players[currentPlayer].name} starts';
   }
 
   UnoCard get topCard => discardPile.last;
+
   UnoPlayer get activePlayer => players[currentPlayer];
 
   void _createDeck() {
@@ -134,8 +141,55 @@ class UnoGame {
         card.value == topCard.value;
   }
 
+  // Player announces UNO.
+  void callUno(int playerIndex) {
+    if (unoPlayerIndex != playerIndex ||
+        unoCalled ||
+        winner != null) {
+      return;
+    }
+
+    unoCalled = true;
+    message = '${players[playerIndex].name} says UNO!';
+  }
+
+  // Another player catches someone who forgot UNO.
+  void catchUno(int catcherIndex) {
+    if (unoPlayerIndex == null ||
+        unoCalled ||
+        catcherIndex != currentPlayer ||
+        catcherIndex == unoPlayerIndex ||
+        winner != null) {
+      return;
+    }
+
+    final playerWhoForgot = players[unoPlayerIndex!];
+
+    for (var i = 0; i < 2; i++) {
+      try {
+        playerWhoForgot.hand.add(_drawFromPile());
+      } catch (_) {
+        break;
+      }
+    }
+
+    message =
+        '${playerWhoForgot.name} forgot UNO! '
+        'They draw 2 penalty cards.';
+
+    _clearUno();
+  }
+
+  void _clearUno() {
+    unoPlayerIndex = null;
+    unoCalled = false;
+  }
+
   void drawCard() {
     if (winner != null) return;
+
+    // The next player has taken their turn.
+    _clearUno();
 
     try {
       activePlayer.hand.add(_drawFromPile());
@@ -153,20 +207,32 @@ class UnoGame {
       return;
     }
 
-    activePlayer.hand.remove(card);
+    // Playing or drawing ends the previous player's UNO opportunity.
+    _clearUno();
+
+    final playerIndex = currentPlayer;
+    final player = activePlayer;
+
+    player.hand.remove(card);
     discardPile.add(card);
 
     activeColor = card.isWild
         ? (chosenColor ?? UnoColor.red)
         : card.color;
 
-    if (activePlayer.hand.isEmpty) {
-      winner = activePlayer.name;
+    if (player.hand.isEmpty) {
+      winner = player.name;
       message = '$winner wins!';
       return;
     }
 
-    message = '${activePlayer.name} played ${card.label}';
+    // Remember who must announce UNO.
+    if (player.hand.length == 1) {
+      unoPlayerIndex = playerIndex;
+      unoCalled = false;
+    }
+
+    message = '${player.name} played ${card.label}';
 
     int steps = 1;
 
@@ -178,7 +244,11 @@ class UnoGame {
 
       case 'Reverse':
         direction *= -1;
-        if (players.length == 2) steps = 2;
+
+        if (players.length == 2) {
+          steps = 2;
+        }
+
         message += ' - direction reversed';
         break;
 

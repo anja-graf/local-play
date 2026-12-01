@@ -1,4 +1,5 @@
 
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'uno_game.dart';
@@ -19,7 +20,16 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
 
   RobotDifficulty difficulty = RobotDifficulty.medium;
 
-  // Get PNG image for each card.
+  // UNO countdown
+  Timer? _unoTimer;
+  int unoSecondsLeft = 4;
+
+  @override
+  void dispose() {
+    _unoTimer?.cancel();
+    super.dispose();
+  }
+
   String getCardImage(UnoCard card) {
     if (card.isWild) {
       return card.value == '+4'
@@ -43,7 +53,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     return 'assets/uno_cards/$colorCode$valueCode.png';
   }
 
-  // Display PNG card.
   Widget cardFace(
     UnoCard card, {
     double width = 80,
@@ -60,7 +69,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     );
   }
 
-  // Draw pile card.
   Widget cardBack() {
     return Container(
       width: 85,
@@ -83,10 +91,12 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     );
   }
 
-  // Start game.
   void startGame() {
+    _unoTimer?.cancel();
+
     setState(() {
       winnerDialogShown = false;
+      unoSecondsLeft = 4;
 
       game = playAlone
           ? UnoGame(['You', 'Robot'], botPlayers: {1})
@@ -99,7 +109,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     });
   }
 
-  // Choose colour for Wild cards.
   Future<UnoColor?> chooseColor() {
     return showDialog<UnoColor>(
       context: context,
@@ -136,31 +145,128 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     );
   }
 
-  // Show UNO announcement.
-  void announceUno(String playerName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '$playerName says UNO!',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        duration: const Duration(seconds: 2),
-        backgroundColor: Colors.orange,
-      ),
+  // Starts a four-second window when a player has one card.
+  void startUnoCountdown() {
+    final current = game;
+
+    if (current == null ||
+        current.unoPlayerIndex == null ||
+        current.unoCalled) {
+      return;
+    }
+
+    _unoTimer?.cancel();
+
+    setState(() {
+      unoSecondsLeft = 4;
+    });
+
+    _unoTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (timer) {
+        if (!mounted || game != current) {
+          timer.cancel();
+          return;
+        }
+
+        if (unoSecondsLeft > 1) {
+          setState(() {
+            unoSecondsLeft--;
+          });
+        } else {
+          timer.cancel();
+          _unoTimer = null;
+
+          // The player did not call UNO in time.
+          if (current.unoPlayerIndex != null &&
+              !current.unoCalled) {
+            setState(() {
+              current.catchUno(current.currentPlayer);
+            });
+
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(current.message),
+                backgroundColor: Colors.red,
+                duration: const Duration(seconds: 2),
+              ),
+            );
+
+            scheduleRobotTurn();
+          }
+        }
+      },
     );
   }
 
-  // Human plays a card.
+  void announceUno() {
+    final current = game;
+
+    if (current == null ||
+        current.unoPlayerIndex == null ||
+        current.unoCalled) {
+      return;
+    }
+
+    _unoTimer?.cancel();
+    _unoTimer = null;
+
+    setState(() {
+      current.callUno(current.unoPlayerIndex!);
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'UNO! 🎉',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        duration: Duration(seconds: 2),
+        backgroundColor: Colors.orange,
+      ),
+    );
+
+    scheduleRobotTurn();
+  }
+
+  void catchUno() {
+    final current = game;
+
+    if (current == null ||
+        current.unoPlayerIndex == null ||
+        current.unoCalled) {
+      return;
+    }
+
+    _unoTimer?.cancel();
+    _unoTimer = null;
+
+    setState(() {
+      current.catchUno(current.currentPlayer);
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(current.message),
+        duration: const Duration(seconds: 2),
+        backgroundColor: Colors.red,
+      ),
+    );
+
+    scheduleRobotTurn();
+  }
+
   Future<void> playHumanCard(UnoCard card) async {
     final current = game;
 
     if (current == null ||
         current.winner != null ||
         current.activePlayer.isBot ||
+        current.unoPlayerIndex != null && !current.unoCalled ||
         !current.canPlay(card)) {
       return;
     }
@@ -175,34 +281,33 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
       }
     }
 
-    final human = current.activePlayer;
+    final playerIndex = current.currentPlayer;
 
     setState(() {
-      current.playCard(
-        card,
-        chosenColor: chosenColor,
-      );
+      current.playCard(card, chosenColor: chosenColor);
     });
-
-    if (human.hand.length == 1 && current.winner == null) {
-      announceUno(human.name);
-    }
 
     if (current.winner != null) {
       showWinner(current.winner!);
       return;
     }
 
-    scheduleRobotTurn();
+    // Give the player four seconds to call UNO.
+    if (current.unoPlayerIndex == playerIndex &&
+        !current.unoCalled) {
+      startUnoCountdown();
+    } else {
+      scheduleRobotTurn();
+    }
   }
 
-  // Human draws a card.
   void drawHumanCard() {
     final current = game;
 
     if (current == null ||
         current.winner != null ||
-        current.activePlayer.isBot) {
+        current.activePlayer.isBot ||
+        current.unoPlayerIndex != null && !current.unoCalled) {
       return;
     }
 
@@ -213,7 +318,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     scheduleRobotTurn();
   }
 
-  // Robot chooses a colour.
   UnoColor robotChooseColor(List<UnoCard> hand) {
     const colors = [
       UnoColor.red,
@@ -222,12 +326,10 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
       UnoColor.blue,
     ];
 
-    // Easy: random colour.
     if (difficulty == RobotDifficulty.easy) {
       return colors[Random().nextInt(colors.length)];
     }
 
-    // Medium and Hard: choose colour with most cards.
     var bestColor = colors.first;
     var highestCount = -1;
 
@@ -244,11 +346,9 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     return bestColor;
   }
 
-  // Robot chooses a card based on difficulty.
   UnoCard robotChooseCard(List<UnoCard> cards) {
     final random = Random();
 
-    // EASY: choose a random playable card.
     if (difficulty == RobotDifficulty.easy) {
       return cards[random.nextInt(cards.length)];
     }
@@ -256,7 +356,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     final current = game!;
     final robot = current.activePlayer;
 
-    // MEDIUM: prioritize action cards.
     int mediumScore(UnoCard card) {
       switch (card.value) {
         case '+4':
@@ -283,7 +382,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
       return sorted.first;
     }
 
-    // HARD: consider opponent's remaining cards.
     final nextIndex = (current.currentPlayer +
             current.direction +
             current.players.length) %
@@ -294,13 +392,11 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     int hardScore(UnoCard card) {
       int score = 0;
 
-      // Prefer colours the robot has many of.
       score += robot.hand
               .where((c) => c.color == card.color)
               .length *
           2;
 
-      // Stop an opponent who is close to winning.
       if (opponent.hand.length <= 2) {
         if (card.value == 'Skip') score += 10;
         if (card.value == '+2') score += 12;
@@ -311,7 +407,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
         if (card.value == '+4') score += 6;
       }
 
-      // Save Wild cards when possible.
       if (card.isWild) score -= 3;
 
       return score;
@@ -325,17 +420,16 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     return sorted.first;
   }
 
-  // Robot plays automatically.
   Future<void> scheduleRobotTurn() async {
     final current = game;
 
     if (current == null ||
         current.winner != null ||
+        current.unoPlayerIndex != null && !current.unoCalled ||
         !current.activePlayer.isBot) {
       return;
     }
 
-    // Robot thinking time depends on difficulty.
     final thinkingTime = switch (difficulty) {
       RobotDifficulty.easy => 500,
       RobotDifficulty.medium => 1100,
@@ -349,10 +443,12 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     if (!mounted ||
         game != current ||
         current.winner != null ||
+        current.unoPlayerIndex != null && !current.unoCalled ||
         !current.activePlayer.isBot) {
       return;
     }
 
+    final robotIndex = current.currentPlayer;
     final robot = current.activePlayer;
 
     final playable = robot.hand
@@ -370,16 +466,18 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
             ? robotChooseColor(robot.hand)
             : null,
       );
+
+      // The robot calls UNO automatically.
+      if (robot.hand.length == 1 &&
+          current.winner == null &&
+          current.unoPlayerIndex == robotIndex) {
+        current.callUno(robotIndex);
+      }
     }
 
     if (!mounted || game != current) return;
 
     setState(() {});
-
-    // Check the robot's own hand, not the next player's hand.
-    if (robot.hand.length == 1 && current.winner == null) {
-      announceUno(robot.name);
-    }
 
     if (current.winner != null) {
       showWinner(current.winner!);
@@ -388,9 +486,11 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     }
   }
 
-  // Show winner.
   void showWinner(String winner) {
     if (winnerDialogShown || !mounted) return;
+
+    _unoTimer?.cancel();
+    _unoTimer = null;
 
     winnerDialogShown = true;
 
@@ -411,6 +511,8 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
           TextButton(
             onPressed: () {
               Navigator.pop(dialogContext);
+              _unoTimer?.cancel();
+
               setState(() {
                 game = null;
                 winnerDialogShown = false;
@@ -443,9 +545,12 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
             IconButton(
               icon: const Icon(Icons.refresh, color: Colors.white),
               onPressed: () {
+                _unoTimer?.cancel();
+
                 setState(() {
                   game = null;
                   winnerDialogShown = false;
+                  unoSecondsLeft = 4;
                 });
               },
             ),
@@ -455,7 +560,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     );
   }
 
-  // Home screen.
   Widget homeScreen() {
     return Center(
       child: SingleChildScrollView(
@@ -512,8 +616,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
               ],
             ),
             const SizedBox(height: 20),
-
-            // Robot difficulty selector.
             if (playAlone) ...[
               const Text(
                 'Choose Robot Difficulty',
@@ -534,15 +636,15 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
                 items: const [
                   DropdownMenuItem(
                     value: RobotDifficulty.easy,
-                    child: Text('😊 Easy'),
+                    child: Text('Easy'),
                   ),
                   DropdownMenuItem(
                     value: RobotDifficulty.medium,
-                    child: Text('🤖 Medium'),
+                    child: Text('Medium'),
                   ),
                   DropdownMenuItem(
                     value: RobotDifficulty.hard,
-                    child: Text('🔥 Hard'),
+                    child: Text('Hard'),
                   ),
                 ],
                 onChanged: (value) {
@@ -551,9 +653,7 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
                   }
                 },
               ),
-              const SizedBox(height: 15),
             ],
-
             if (!playAlone) ...[
               const Text(
                 'Number of players',
@@ -562,10 +662,7 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
               DropdownButton<int>(
                 value: playerCount,
                 dropdownColor: const Color(0xFF0B4027),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                ),
+                style: const TextStyle(color: Colors.white, fontSize: 18),
                 items: [2, 3, 4].map((number) {
                   return DropdownMenuItem(
                     value: number,
@@ -577,7 +674,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
                 },
               ),
             ],
-
             const SizedBox(height: 25),
             SizedBox(
               width: 230,
@@ -606,7 +702,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     );
   }
 
-  // Fan-shaped hand of cards.
   Widget cardHand(List<UnoCard> cards, bool isRobotTurn) {
     return SizedBox(
       height: 190,
@@ -638,8 +733,10 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
                 children: List.generate(count, (index) {
                   final card = cards[index];
 
-                  final playable =
-                      !isRobotTurn && game!.canPlay(card);
+                  final playable = !isRobotTurn &&
+                      !(game!.unoPlayerIndex != null &&
+                          !game!.unoCalled) &&
+                      game!.canPlay(card);
 
                   final angle = count == 1
                       ? 0.0
@@ -677,7 +774,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     );
   }
 
-  // Game board.
   Widget gameBoard() {
     final current = game!;
 
@@ -686,6 +782,19 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     );
 
     final isRobotTurn = current.activePlayer.isBot;
+
+    final humanIndex = current.players.indexOf(humanPlayer);
+
+    final hasPendingUno =
+        current.unoPlayerIndex != null && !current.unoCalled;
+
+    final humanMustCallUno =
+        hasPendingUno && current.unoPlayerIndex == humanIndex;
+
+    final canCatchUno =
+        hasPendingUno &&
+        current.currentPlayer != current.unoPlayerIndex &&
+        !isRobotTurn;
 
     return SafeArea(
       child: Column(
@@ -706,9 +815,7 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: active
-                      ? Colors.amber
-                      : const Color(0xFF0B4027),
+                  color: active ? Colors.amber : const Color(0xFF0B4027),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: Colors.white54),
                 ),
@@ -727,7 +834,11 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
           const SizedBox(height: 16),
 
           Text(
-            isRobotTurn ? 'ROBOT IS THINKING 🤖' : 'YOUR TURN',
+            hasPendingUno
+                ? 'CALL UNO NOW!'
+                : isRobotTurn
+                    ? 'ROBOT IS THINKING 🤖'
+                    : 'YOUR TURN',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 21,
@@ -743,6 +854,60 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
             style: const TextStyle(color: Colors.white70),
           ),
 
+          // UNO countdown and buttons.
+          if (hasPendingUno) ...[
+            const SizedBox(height: 12),
+
+            Text(
+              '$unoSecondsLeft seconds left!',
+              style: const TextStyle(
+                color: Colors.amber,
+                fontSize: 25,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (humanMustCallUno)
+                  ElevatedButton.icon(
+                    onPressed: announceUno,
+                    icon: const Icon(Icons.campaign),
+                    label: const Text('UNO!'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 25,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+
+                if (humanMustCallUno && canCatchUno)
+                  const SizedBox(width: 12),
+
+                if (canCatchUno)
+                  ElevatedButton.icon(
+                    onPressed: catchUno,
+                    icon: const Icon(Icons.warning),
+                    label: const Text('CATCH!'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 25,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+
           const Spacer(),
 
           Row(
@@ -756,7 +921,9 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
                   ),
                   const SizedBox(height: 10),
                   GestureDetector(
-                    onTap: isRobotTurn ? null : drawHumanCard,
+                    onTap: isRobotTurn || hasPendingUno
+                        ? null
+                        : drawHumanCard,
                     child: cardBack(),
                   ),
                   const SizedBox(height: 8),
@@ -809,7 +976,9 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
           const SizedBox(height: 8),
 
           ElevatedButton.icon(
-            onPressed: isRobotTurn ? null : drawHumanCard,
+            onPressed: isRobotTurn || hasPendingUno
+                ? null
+                : drawHumanCard,
             icon: const Icon(Icons.add),
             label: const Text('DRAW CARD'),
           ),

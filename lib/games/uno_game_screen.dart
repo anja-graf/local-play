@@ -1,6 +1,5 @@
 
-import 'dart:math' as math;
-
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'uno_game.dart';
 
@@ -15,88 +14,142 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
   UnoGame? game;
 
   int playerCount = 2;
-
   bool playAlone = true;
-
   bool winnerDialogShown = false;
 
-  bool robotThinking = false;
+  RobotDifficulty difficulty = RobotDifficulty.medium;
 
-  // Card colours.
-  Color getColor(UnoColor color) {
-    switch (color) {
-      case UnoColor.red:
-        return const Color(0xFFE53935);
-      case UnoColor.yellow:
-        return const Color(0xFFFFD600);
-      case UnoColor.green:
-        return const Color(0xFF43A047);
-      case UnoColor.blue:
-        return const Color(0xFF1E88E5);
-      case UnoColor.wild:
-        return Colors.black;
+  // Get PNG image for each card.
+  String getCardImage(UnoCard card) {
+    if (card.isWild) {
+      return card.value == '+4'
+          ? 'assets/uno_cards/W4.png'
+          : 'assets/uno_cards/WC.png';
     }
+
+    final colorCode = {
+      UnoColor.red: 'R',
+      UnoColor.yellow: 'Y',
+      UnoColor.green: 'G',
+      UnoColor.blue: 'B',
+    }[card.color]!;
+
+    final valueCode = {
+      'Skip': 'S',
+      'Reverse': 'R',
+      '+2': 'A2',
+    }[card.value] ?? card.value;
+
+    return 'assets/uno_cards/$colorCode$valueCode.png';
   }
 
-  // Start a new game.
-  void startGame() {
-    setState(() {
-      winnerDialogShown = false;
-      robotThinking = false;
-
-      if (playAlone) {
-        game = UnoGame(
-          ['You', 'Robot'],
-          botPlayers: {1},
-        );
-      } else {
-        game = UnoGame(
-          List.generate(
-            playerCount,
-            (index) => 'Player ${index + 1}',
-          ),
-        );
-      }
-    });
-  }
-
-  // Show colour selection for Wild cards.
-  Future<UnoColor?> chooseColor() {
-    return showDialog<UnoColor>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Choose a colour'),
-          content: Wrap(
-            spacing: 12,
-            children: [
-              colorButton(dialogContext, UnoColor.red),
-              colorButton(dialogContext, UnoColor.yellow),
-              colorButton(dialogContext, UnoColor.green),
-              colorButton(dialogContext, UnoColor.blue),
-            ],
-          ),
-        );
-      },
+  // Display PNG card.
+  Widget cardFace(
+    UnoCard card, {
+    double width = 80,
+    double height = 120,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Image.asset(
+        getCardImage(card),
+        width: width,
+        height: height,
+        fit: BoxFit.fill,
+      ),
     );
   }
 
-  Widget colorButton(
-    BuildContext dialogContext,
-    UnoColor color,
-  ) {
-    return InkWell(
-      onTap: () {
-        Navigator.pop(dialogContext, color);
-      },
-      child: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: getColor(color),
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.black12),
+  // Draw pile card.
+  Widget cardBack() {
+    return Container(
+      width: 85,
+      height: 125,
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white, width: 3),
+      ),
+      child: const Center(
+        child: Text(
+          'UNO',
+          style: TextStyle(
+            color: Colors.red,
+            fontSize: 27,
+            fontWeight: FontWeight.w900,
+          ),
         ),
+      ),
+    );
+  }
+
+  // Start game.
+  void startGame() {
+    setState(() {
+      winnerDialogShown = false;
+
+      game = playAlone
+          ? UnoGame(['You', 'Robot'], botPlayers: {1})
+          : UnoGame(
+              List.generate(
+                playerCount,
+                (i) => 'Player ${i + 1}',
+              ),
+            );
+    });
+  }
+
+  // Choose colour for Wild cards.
+  Future<UnoColor?> chooseColor() {
+    return showDialog<UnoColor>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Choose a colour'),
+        content: Wrap(
+          spacing: 12,
+          children: [
+            for (final color in [
+              UnoColor.red,
+              UnoColor.yellow,
+              UnoColor.green,
+              UnoColor.blue,
+            ])
+              GestureDetector(
+                onTap: () => Navigator.pop(dialogContext, color),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: {
+                      UnoColor.red: Colors.red,
+                      UnoColor.yellow: Colors.yellow,
+                      UnoColor.green: Colors.green,
+                      UnoColor.blue: Colors.blue,
+                    }[color],
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Show UNO announcement.
+  void announceUno(String playerName) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '$playerName says UNO!',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        duration: const Duration(seconds: 2),
+        backgroundColor: Colors.orange,
       ),
     );
   }
@@ -117,12 +170,12 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     if (card.isWild) {
       chosenColor = await chooseColor();
 
-      if (chosenColor == null ||
-          !mounted ||
-          game != current) {
+      if (!mounted || chosenColor == null || game != current) {
         return;
       }
     }
+
+    final human = current.activePlayer;
 
     setState(() {
       current.playCard(
@@ -130,6 +183,10 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
         chosenColor: chosenColor,
       );
     });
+
+    if (human.hand.length == 1 && current.winner == null) {
+      announceUno(human.name);
+    }
 
     if (current.winner != null) {
       showWinner(current.winner!);
@@ -156,7 +213,7 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     scheduleRobotTurn();
   }
 
-  // Robot chooses the colour with the most cards.
+  // Robot chooses a colour.
   UnoColor robotChooseColor(List<UnoCard> hand) {
     const colors = [
       UnoColor.red,
@@ -165,13 +222,18 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
       UnoColor.blue,
     ];
 
+    // Easy: random colour.
+    if (difficulty == RobotDifficulty.easy) {
+      return colors[Random().nextInt(colors.length)];
+    }
+
+    // Medium and Hard: choose colour with most cards.
     var bestColor = colors.first;
     var highestCount = -1;
 
     for (final color in colors) {
-      final count = hand
-          .where((card) => card.color == color)
-          .length;
+      final count =
+          hand.where((card) => card.color == color).length;
 
       if (count > highestCount) {
         highestCount = count;
@@ -182,11 +244,20 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     return bestColor;
   }
 
-  // Robot selects a card.
+  // Robot chooses a card based on difficulty.
   UnoCard robotChooseCard(List<UnoCard> cards) {
-    final sortedCards = List<UnoCard>.from(cards);
+    final random = Random();
 
-    int cardScore(UnoCard card) {
+    // EASY: choose a random playable card.
+    if (difficulty == RobotDifficulty.easy) {
+      return cards[random.nextInt(cards.length)];
+    }
+
+    final current = game!;
+    final robot = current.activePlayer;
+
+    // MEDIUM: prioritize action cards.
+    int mediumScore(UnoCard card) {
       switch (card.value) {
         case '+4':
           return 6;
@@ -203,11 +274,55 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
       }
     }
 
-    sortedCards.sort(
-      (a, b) => cardScore(b).compareTo(cardScore(a)),
-    );
+    if (difficulty == RobotDifficulty.medium) {
+      final sorted = List<UnoCard>.from(cards)
+        ..sort(
+          (a, b) => mediumScore(b).compareTo(mediumScore(a)),
+        );
 
-    return sortedCards.first;
+      return sorted.first;
+    }
+
+    // HARD: consider opponent's remaining cards.
+    final nextIndex = (current.currentPlayer +
+            current.direction +
+            current.players.length) %
+        current.players.length;
+
+    final opponent = current.players[nextIndex];
+
+    int hardScore(UnoCard card) {
+      int score = 0;
+
+      // Prefer colours the robot has many of.
+      score += robot.hand
+              .where((c) => c.color == card.color)
+              .length *
+          2;
+
+      // Stop an opponent who is close to winning.
+      if (opponent.hand.length <= 2) {
+        if (card.value == 'Skip') score += 10;
+        if (card.value == '+2') score += 12;
+        if (card.value == '+4') score += 15;
+      } else {
+        if (card.value == 'Skip') score += 4;
+        if (card.value == '+2') score += 5;
+        if (card.value == '+4') score += 6;
+      }
+
+      // Save Wild cards when possible.
+      if (card.isWild) score -= 3;
+
+      return score;
+    }
+
+    final sorted = List<UnoCard>.from(cards)
+      ..sort(
+        (a, b) => hardScore(b).compareTo(hardScore(a)),
+      );
+
+    return sorted.first;
   }
 
   // Robot plays automatically.
@@ -216,67 +331,64 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
 
     if (current == null ||
         current.winner != null ||
-        !current.activePlayer.isBot ||
-        robotThinking) {
+        !current.activePlayer.isBot) {
       return;
     }
 
-    robotThinking = true;
-
-    setState(() {});
+    // Robot thinking time depends on difficulty.
+    final thinkingTime = switch (difficulty) {
+      RobotDifficulty.easy => 500,
+      RobotDifficulty.medium => 1100,
+      RobotDifficulty.hard => 2000,
+    };
 
     await Future.delayed(
-      const Duration(milliseconds: 1100),
+      Duration(milliseconds: thinkingTime),
     );
 
     if (!mounted ||
         game != current ||
         current.winner != null ||
         !current.activePlayer.isBot) {
-      robotThinking = false;
       return;
     }
 
     final robot = current.activePlayer;
 
-    final playableCards = robot.hand
+    final playable = robot.hand
         .where((card) => current.canPlay(card))
         .toList();
 
-    if (playableCards.isEmpty) {
+    if (playable.isEmpty) {
       current.drawCard();
     } else {
-      final selectedCard = robotChooseCard(playableCards);
-
-      UnoColor? chosenColor;
-
-      if (selectedCard.isWild) {
-        chosenColor = robotChooseColor(robot.hand);
-      }
+      final selected = robotChooseCard(playable);
 
       current.playCard(
-        selectedCard,
-        chosenColor: chosenColor,
+        selected,
+        chosenColor: selected.isWild
+            ? robotChooseColor(robot.hand)
+            : null,
       );
     }
-
-    robotThinking = false;
 
     if (!mounted || game != current) return;
 
     setState(() {});
 
-    if (current.winner != null) {
-      showWinner(current.winner!);
-      return;
+    // Check the robot's own hand, not the next player's hand.
+    if (robot.hand.length == 1 && current.winner == null) {
+      announceUno(robot.name);
     }
 
-    if (current.activePlayer.isBot) {
+    if (current.winner != null) {
+      showWinner(current.winner!);
+    } else if (current.activePlayer.isBot) {
       scheduleRobotTurn();
     }
   }
 
-  // Show winner dialog.
+  // Show winner.
   void showWinner(String winner) {
     if (winnerDialogShown || !mounted) return;
 
@@ -285,32 +397,29 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('UNO! 🎉'),
-          content: Text('$winner wins the game!'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                startGame();
-              },
-              child: const Text('Play again'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-
-                setState(() {
-                  game = null;
-                  winnerDialogShown = false;
-                });
-              },
-              child: const Text('Main menu'),
-            ),
-          ],
-        );
-      },
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('UNO! 🎉'),
+        content: Text('$winner wins the game!'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              startGame();
+            },
+            child: const Text('Play again'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              setState(() {
+                game = null;
+                winnerDialogShown = false;
+              });
+            },
+            child: const Text('Main menu'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -328,32 +437,25 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: const Color.fromARGB(255, 101, 172, 138),
+        backgroundColor: const Color(0xFF65AC8A),
         actions: [
           if (game != null)
             IconButton(
-              tooltip: 'Main menu',
-              icon: const Icon(
-                Icons.refresh,
-                color: Colors.white,
-              ),
+              icon: const Icon(Icons.refresh, color: Colors.white),
               onPressed: () {
                 setState(() {
                   game = null;
                   winnerDialogShown = false;
-                  robotThinking = false;
                 });
               },
             ),
         ],
       ),
-      body: game == null
-          ? homeScreen()
-          : gameBoard(),
+      body: game == null ? homeScreen() : gameBoard(),
     );
   }
 
-  // HOME SCREEN.
+  // Home screen.
   Widget homeScreen() {
     return Center(
       child: SingleChildScrollView(
@@ -361,11 +463,7 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.style,
-              color: Colors.white,
-              size: 95,
-            ),
+            const Icon(Icons.style, color: Colors.white, size: 95),
             const SizedBox(height: 12),
             const Text(
               'UNO',
@@ -379,10 +477,7 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
             const Text(
               'PLAY WITH FRIENDS OR AGAINST A ROBOT',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white70,
-                letterSpacing: 1,
-              ),
+              style: TextStyle(color: Colors.white70),
             ),
             const SizedBox(height: 35),
             const Text(
@@ -402,34 +497,68 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
                   label: const Text('Solo vs Robot'),
                   selected: playAlone,
                   selectedColor: Colors.amber,
-                  onSelected: (selected) {
-                    setState(() {
-                      playAlone = true;
-                    });
+                  onSelected: (_) {
+                    setState(() => playAlone = true);
                   },
                 ),
                 ChoiceChip(
                   label: const Text('Play with Friends'),
                   selected: !playAlone,
                   selectedColor: Colors.amber,
-                  onSelected: (selected) {
-                    setState(() {
-                      playAlone = false;
-                    });
+                  onSelected: (_) {
+                    setState(() => playAlone = false);
                   },
                 ),
               ],
             ),
             const SizedBox(height: 20),
-            if (!playAlone) ...[
+
+            // Robot difficulty selector.
+            if (playAlone) ...[
               const Text(
-                'Number of players',
+                'Choose Robot Difficulty',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
+              DropdownButton<RobotDifficulty>(
+                value: difficulty,
+                dropdownColor: const Color(0xFF0B4027),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: RobotDifficulty.easy,
+                    child: Text('😊 Easy'),
+                  ),
+                  DropdownMenuItem(
+                    value: RobotDifficulty.medium,
+                    child: Text('🤖 Medium'),
+                  ),
+                  DropdownMenuItem(
+                    value: RobotDifficulty.hard,
+                    child: Text('🔥 Hard'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => difficulty = value);
+                  }
+                },
+              ),
+              const SizedBox(height: 15),
+            ],
+
+            if (!playAlone) ...[
+              const Text(
+                'Number of players',
+                style: TextStyle(color: Colors.white, fontSize: 18),
+              ),
               DropdownButton<int>(
                 value: playerCount,
                 dropdownColor: const Color(0xFF0B4027),
@@ -444,12 +573,11 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
                   );
                 }).toList(),
                 onChanged: (value) {
-                  setState(() {
-                    playerCount = value ?? 2;
-                  });
+                  setState(() => playerCount = value ?? 2);
                 },
               ),
             ],
+
             const SizedBox(height: 25),
             SizedBox(
               width: 230,
@@ -478,13 +606,83 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
     );
   }
 
-  // GAME BOARD.
+  // Fan-shaped hand of cards.
+  Widget cardHand(List<UnoCard> cards, bool isRobotTurn) {
+    return SizedBox(
+      height: 190,
+      width: double.infinity,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final count = cards.length;
+
+          if (count == 0) return const SizedBox();
+
+          const cardWidth = 85.0;
+          const cardHeight = 125.0;
+
+          final spacing = count == 1
+              ? 0.0
+              : ((constraints.maxWidth - cardWidth) /
+                      (count - 1))
+                  .clamp(0.0, 55.0);
+
+          final totalWidth = cardWidth + spacing * (count - 1);
+
+          return Center(
+            child: SizedBox(
+              width: totalWidth,
+              height: 180,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.bottomCenter,
+                children: List.generate(count, (index) {
+                  final card = cards[index];
+
+                  final playable =
+                      !isRobotTurn && game!.canPlay(card);
+
+                  final angle = count == 1
+                      ? 0.0
+                      : (index - (count - 1) / 2) *
+                          (0.45 / (count - 1));
+
+                  return Positioned(
+                    left: index * spacing,
+                    bottom: 0,
+                    child: Transform.rotate(
+                      angle: angle,
+                      alignment: Alignment.bottomCenter,
+                      child: GestureDetector(
+                        onTap: playable
+                            ? () => playHumanCard(card)
+                            : null,
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 200),
+                          opacity: playable ? 1 : 0.55,
+                          child: cardFace(
+                            card,
+                            width: cardWidth,
+                            height: cardHeight,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // Game board.
   Widget gameBoard() {
     final current = game!;
 
     final humanPlayer = current.players.firstWhere(
       (player) => !player.isBot,
-      orElse: () => current.activePlayer,
     );
 
     final isRobotTurn = current.activePlayer.isBot;
@@ -494,24 +692,21 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
         children: [
           const SizedBox(height: 12),
 
-          // Player information.
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 8,
             children: current.players.asMap().entries.map((entry) {
               final player = entry.value;
-              final isActive =
-                  entry.key == current.currentPlayer;
+              final active = entry.key == current.currentPlayer;
 
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
+              return Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 13,
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: isActive
+                  color: active
                       ? Colors.amber
                       : const Color(0xFF0B4027),
                   borderRadius: BorderRadius.circular(20),
@@ -521,7 +716,7 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
                   '${player.isBot ? '🤖 ' : ''}'
                   '${player.name} (${player.hand.length})',
                   style: TextStyle(
-                    color: isActive ? Colors.black : Colors.white,
+                    color: active ? Colors.black : Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -531,13 +726,8 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
 
           const SizedBox(height: 16),
 
-          // Turn information.
           Text(
-            isRobotTurn
-                ? (robotThinking
-                    ? 'ROBOT IS THINKING 🤖'
-                    : 'ROBOT TURN 🤖')
-                : 'YOUR TURN',
+            isRobotTurn ? 'ROBOT IS THINKING 🤖' : 'YOUR TURN',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 21,
@@ -555,7 +745,6 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
 
           const Spacer(),
 
-          // Draw pile and discard pile.
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -604,11 +793,8 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
 
           const Spacer(),
 
-          // Player's hand heading.
           Text(
-            isRobotTurn
-                ? 'YOUR CARDS - ROBOT TURN'
-                : 'YOUR CARDS (${humanPlayer.hand.length})',
+            isRobotTurn ? 'YOUR CARDS - ROBOT TURN' : 'YOUR CARDS',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -616,223 +802,20 @@ class _UnoGameScreenState extends State<UnoGameScreen> {
             ),
           ),
 
-          const SizedBox(height: 5),
+          const SizedBox(height: 8),
 
-          // NEW FAN-SHAPED CARD HAND.
-          fanHand(current, humanPlayer),
+          cardHand(humanPlayer.hand, isRobotTurn),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
 
-          // Draw button.
           ElevatedButton.icon(
             onPressed: isRobotTurn ? null : drawHumanCard,
             icon: const Icon(Icons.add),
             label: const Text('DRAW CARD'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.black,
-            ),
           ),
 
           const SizedBox(height: 15),
         ],
-      ),
-    );
-  }
-
-  // FAN-SHAPED PLAYER HAND.
-  Widget fanHand(UnoGame current, UnoPlayer humanPlayer) {
-    final cards = humanPlayer.hand;
-    final count = cards.length;
-
-    if (count == 0) {
-      return const SizedBox(
-        height: 145,
-        child: Center(
-          child: Text(
-            'No cards',
-            style: TextStyle(color: Colors.white),
-          ),
-        ),
-      );
-    }
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const cardWidth = 76.0;
-        const cardHeight = 114.0;
-
-        // Overlap cards to make a realistic hand.
-        final double overlap = count <= 5
-            ? 48
-            : count <= 8
-                ? 35
-                : count <= 12
-                    ? 25
-                    : 18;
-
-        final totalWidth =
-            cardWidth + (count - 1) * overlap;
-
-        final scale = math.min(
-          1.0,
-          constraints.maxWidth / totalWidth,
-        );
-
-        final actualWidth = cardWidth * scale;
-        final actualHeight = cardHeight * scale;
-        final actualOverlap = overlap * scale;
-
-        final fanWidth =
-            actualWidth + (count - 1) * actualOverlap;
-
-        return SizedBox(
-          height: 155,
-          width: double.infinity,
-          child: Center(
-            child: SizedBox(
-              width: fanWidth,
-              height: 145,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.bottomCenter,
-                children: List.generate(count, (index) {
-                  final card = cards[index];
-
-                  final middle = (count - 1) / 2;
-                  final distance = index - middle;
-
-                  // Slight rotation for each card.
-                  final angle = count == 1
-                      ? 0.0
-                      : distance * 0.045;
-
-                  // Middle cards appear higher.
-                  final verticalOffset =
-                      distance.abs() * 3.0;
-
-                  final playable =
-                      !current.activePlayer.isBot &&
-                      current.canPlay(card);
-
-                  return Positioned(
-                    left: index * actualOverlap,
-                    bottom: verticalOffset,
-                    child: Transform.rotate(
-                      angle: angle,
-                      alignment: Alignment.bottomCenter,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: playable
-                            ? () => playHumanCard(card)
-                            : null,
-                        child: AnimatedOpacity(
-                          duration:
-                              const Duration(milliseconds: 200),
-                          opacity: playable ? 1.0 : 0.45,
-                          child: cardFace(
-                            card,
-                            width: actualWidth,
-                            height: actualHeight,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  // Draw pile card design.
-  Widget cardBack() {
-    return Container(
-      width: 85,
-      height: 125,
-      decoration: BoxDecoration(
-        color: Colors.black,
-        border: Border.all(
-          color: Colors.white,
-          width: 3,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black38,
-            blurRadius: 5,
-            offset: Offset(2, 3),
-          ),
-        ],
-      ),
-      child: const Center(
-        child: Text(
-          'UNO',
-          style: TextStyle(
-            color: Colors.red,
-            fontWeight: FontWeight.w900,
-            fontSize: 27,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Individual UNO card design.
-  Widget cardFace(
-    UnoCard card, {
-    double width = 80,
-    double height = 120,
-  }) {
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: getColor(card.color),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.white,
-          width: 3,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black38,
-            blurRadius: 5,
-            offset: Offset(2, 3),
-          ),
-        ],
-      ),
-      child: Center(
-        child: Container(
-          width: width * 0.76,
-          height: height * 0.75,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(50),
-          ),
-          child: Center(
-            child: Transform.rotate(
-              angle: -0.3,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  card.label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: card.isWild
-                        ? Colors.black
-                        : getColor(card.color),
-                    fontSize: card.label.length > 4 ? 14 : 24,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

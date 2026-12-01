@@ -17,7 +17,7 @@ class LudoGameScreen extends StatelessWidget {
           ),
         ),
         centerTitle: true,
-        backgroundColor: const Color(0xFF65AC8A),
+        backgroundColor: const Color.fromARGB(255, 238, 145, 199),
       ),
       body: const LocalLudoGame(),
     );

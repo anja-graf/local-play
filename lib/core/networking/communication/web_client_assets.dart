@@ -6,11 +6,12 @@ const Map<String, String> webClientAssets = {
   '/web/networking.js': 'assets/web_client/networking.js',
   '/web/widgets.js': 'assets/web_client/widgets.js',
 
-  '/web/games/default_game.js':
-      'assets/web_client/games/default_game.js',
+  '/web/games/default_game.js': 'assets/web_client/games/default_game.js',
 
-  '/web/games/werewolf.js':
-      'assets/web_client/games/werewolf.js',
+  '/web/games/werewolf.js': 'assets/web_client/games/werewolf.js',
+  '/web/games/uno.js': 'assets/web_client/games/uno.js',
+
+  '/web/games/ludo.js': 'assets/web_client/games/ludo.js',
 };
 
 ContentType staticAssetContentType(String path) {
@@ -19,19 +20,11 @@ ContentType staticAssetContentType(String path) {
   }
 
   if (path.endsWith('.js')) {
-    return ContentType(
-      'text',
-      'javascript',
-      charset: 'utf-8',
-    );
+    return ContentType('text', 'javascript', charset: 'utf-8');
   }
 
   if (path.endsWith('.css')) {
-    return ContentType(
-      'text',
-      'css',
-      charset: 'utf-8',
-    );
+    return ContentType('text', 'css', charset: 'utf-8');
   }
 
   if (path.endsWith('.html')) {

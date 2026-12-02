@@ -7,6 +7,10 @@ import 'games/blackjack/blackjack_definition.dart';
 import 'games/werewolf/werewolf_definition.dart';
 import 'games/werewolf/werewolf_view.dart';
 import 'widgets/default_game_view.dart';
+import 'games/uno/uno_definition.dart';
+import 'games/uno/uno_view.dart';
+import 'games/ludo/ludo_definition.dart';
+import 'games/ludo/ludo_view.dart';
 
 typedef GameViewBuilder = Widget Function(
   GameViewState view,
@@ -26,6 +30,8 @@ class GameRegistry {
     _GameRegistration(const PresidentDefinition(), _defaultView),
     _GameRegistration(const BlackjackDefinition(), _defaultView),
     _GameRegistration(const WerewolfDefinition(), _werewolfView),
+    _GameRegistration(const UnoDefinition(), _unoView),
+    _GameRegistration(const LudoDefinition(), _ludoView),
   ];
 
   static List<GameDefinition> get games =>
@@ -47,4 +53,9 @@ class GameRegistry {
 
   static Widget _werewolfView(GameViewState view, bool Function(TableAction) onAction) =>
       WerewolfView(view: view, onAction: onAction);
+
+  static Widget _unoView(GameViewState view, bool Function(TableAction) onAction) =>
+      UnoView(view: view, onAction: onAction);
+  static Widget _ludoView(GameViewState view, bool Function(TableAction) onAction) =>
+      LudoView(view: view, onAction: onAction);
 }

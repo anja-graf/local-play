@@ -40,13 +40,13 @@ class GameViewState {
   final String? privateCard;
   final List<PlayerView> players;
   final List<ActionView> actions;
-
+  final Map<String, dynamic> gameData;
   GameViewState({required this.gameType, required this.phase,
     required this.title, required this.status, required this.you,
     this.version = 0, this.info = '', List<String> hand = const [],
     List<String> table = const [], this.tableLabel = 'Table',
     this.privateText = '', this.privateCard, required List<PlayerView> players,
-    List<ActionView> actions = const []}) : hand = List.unmodifiable(hand),
+    List<ActionView> actions = const [],this.gameData = const {}}) : hand = List.unmodifiable(hand),
       table = List.unmodifiable(table), players = List.unmodifiable(players),
       actions = List.unmodifiable(actions);
 
@@ -55,7 +55,7 @@ class GameViewState {
     phase: phase, title: title, status: status, you: you, version: value,
     info: info, hand: hand, table: table, tableLabel: tableLabel,
     privateText: privateText, privateCard: privateCard, players: players,
-    actions: actions);
+    actions: actions, gameData: gameData);
 
   Map<String, dynamic> toJson() => {
     'gameType': gameType.name, 'phase': phase.name, 'title': title,
@@ -64,5 +64,6 @@ class GameViewState {
     'privateText': privateText, if (privateCard != null) 'privateCard': privateCard,
     'players': players.map((p) => p.toJson()).toList(),
     'actions': actions.map((a) => a.toJson()).toList(),
+    'gameData': gameData,
   };
 }

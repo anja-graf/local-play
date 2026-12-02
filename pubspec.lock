@@ -86,6 +86,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.0"
+  flutter_ludo:
+    dependency: "direct main"
+    description:
+      name: flutter_ludo
+      sha256: "58d673e8bea16be118d77e1c270aab2b2f8a7d8c74604b5e4fa00f054accb50b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.0"
   flutter_svg:
     dependency: "direct main"
     description:

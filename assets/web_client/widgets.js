@@ -32,7 +32,7 @@ export function renderPlayers(players, you) {
   }
 }
 
-export function renderCards(id, values, { selected = new Set(), onToggle } = {}) {
+export function renderCards(id, values, { selected = new Set(), onToggle, assetResolver } = {}) {
   const box = $(id);
   box.replaceChildren();
   if (!values.length) { box.textContent = id === 'hand' ? 'No cards' : 'Empty'; return; }
@@ -41,7 +41,7 @@ export function renderCards(id, values, { selected = new Set(), onToggle } = {})
     const el = document.createElement(selectable ? 'button' : 'span');
     el.className = 'card' + (selectable && selected.has(value) ? ' selected' : '');
     const img = document.createElement('img');
-    img.src = '/cards/' + encodeURIComponent(value) + '.svg';
+    img.src = assetResolver ? assetResolver(value) : '/cards/' + encodeURIComponent(value) + '.svg';
     img.alt = value.replaceAll('_', ' ');
     el.append(img);
     if (selectable) {

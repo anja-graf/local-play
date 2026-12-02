@@ -2,6 +2,8 @@ import { ClientApi, Poller } from './networking.js';
 import { $, text, show, clearGameWidgets, renderPlayers } from './widgets.js';
 import { createDefaultView } from './games/default_game.js';
 import { createWerewolfView } from './games/werewolf.js';
+import { createUnoView } from './games/uno.js';
+import { createLudoView } from './games/ludo.js';
 
 const api = new ClientApi();
 const gameViews = {
@@ -9,6 +11,8 @@ const gameViews = {
   president: createDefaultView,
   blackjack: createDefaultView,
   werewolf: createWerewolfView,
+  uno: createUnoView,
+  ludo: createLudoView,
 };
 let state = null;
 let busy = false;

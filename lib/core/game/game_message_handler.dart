@@ -18,6 +18,19 @@ class GameMessageHandler {
     for (final role in ['werewolf', 'seer', 'villager'])
       '/assets/cards/werewolf/$role.svg':
           'assets/cards/werewolf/$role.svg',
+    for (final color in ['R', 'G', 'B', 'Y'])
+      for (final value in [
+        ...List.generate(10, (i) => '$i'),
+        'S',
+        'R',
+        'A2',
+      ])
+        '/cards/uno/$color$value.svg':
+            'assets/cards/uno/$color$value.svg',
+
+    '/cards/uno/W4.svg': 'assets/cards/uno/W4.svg',
+    '/cards/uno/WC.svg': 'assets/cards/uno/WC.svg',
+    '/cards/uno/BLANK.svg': 'assets/cards/uno/BLANK.svg',
   };
 
   String _player(String? token) {

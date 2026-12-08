@@ -1,6 +1,6 @@
+
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import 'shuffle_playground.dart';
 
 class GameSelectionScreen extends StatelessWidget {
@@ -15,15 +15,6 @@ class GameSelectionScreen extends StatelessWidget {
     'Game 6',
   ];
 
-  final List<Color> gameColors = const [
-    AppColors.primary,
-    AppColors.secondary,
-    Color(0xFF779BC2), // Blue
-    Color(0xFFC49ACB), // Purple
-    Color(0xFFE9C96A), // Yellow
-    Color(0xFFD58D54), // Orange
-  ];
-
   void openGame(BuildContext context, String gameName) {
     Navigator.push(
       context,
@@ -35,31 +26,50 @@ class GameSelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    final gameColors = [
+      colors.primary,
+      colors.secondary,
+      colors.tertiary,
+      colors.primaryContainer,
+      colors.secondaryContainer,
+      colors.tertiaryContainer,
+    ];
+
+    final gameTextColors = [
+      colors.onPrimary,
+      colors.onSecondary,
+      colors.onTertiary,
+      colors.onPrimaryContainer,
+      colors.onSecondaryContainer,
+      colors.onTertiaryContainer,
+    ];
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Choose a game'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.text,
       ),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'What game would you like to play?',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: AppColors.text,
-              ),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: colors.onSurface,
+                  ),
             ),
             const SizedBox(height: 25),
 
             Expanded(
               child: GridView.builder(
                 itemCount: games.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
@@ -69,8 +79,8 @@ class GameSelectionScreen extends StatelessWidget {
                   return ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: gameColors[index],
-                      foregroundColor: Colors.white,
-                      elevation: 3,
+                      foregroundColor: gameTextColors[index],
+                      elevation: 2,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                       ),
@@ -83,9 +93,10 @@ class GameSelectionScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                         Text(
                           games[index],
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
+                            color: gameTextColors[index],
                           ),
                         ),
                       ],

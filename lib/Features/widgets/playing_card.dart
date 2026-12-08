@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import 'package:flutter/material.dart';
 
 class PlayingCard extends StatelessWidget {
   final String symbol;
@@ -16,30 +15,46 @@ class PlayingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final isDark = theme.brightness == Brightness.dark;
+
+    // Keep the original card colours in light mode.
+    // Blend them with the dark surface in dark mode.
+    final cardBackground = isDark
+        ? Color.lerp(color, colors.surface, 0.65)!
+        : color;
+
     return Transform.rotate(
       angle: rotation,
       child: Container(
         width: 100,
         height: 145,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: color,
+          color: cardBackground,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.text, width: 1.5),
+          border: Border.all(
+            color: colors.outline,
+            width: 1.5,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
+              color: Colors.black.withValues(
+                alpha: isDark ? 0.3 : 0.12,
+              ),
               blurRadius: 5,
               offset: const Offset(3, 4),
             ),
           ],
         ),
-        alignment: Alignment.center,
         child: Text(
           symbol,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 42,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: colors.onSurface,
           ),
         ),
       ),

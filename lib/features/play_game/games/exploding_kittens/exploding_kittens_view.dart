@@ -1,3 +1,4 @@
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../../../core/game/game_model.dart';
@@ -19,37 +20,86 @@ class ExplodingKittensView extends StatefulWidget {
 
 class _ExplodingKittensViewState
     extends State<ExplodingKittensView> {
-  final Set<String> _selectedCards = {};
+  /// Pause before each bot move so every step can be followed.
+  static const Duration _botDelay = Duration(milliseconds: 1500);
 
-  // Identify the actual active player using the player ID.
-  PlayerView? get _activePlayer {
-    for (final player in widget.view.players) {
-      if (player.turn) return player;
+  final Set<String> _selectedCards = {};
+  Timer? _botTimer;
+
+  // --------------------------------------------------
+  // LIFECYCLE / BOT TIMER
+  // --------------------------------------------------
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleBotStep();
+  }
+
+  @override
+  void didUpdateWidget(covariant ExplodingKittensView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.view.version != widget.view.version) {
+      _selectedCards.clear();
+      _scheduleBotStep();
+    } else if (_botTimer?.isActive != true) {
+      _scheduleBotStep();
+    }
+  }
+
+  @override
+  void dispose() {
+    _botTimer?.cancel();
+    super.dispose();
+  }
+
+  ActionView? get _botStepAction {
+    for (final action in widget.view.actions) {
+      if (action.id == 'bot_step') return action;
     }
     return null;
   }
 
+  void _scheduleBotStep() {
+    _botTimer?.cancel();
+    _botTimer = null;
+
+    if (_finished || _botStepAction == null) return;
+
+    _botTimer = Timer(_botDelay, () {
+      if (!mounted) return;
+
+      final step = _botStepAction;
+      if (step == null) return;
+
+      widget.onAction(step.toAction(<String>[]));
+    });
+  }
+
+  // --------------------------------------------------
+  // STATE HELPERS
+  // --------------------------------------------------
+
   bool get _finished =>
       widget.view.phase == GamePhase.finished;
 
-  bool get _isYourTurn =>
-      _activePlayer?.id == widget.view.you && !_finished;
+  /// Actions the player can actually see (without the hidden bot step).
+  List<ActionView> get _visibleActions => [
+        for (final a in widget.view.actions)
+          if (a.id != 'bot_step') a,
+      ];
 
-  String get _turnText {
-    if (_finished) return widget.view.status;
+  bool get _canAct => !_finished && _visibleActions.isNotEmpty;
 
-    final player = _activePlayer;
-
-    if (player == null) return 'Waiting for next turn';
-
-    if (player.id == widget.view.you) {
-      return 'Your turn!';
+  ActionView? get _selectionAction {
+    for (final a in _visibleActions) {
+      if (a.selection) return a;
     }
-
-    return player.bot
-        ? "${player.name}'s turn (Bot)"
-        : "${player.name}'s turn";
+    return null;
   }
+
+  bool get _botIsThinking => !_finished && _botStepAction != null;
 
   String _cardType(String card) {
     final separator = card.lastIndexOf('_');
@@ -98,19 +148,19 @@ class _ExplodingKittensViewState
   String _cardDescription(String card) {
     switch (_cardType(card)) {
       case 'attack':
-        return 'End your turn. The next player must take two turns. If they already owe turns, those turns are added.';
+        return 'End your turn without drawing. The next player must take two turns. If you already owed extra turns, they are added.';
       case 'skip':
-        return 'End your turn immediately without drawing.';
+        return 'End one of your turns immediately without drawing.';
       case 'favor':
-        return 'The next player must give you one card.';
+        return 'Choose a player. They must give you a card of their choice.';
       case 'shuffle':
-        return 'Shuffle the draw pile.';
+        return 'Shuffle the draw pile. Your turn continues.';
       case 'see_the_future':
         return 'Look at the next three cards in the draw pile.';
       case 'nope':
-        return 'Cancel another action. Reaction handling is not implemented yet.';
+        return 'Cancel another player\'s action when the reaction window opens. A Nope can itself be Noped.';
       case 'defuse':
-        return 'Save yourself when you draw an Exploding Kitten. Put the kitten back into the draw pile.';
+        return 'Save yourself when you draw an Exploding Kitten. You choose where it goes back in the draw pile.';
       case 'exploding_kitten':
         return 'If you draw this card without a Defuse card, you are eliminated!';
       case 'tacocat':
@@ -118,23 +168,18 @@ class _ExplodingKittensViewState
       case 'hairy_potato_cat':
       case 'rainbow_ralphing_cat':
       case 'beard_cat':
-        return 'Play two matching cat cards together to steal a random card from the another player.';
+        return 'Play two matching cats to steal a random card from a player. Play three matching cats to name a card and take it if they have it.';
       default:
         return 'A game card.';
     }
   }
 
-  @override
-  void didUpdateWidget(covariant ExplodingKittensView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (oldWidget.view.version != widget.view.version) {
-      _selectedCards.clear();
-    }
-  }
+  // --------------------------------------------------
+  // ACTIONS
+  // --------------------------------------------------
 
   void _toggleCard(String card) {
-    if (!_isYourTurn) return;
+    if (_selectionAction == null) return;
 
     setState(() {
       if (!_selectedCards.add(card)) {
@@ -144,7 +189,7 @@ class _ExplodingKittensViewState
   }
 
   void _perform(ActionView action) {
-    if (!_isYourTurn) return;
+    if (!_canAct) return;
 
     final cards = action.selection
         ? _selectedCards.toList()
@@ -155,9 +200,21 @@ class _ExplodingKittensViewState
     }
   }
 
+  // --------------------------------------------------
+  // DIALOGS
+  // --------------------------------------------------
+
   void _showCardInfo(String card) {
     final selected = _selectedCards.contains(card);
     final path = _assetPath(card);
+    final selection = _selectionAction;
+
+    // While playing cards you can't select Defuse / Kitten / Nope,
+    // but when giving a card away you can give anything.
+    final selectable = selection != null &&
+        (selection.id != 'play' ||
+            !['defuse', 'exploding_kitten', 'nope']
+                .contains(_cardType(card)));
 
     showDialog<void>(
       context: context,
@@ -186,10 +243,7 @@ class _ExplodingKittensViewState
             onPressed: () => Navigator.pop(context),
             child: const Text('Close'),
           ),
-          if (_isYourTurn &&
-              !['defuse', 'exploding_kitten', 'nope'].contains(
-                _cardType(card),
-              ))
+          if (selectable)
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
@@ -227,27 +281,26 @@ class _ExplodingKittensViewState
               ),
               SizedBox(height: 4),
               Text(
-                '1. You can play useful cards from your hand.\n'
-                '2. You can play two matching cat cards together.\n'
-                '3. When you are ready, press Draw a card.\n'
-                '4. Your turn ends after drawing, unless a special card changes the turn.',
+                '1. Play as many cards as you like (tap a card, Select it, then press Play).\n'
+                '2. Press Draw a card to end your turn.\n'
+                '3. Skip and Attack end your turn without drawing.',
               ),
               SizedBox(height: 14),
               Text(
-                'IMPORTANT CARDS',
+                'CARDS',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               SizedBox(height: 4),
               Text(
-                '💣 Exploding Kitten: You are eliminated unless you have Defuse.\n\n'
-                '🛡 Defuse: Saves you from an Exploding Kitten. The kitten goes back into the draw pile.\n\n'
-                '⚔ Attack: End your turn. The next player takes two turns. Existing owed turns are added.\n\n'
-                '⏭ Skip: Remove one remaining turn without drawing.\n\n'
-                '❤️ Favor: Take one card from the next player.\n\n'
+                '💣 Exploding Kitten: You are eliminated unless you have a Defuse.\n\n'
+                '🛡 Defuse: Saves you. You choose where the kitten goes back in the pile.\n\n'
+                '⚔ Attack: End your turn. The next player takes two turns. Owed turns are added.\n\n'
+                '⏭ Skip: End one turn without drawing.\n\n'
+                '❤️ Favor: Choose a player. They give you a card of their choice.\n\n'
                 '🔀 Shuffle: Shuffle the draw pile. Your turn continues.\n\n'
-                '👀 See the Future: Look at the next three cards. Your turn continues.\n\n'
-                '🐱 Cat cards: Play two matching cards together to steal a random card. Your turn continues.\n\n'
-                '🚫 Nope: Cancels another action. Not implemented yet.\n\n'
+                '👀 See the Future: Look at the next three cards.\n\n'
+                '🐱 Cat cards: Two matching cats steal a random card. Three matching cats let you name a card to take.\n\n'
+                '🚫 Nope: Cancel any other action when the reaction window opens. You can Nope a Nope.\n\n',
               ),
               SizedBox(height: 14),
               Text(
@@ -270,6 +323,10 @@ class _ExplodingKittensViewState
       ),
     );
   }
+
+  // --------------------------------------------------
+  // WIDGETS
+  // --------------------------------------------------
 
   Widget _cardImage(
     String card, {
@@ -311,6 +368,14 @@ class _ExplodingKittensViewState
               ),
             ),
     );
+  }
+
+  String _playerSubtitle(PlayerView player) {
+    if (player.note == 'Eliminated') return player.note;
+
+    final count = '${player.count ?? 0} cards';
+
+    return player.note.isEmpty ? count : '${player.note} • $count';
   }
 
   Widget _players() {
@@ -363,9 +428,7 @@ class _ExplodingKittensViewState
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  player.note.isNotEmpty
-                      ? player.note
-                      : '${player.count ?? 0} cards',
+                  _playerSubtitle(player),
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 10,
@@ -374,6 +437,58 @@ class _ExplodingKittensViewState
               ],
             ),
           ),
+      ],
+    );
+  }
+
+  /// info = first line stats, remaining lines = event log.
+  Widget _infoAndLog() {
+    final lines = widget.view.info.split('\n');
+    final stats = lines.first;
+    final log = lines.skip(1).toList();
+
+    return Column(
+      children: [
+        Text(
+          stats,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Colors.white54,
+            fontSize: 10,
+          ),
+        ),
+        if (log.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.black26,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (int i = 0; i < log.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 1),
+                    child: Text(
+                      log[i],
+                      style: TextStyle(
+                        color: i == log.length - 1
+                            ? Colors.white
+                            : Colors.white54,
+                        fontSize: 11,
+                        fontWeight: i == log.length - 1
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -388,11 +503,18 @@ class _ExplodingKittensViewState
       );
     }
 
+    // Sorted copy so identical cards sit together.
+    final cards = [...widget.view.hand]
+      ..sort((a, b) {
+        final byType = _cardType(a).compareTo(_cardType(b));
+        return byType != 0 ? byType : a.compareTo(b);
+      });
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final card in widget.view.hand)
+          for (final card in cards)
             GestureDetector(
               onTap: () => _showCardInfo(card),
               child: Container(
@@ -415,27 +537,36 @@ class _ExplodingKittensViewState
     );
   }
 
+  Color _buttonColor(ActionView action) {
+    if (action.id == 'draw') return Colors.deepOrange;
+    if (action.id == 'nope') return Colors.red.shade700;
+    if (action.id == 'pass') return Colors.grey.shade400;
+    return Colors.white;
+  }
+
+  Color _buttonTextColor(ActionView action) {
+    if (action.id == 'draw' || action.id == 'nope') {
+      return Colors.white;
+    }
+    return Colors.black;
+  }
+
   Widget _actions() {
-    if (!_isYourTurn) return const SizedBox.shrink();
+    if (!_canAct) return const SizedBox.shrink();
 
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (final action in widget.view.actions)
+        for (final action in _visibleActions)
           ElevatedButton(
-            onPressed: action.selection &&
-                    _selectedCards.isEmpty
+            onPressed: action.selection && _selectedCards.isEmpty
                 ? null
                 : () => _perform(action),
             style: ElevatedButton.styleFrom(
-              backgroundColor: action.id == 'draw'
-                  ? Colors.deepOrange
-                  : Colors.white,
-              foregroundColor: action.id == 'draw'
-                  ? Colors.white
-                  : Colors.black,
+              backgroundColor: _buttonColor(action),
+              foregroundColor: _buttonTextColor(action),
               padding: const EdgeInsets.symmetric(
                 horizontal: 14,
                 vertical: 10,
@@ -472,7 +603,7 @@ class _ExplodingKittensViewState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Compact title and rules button.
+          // Title and rules button.
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -501,27 +632,37 @@ class _ExplodingKittensViewState
 
           const SizedBox(height: 8),
 
-          // Clearly shows whose turn it is.
+          // Status line (comes from the game logic).
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                _finished
-                    ? Icons.emoji_events
-                    : _isYourTurn
-                        ? Icons.person
-                        : Icons.smart_toy,
-                color: _finished
-                    ? Colors.amber
-                    : _isYourTurn
-                        ? Colors.greenAccent
-                        : Colors.orangeAccent,
-                size: 16,
-              ),
-              const SizedBox(width: 6),
+              if (_botIsThinking)
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.orangeAccent,
+                  ),
+                )
+              else
+                Icon(
+                  _finished
+                      ? Icons.emoji_events
+                      : _canAct
+                          ? Icons.person
+                          : Icons.hourglass_bottom,
+                  color: _finished
+                      ? Colors.amber
+                      : _canAct
+                          ? Colors.greenAccent
+                          : Colors.orangeAccent,
+                  size: 16,
+                ),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  _turnText,
+                  widget.view.status,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.orangeAccent,
@@ -539,14 +680,7 @@ class _ExplodingKittensViewState
 
           const SizedBox(height: 8),
 
-          Text(
-            widget.view.info,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white54,
-              fontSize: 10,
-            ),
-          ),
+          _infoAndLog(),
 
           if (widget.view.privateText.isNotEmpty)
             Padding(
@@ -617,16 +751,16 @@ class _ExplodingKittensViewState
               ),
             ),
 
-          if (!_finished && _isYourTurn) ...[
+          if (!_finished && _canAct) ...[
             const SizedBox(height: 8),
             _actions(),
           ],
 
-          if (!_finished && !_isYourTurn)
+          if (!_finished && !_canAct)
             const Padding(
               padding: EdgeInsets.all(8),
               child: Text(
-                'Wait for your turn...',
+                'Waiting for other players...',
                 style: TextStyle(
                   color: Colors.white54,
                   fontSize: 11,

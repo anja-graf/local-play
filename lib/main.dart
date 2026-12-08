@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/features/screens/home_screen.dart';
+import 'package:localplay/core/theme/app_theme.dart';
 
-import '../features/screens/home_screen.dart';
-import '../core/theme/app_theme.dart';
 import 'core/services/app_settings.dart';
 
 Future<void> main() async {

@@ -63,6 +63,7 @@ flutter:
     - assets/cards/werewolf/
     - assets/web_client/
     - assets/cards/uno/
+    - assets/cards/exploding_kittens/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -11,6 +11,10 @@ import 'games/uno/uno_definition.dart';
 import 'games/uno/uno_view.dart';
 import 'games/ludo/ludo_definition.dart';
 import 'games/ludo/ludo_view.dart';
+import 'games/exploding_kittens/exploding_kittens_definition.dart';
+import 'games/exploding_kittens/exploding_kittens_table_game.dart';
+import 'games/exploding_kittens/exploding_kittens_view.dart';
+
 
 typedef GameViewBuilder = Widget Function(
   GameViewState view,
@@ -32,6 +36,10 @@ class GameRegistry {
     _GameRegistration(const WerewolfDefinition(), _werewolfView),
     _GameRegistration(const UnoDefinition(), _unoView),
     _GameRegistration(const LudoDefinition(), _ludoView),
+    _GameRegistration(
+      const ExplodingKittensDefinition(),
+      _explodingKittensView,
+    ),
   ];
 
   static List<GameDefinition> get games =>
@@ -58,4 +66,10 @@ class GameRegistry {
       UnoView(view: view, onAction: onAction);
   static Widget _ludoView(GameViewState view, bool Function(TableAction) onAction) =>
       LudoView(view: view, onAction: onAction);
+
+      static Widget _explodingKittensView(
+    GameViewState view,
+    bool Function(TableAction) onAction,
+  ) =>
+      ExplodingKittensView(view: view, onAction: onAction);
 }

@@ -168,7 +168,9 @@ class _ExplodingKittensViewState
       case 'hairy_potato_cat':
       case 'rainbow_ralphing_cat':
       case 'beard_cat':
-        return 'Play two matching cats to steal a random card from a player. Play three matching cats to name a card and take it if they have it.';
+        return 'Play two matching cats to steal a random card from a player. '
+            'Play three matching cats to name a card and take it if they have it. '
+            'Play five different cards together to take any card from the discard pile.';
       default:
         return 'A game card.';
     }
@@ -209,12 +211,10 @@ class _ExplodingKittensViewState
     final path = _assetPath(card);
     final selection = _selectionAction;
 
-    // While playing cards you can't select Defuse / Kitten / Nope,
-    // but when giving a card away you can give anything.
+    // Any card except the Exploding Kitten can be part of a
+    // five-different-cards combo, so everything is selectable.
     final selectable = selection != null &&
-        (selection.id != 'play' ||
-            !['defuse', 'exploding_kitten', 'nope']
-                .contains(_cardType(card)));
+        _cardType(card) != 'exploding_kitten';
 
     showDialog<void>(
       context: context,
@@ -300,6 +300,7 @@ class _ExplodingKittensViewState
                 '🔀 Shuffle: Shuffle the draw pile. Your turn continues.\n\n'
                 '👀 See the Future: Look at the next three cards.\n\n'
                 '🐱 Cat cards: Two matching cats steal a random card. Three matching cats let you name a card to take.\n\n'
+                '🃏 Five different cards: Select five cards with different names and play them together to take any card from the discard pile.\n\n'
                 '🚫 Nope: Cancel any other action when the reaction window opens. You can Nope a Nope.\n\n',
               ),
               SizedBox(height: 14),

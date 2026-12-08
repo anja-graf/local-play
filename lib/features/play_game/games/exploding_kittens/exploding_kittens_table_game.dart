@@ -159,6 +159,23 @@ class ExplodingKittensTableGame extends TableGame {
           ]);
         }
         break;
+
+      case EkStage.discardPick:
+        if (_game.pendingActor == i) {
+          for (final type in _game.discardPickTypes) {
+            final count = _game.discardCount(type);
+
+            actions.add(
+              actionButton(
+                'pick_$type',
+                count > 1
+                    ? '${_game.typeLabel(type)} (x$count)'
+                    : _game.typeLabel(type),
+              ),
+            );
+          }
+        }
+        break;
     }
 
     // Hidden action: the view fires it after a short delay so each
@@ -220,6 +237,11 @@ class ExplodingKittensTableGame extends TableGame {
         return p == me
             ? 'Defused! Choose where to hide the Exploding Kitten'
             : '${names[p]} is hiding the Exploding Kitten…';
+
+      case EkStage.discardPick:
+        return _game.pendingActor == me
+            ? 'Choose a card from the discard pile'
+            : '$actor is choosing from the discard pile…';
     }
   }
 

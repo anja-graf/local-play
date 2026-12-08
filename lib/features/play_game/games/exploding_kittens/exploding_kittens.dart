@@ -9,6 +9,7 @@ enum EkStage {
   nopeWindow,
   favorGive,
   reinsert,
+  discardPick,
 }
 
 class ExplodingKittensGame {
@@ -23,6 +24,7 @@ class ExplodingKittensGame {
 
   static const String _pairKind = 'pair';
   static const String _tripleKind = 'triple';
+  static const String _fiveKind = 'five';
 
   static const List<String> catCards = [
     'tacocat',
@@ -64,7 +66,8 @@ class ExplodingKittensGame {
     'beard_cat',
   ];
 
-  // Bots give away the least valuable cards first.
+  // Bots give away the least valuable cards first
+  // (and pick the most valuable cards from the discard pile).
   static const List<String> _giftOrder = [
     'tacocat',
     'cattermelon',
@@ -180,6 +183,8 @@ class ExplodingKittensGame {
         return 'cat pair';
       case _tripleKind:
         return 'cat triple';
+      case _fiveKind:
+        return 'five different cards';
       default:
         return typeLabel(kind);
     }
@@ -348,6 +353,16 @@ class ExplodingKittensGame {
 
         _finishReinsert(player, id.substring('pos_'.length));
         break;
+
+      case EkStage.discardPick:
+        require(
+          player == _actor,
+          'Another player is choosing from the discard pile.',
+        );
+        require(id.startsWith('pick_'), 'Choose a card from the discard pile.');
+
+        _pickFromDiscard(player, id.substring('pick_'.length));
+        break;
     }
 
     _settle();
@@ -367,6 +382,24 @@ class ExplodingKittensGame {
           selectedCards.every(hand.contains),
       'You do not own those cards.',
     );
+
+    // Five different cards: take any card from the discard pile.
+    if (selectedCards.length == 5) {
+      final types = selectedCards.map(cardType).toSet();
+
+      require(
+        types.length == 5 && !types.contains(explodingKitten),
+        'Select five cards with five different names.',
+      );
+
+      _removeAndDiscard(player, selectedCards);
+      _beginPending(player, _fiveKind);
+
+      _say('${_n(player)} plays five different cards.');
+
+      _openNopeWindow();
+      return;
+    }
 
     // Pair or triple of matching cat cards.
     if (selectedCards.length == 2 || selectedCards.length == 3) {
@@ -402,7 +435,8 @@ class ExplodingKittensGame {
 
     require(
       selectedCards.length == 1,
-      'Select one card, a matching pair or three matching cats.',
+      'Select one card, a matching pair, three matching cats '
+      'or five different cards.',
     );
 
     final card = selectedCards.first;
@@ -618,6 +652,15 @@ class ExplodingKittensGame {
           _takeNamedCard(actor, target, named);
         }
         break;
+
+      case _fiveKind:
+        if (discardPickTypes.isEmpty) {
+          _say('There is nothing to take from the discard pile.');
+        } else {
+          stage = EkStage.discardPick;
+          _say('${_n(actor)} looks through the discard pile…');
+        }
+        break;
     }
   }
 
@@ -682,6 +725,45 @@ class ExplodingKittensGame {
     stage = EkStage.turn;
 
     _say('${_n(giver)} gives ${_n(receiver)} a card.');
+  }
+
+  // --------------------------------------------------
+  // DISCARD PILE (five different cards)
+  // --------------------------------------------------
+
+  /// Distinct card types currently in the discard pile that
+  /// can be taken (Exploding Kittens cannot).
+  List<String> get discardPickTypes {
+    final types = <String>[];
+
+    for (final card in discardPile) {
+      final type = cardType(card);
+
+      if (type != explodingKitten && !types.contains(type)) {
+        types.add(type);
+      }
+    }
+
+    return types;
+  }
+
+  int discardCount(String type) =>
+      discardPile.where((c) => cardType(c) == type).length;
+
+  void _pickFromDiscard(int player, String type) {
+    require(
+      discardPickTypes.contains(type),
+      'That card is not in the discard pile.',
+    );
+
+    final index = discardPile.lastIndexWhere((c) => cardType(c) == type);
+    final card = discardPile.removeAt(index);
+
+    handOf(player).add(card);
+
+    stage = EkStage.turn;
+
+    _say('${_n(player)} takes a ${typeLabel(type)} from the discard pile.');
   }
 
   // --------------------------------------------------
@@ -844,6 +926,7 @@ class ExplodingKittensGame {
 
       case EkStage.chooseTarget:
       case EkStage.chooseName:
+      case EkStage.discardPick:
         return isBot(_actor) ? _actor : null;
 
       case EkStage.nopeWindow:
@@ -890,9 +973,28 @@ class ExplodingKittensGame {
         final options = ['top', 'top', '2', '3', 'random', 'bottom'];
         _finishReinsert(bot, options[random.nextInt(options.length)]);
         break;
+
+      case EkStage.discardPick:
+        _pickFromDiscard(bot, _botPickDiscardType());
+        break;
     }
 
     _settle();
+  }
+
+  /// One card of each cat type, or null if the hand lacks one.
+  List<String>? _fiveDifferentCats(List<String> hand) {
+    final picked = <String>[];
+
+    for (final cat in catCards) {
+      final card = hand.where((c) => cardType(c) == cat).firstOrNull;
+
+      if (card == null) return null;
+
+      picked.add(card);
+    }
+
+    return picked;
   }
 
   void _botTurn(int player) {
@@ -924,6 +1026,16 @@ class ExplodingKittensGame {
       // Peek at the pile.
       if (known.isEmpty && random.nextDouble() < 0.5 && play(seeTheFuture)) {
         return;
+      }
+
+      // One of each cat: take the best card from the discard pile.
+      if (discardPickTypes.isNotEmpty && random.nextDouble() < 0.6) {
+        final five = _fiveDifferentCats(hand);
+
+        if (five != null) {
+          _playCards(player, five);
+          return;
+        }
       }
 
       final canTarget = targetOptions(player).isNotEmpty;
@@ -1001,6 +1113,17 @@ class ExplodingKittensGame {
     hand.sort((a, b) => rank(a).compareTo(rank(b)));
 
     return hand.first;
+  }
+
+  /// Bots take the most valuable card type available.
+  String _botPickDiscardType() {
+    final types = [...discardPickTypes];
+
+    int rank(String type) => _giftOrder.indexOf(type);
+
+    types.sort((a, b) => rank(b).compareTo(rank(a)));
+
+    return types.first;
   }
 
   // --------------------------------------------------

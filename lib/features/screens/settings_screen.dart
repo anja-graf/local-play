@@ -7,39 +7,23 @@ class SettingsScreen extends StatelessWidget {
 
   const SettingsScreen({super.key, required this.settings});
 
-  Future<void> editPlayerName(BuildContext context) async {
-    final controller = TextEditingController(text: settings.playerName);
 
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Player Name'),
-        content: TextField(
-          controller: controller,
-          maxLength: 20,
-          decoration: const InputDecoration(hintText: 'Enter your name'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context, controller.text.trim());
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
+Future<void> editPlayerName(BuildContext context) async {
+  final name = await showDialog<String>(
+    context: context,
+    builder: (dialogContext) {
+      return EditPlayerNameDialog(
+        initialName: settings.playerName,
+      );
+    },
+  );
 
-    if (name != null && name.isNotEmpty) {
-      await settings.setPlayerName(name);
-    }
+  if (!context.mounted) return;
 
-    controller.dispose();
+  if (name != null && name.trim().isNotEmpty) {
+    await settings.setPlayerName(name.trim());
   }
+}
 
   Widget sectionTitle(BuildContext context, String title) {
     return Padding(
@@ -382,3 +366,65 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 }
+
+class EditPlayerNameDialog extends StatefulWidget {
+  final String initialName;
+
+  const EditPlayerNameDialog({
+    super.key,
+    required this.initialName,
+  });
+
+  @override
+  State<EditPlayerNameDialog> createState() =>
+      _EditPlayerNameDialogState();
+}
+
+class _EditPlayerNameDialogState extends State<EditPlayerNameDialog> {
+  late final TextEditingController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Player Name'),
+      content: TextField(
+        controller: controller,
+        maxLength: 20,
+        autofocus: true,
+        decoration: const InputDecoration(
+          hintText: 'Enter your name',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            Navigator.pop(
+              context,
+              controller.text.trim(),
+            );
+          },
+          child: const Text('Save'),
+        ),
+      ],
+    );
+  }
+}
+

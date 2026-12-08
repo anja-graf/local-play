@@ -3,22 +3,36 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 class AppTypography {
-  static const TextStyle heading = TextStyle(
-    fontSize: 32,
-    fontWeight: FontWeight.bold,
-    color: AppColors.text,
-  );
-
-  static const TextStyle subtitle = TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.w500,
-    color: AppColors.text,
-  );
-
-  static const TextStyle body = TextStyle(fontSize: 16, color: AppColors.text);
-
-  static const TextStyle caption = TextStyle(
-    fontSize: 13,
-    color: AppColors.text,
+  static const TextTheme textTheme = TextTheme(
+    displayLarge: TextStyle(
+      color: AppColors.darkText,
+      fontWeight: FontWeight.bold,
+    ),
+    displayMedium: TextStyle(
+      color: AppColors.darkText,
+      fontWeight: FontWeight.bold,
+    ),
+    headlineLarge: TextStyle(
+      color: AppColors.darkText,
+      fontWeight: FontWeight.bold,
+    ),
+    headlineMedium: TextStyle(
+      color: AppColors.darkText,
+      fontWeight: FontWeight.bold,
+    ),
+    titleLarge: TextStyle(
+      color: AppColors.darkText,
+      fontWeight: FontWeight.w600,
+    ),
+    titleMedium: TextStyle(
+      color: AppColors.darkText,
+      fontWeight: FontWeight.w600,
+    ),
+    bodyLarge: TextStyle(
+      color: AppColors.darkText,
+    ),
+    bodyMedium: TextStyle(
+      color: AppColors.darkText,
+    ),
   );
 }

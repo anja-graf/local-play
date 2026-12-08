@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color primary = Color(0xFFE68F80);
-  static const Color secondary = Color(0xFF91A982);
-  static const Color background = Color(0xFFE4E0DA);
-  static const Color surface = Color(0xFFFFFCF6);
-  static const Color accent = Color(0xFFE9C96A);
-  static const Color text = Color(0xFF343B38);
+  // Main LocalPlay palette
+  static const Color forestGreen = Color(0xFF30443D);
+  static const Color cream = Color(0xFFF8F0E2);
+  static const Color coral = Color(0xFFEF947F);
+  static const Color sage = Color(0xFF91A982);
+  static const Color goldenYellow = Color(0xFFE8B957);
+  static const Color dustyPink = Color(0xFFD9A0A8);
+
+  // Text colors
+  static const Color darkText = Color(0xFF26332E);
+  static const Color lightText = Color(0xFFF8F0E2);
 }

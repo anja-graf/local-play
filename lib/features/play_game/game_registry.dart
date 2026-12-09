@@ -67,7 +67,7 @@ class GameRegistry {
   static Widget _ludoView(GameViewState view, bool Function(TableAction) onAction) =>
       LudoView(view: view, onAction: onAction);
 
-      static Widget _explodingKittensView(
+  static Widget _explodingKittensView(
     GameViewState view,
     bool Function(TableAction) onAction,
   ) =>

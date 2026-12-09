@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../../../core/game/game_model.dart';
+import '../../widgets/game_animation.dart';
 
 class ExplodingKittensView extends StatefulWidget {
   final GameViewState view;
@@ -99,7 +100,19 @@ class _ExplodingKittensViewState
     return null;
   }
 
+  ActionView? _findAction(String id) {
+    for (final a in _visibleActions) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
   bool get _botIsThinking => !_finished && _botStepAction != null;
+
+  int? get _drawCount {
+    final match = RegExp(r'Draw pile: (\d+)').firstMatch(widget.view.info);
+    return match == null ? null : int.parse(match.group(1)!);
+  }
 
   String _cardType(String card) {
     final separator = card.lastIndexOf('_');
@@ -202,6 +215,50 @@ class _ExplodingKittensViewState
     }
   }
 
+  /// Can this card be swiped up right now?
+  bool _canSwipe(String card) {
+    if (_finished) return false;
+
+    if (_cardType(card) == 'nope' && _findAction('nope') != null) {
+      return true;
+    }
+
+    return _selectionAction != null;
+  }
+
+  /// Called when a card is swiped up.
+  /// - Nope card during a reaction window: plays the Nope.
+  /// - Otherwise: plays / gives the card. If the card is part of your
+  ///   current selection, the whole selection is played (pairs, triples,
+  ///   five different cards).
+  Future<bool> _swipePlay(String card) async {
+    ActionView? action;
+    List<String> cards = const [];
+
+    if (_cardType(card) == 'nope') {
+      action = _findAction('nope');
+    }
+
+    if (action == null) {
+      final selection = _selectionAction;
+
+      if (selection != null) {
+        action = selection;
+        cards = selection.id == 'play' && _selectedCards.contains(card)
+            ? _selectedCards.toList()
+            : [card];
+      }
+    }
+
+    if (action == null) return false;
+
+    final ok = widget.onAction(action.toAction(cards));
+
+    if (ok && mounted) setState(() => _selectedCards.clear());
+
+    return ok;
+  }
+
   // --------------------------------------------------
   // DIALOGS
   // --------------------------------------------------
@@ -281,8 +338,9 @@ class _ExplodingKittensViewState
               ),
               SizedBox(height: 4),
               Text(
-                '1. Play as many cards as you like (tap a card, Select it, then press Play).\n'
-                '2. Press Draw a card to end your turn.\n'
+                '1. Play as many cards as you like. Swipe a card up to play it, '
+                'or tap cards to select several and press Play.\n'
+                '2. Tap the draw pile to draw and end your turn.\n'
                 '3. Skip and Attack end your turn without drawing.',
               ),
               SizedBox(height: 14),
@@ -513,24 +571,31 @@ class _ExplodingKittensViewState
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      // Let swiped cards fly out of the box without being clipped.
+      clipBehavior: Clip.none,
       child: Row(
         children: [
           for (final card in cards)
-            GestureDetector(
-              onTap: () => _showCardInfo(card),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: _selectedCards.contains(card)
-                        ? Colors.yellow
-                        : Colors.transparent,
-                    width: 2,
+            CardEntrance(
+              key: ValueKey(card),
+              child: SwipeToPlay(
+                enabled: _canSwipe(card),
+                onTap: () => _showCardInfo(card),
+                onPlay: () => _swipePlay(card),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: _selectedCards.contains(card)
+                          ? Colors.yellow
+                          : Colors.transparent,
+                      width: 2,
+                    ),
                   ),
+                  child: _cardImage(card),
                 ),
-                child: _cardImage(card),
               ),
             ),
         ],
@@ -582,206 +647,298 @@ class _ExplodingKittensViewState
     );
   }
 
+  Widget _deckPile() {
+    final draw = _findAction('draw');
+
+    return TapToDraw(
+      enabled: draw != null,
+      pulse: draw != null,
+      flyDistance: 140,
+      radius: 7,
+      onDraw: () =>
+          draw != null && widget.onAction(draw.toAction(const <String>[])),
+      child: Container(
+        width: 55,
+        height: 80,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.deepOrange.shade700, Colors.red.shade900],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(color: Colors.white54, width: 1.5),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black38,
+              blurRadius: 3,
+              offset: Offset(1, 2),
+            ),
+          ],
+        ),
+        child: const Text('💣', style: TextStyle(fontSize: 26)),
+      ),
+    );
+  }
+
   Widget _discardPile() {
     final discard = widget.view.table;
 
     if (discard.isEmpty) {
-      return const Text(
-        'Empty',
-        style: TextStyle(color: Colors.white54, fontSize: 11),
+      return const SizedBox(
+        width: 55,
+        height: 80,
+        child: Center(
+          child: Text(
+            'Empty',
+            style: TextStyle(color: Colors.white54, fontSize: 11),
+          ),
+        ),
       );
     }
 
-    return _cardImage(discard.last, small: true);
+    final top = discard.last;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      transitionBuilder: (child, animation) => ScaleTransition(
+        scale: CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      child: KeyedSubtree(
+        key: ValueKey(top),
+        child: _cardImage(top, small: true),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(10),
-      color: const Color(0xFF202020),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Title and rules button.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                '🐱 EXPLODING KITTENS',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                tooltip: 'How to play',
-                onPressed: _showRules,
-                icon: const Icon(
-                  Icons.help_outline,
-                  color: Colors.white70,
-                  size: 21,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-            ],
-          ),
+    final drawCount = _drawCount;
 
-          const SizedBox(height: 8),
-
-          // Status line (comes from the game logic).
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (_botIsThinking)
-                const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.orangeAccent,
+    return WinCelebration(
+      active: false,
+      message: widget.view.status,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(10),
+        color: const Color(0xFF202020),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Title and rules button.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  '🐱 EXPLODING KITTENS',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
                   ),
-                )
-              else
-                Icon(
-                  _finished
-                      ? Icons.emoji_events
-                      : _canAct
-                          ? Icons.person
-                          : Icons.hourglass_bottom,
-                  color: _finished
-                      ? Colors.amber
-                      : _canAct
-                          ? Colors.greenAccent
-                          : Colors.orangeAccent,
-                  size: 16,
                 ),
-              const SizedBox(width: 8),
-              Flexible(
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'How to play',
+                  onPressed: _showRules,
+                  icon: const Icon(
+                    Icons.help_outline,
+                    color: Colors.white70,
+                    size: 21,
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 8),
+
+            // Status line (comes from the game logic).
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_botIsThinking)
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.orangeAccent,
+                    ),
+                  )
+                else
+                  Icon(
+                    _finished
+                        ? Icons.emoji_events
+                        : _canAct
+                            ? Icons.person
+                            : Icons.hourglass_bottom,
+                    color: _finished
+                        ? Colors.amber
+                        : _canAct
+                            ? Colors.greenAccent
+                            : Colors.orangeAccent,
+                    size: 16,
+                  ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    widget.view.status,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.orangeAccent,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+
+            _players(),
+
+            const SizedBox(height: 8),
+
+            _infoAndLog(),
+
+            if (widget.view.privateText.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(6),
                 child: Text(
-                  widget.view.status,
+                  widget.view.privateText,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Colors.orangeAccent,
-                    fontSize: 14,
+                    color: Colors.yellow,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+
+            const SizedBox(height: 10),
+
+            // Draw pile (tap to draw) and discard pile.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  children: [
+                    const Text(
+                      'DRAW',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    _deckPile(),
+                    if (drawCount != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          '$drawCount cards',
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(width: 28),
+                Column(
+                  children: [
+                    const Text(
+                      'DISCARD',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    _discardPile(),
+                  ],
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            const Text(
+              'YOUR CARDS',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 6),
+
+            SizedBox(
+              height: 120,
+              child: _hand(),
+            ),
+
+            const Text(
+              'Tap a card for details • Swipe it up to play • Tap the draw pile to draw',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white54,
+                fontSize: 10,
+              ),
+            ),
+
+            if (_selectedCards.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(5),
+                child: Text(
+                  '${_selectedCards.length} card(s) selected',
+                  style: const TextStyle(
+                    color: Colors.yellow,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+
+            if (!_finished && _canAct) ...[
+              const SizedBox(height: 8),
+              _actions(),
+            ],
+
+            if (!_finished && !_canAct)
+              const Padding(
+                padding: EdgeInsets.all(8),
+                child: Text(
+                  'Waiting for other players...',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+
+            if (_finished)
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(
+                  widget.view.status,
+                  style: const TextStyle(
+                    color: Colors.amber,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          _players(),
-
-          const SizedBox(height: 8),
-
-          _infoAndLog(),
-
-          if (widget.view.privateText.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.all(6),
-              child: Text(
-                widget.view.privateText,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.yellow,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-
-          const SizedBox(height: 10),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                'DISCARD',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(width: 10),
-              _discardPile(),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-
-          const Text(
-            'YOUR CARDS',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 6),
-
-          SizedBox(
-            height: 112,
-            child: _hand(),
-          ),
-
-          const Text(
-            'Tap a card to see its description.',
-            style: TextStyle(
-              color: Colors.white54,
-              fontSize: 10,
-            ),
-          ),
-
-          if (_selectedCards.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.all(5),
-              child: Text(
-                '${_selectedCards.length} card(s) selected',
-                style: const TextStyle(
-                  color: Colors.yellow,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-
-          if (!_finished && _canAct) ...[
-            const SizedBox(height: 8),
-            _actions(),
           ],
-
-          if (!_finished && !_canAct)
-            const Padding(
-              padding: EdgeInsets.all(8),
-              child: Text(
-                'Waiting for other players...',
-                style: TextStyle(
-                  color: Colors.white54,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-
-          if (_finished)
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Text(
-                widget.view.status,
-                style: const TextStyle(
-                  color: Colors.amber,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }

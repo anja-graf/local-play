@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/game/game_model.dart';
+import '../../widgets/game_animation.dart';
 import 'uno.dart';
 
 /// Only renders the authenticated player's projection and emits TableActions.
@@ -100,6 +101,13 @@ class _UnoViewState extends State<UnoView> {
           if (a.id.startsWith('difficulty_')) a,
       ];
 
+  ActionView? _findAction(String id) {
+    for (final a in widget.view.actions) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
   void _perform(ActionView action) {
     final card = selected;
     if (action.selection && card == null) return;
@@ -117,26 +125,125 @@ class _UnoViewState extends State<UnoView> {
     return action.id == 'play' ? !wild : wild;
   }
 
+  bool _isWild(String id) {
+    final face = id.split('_').first;
+    return face == 'WC' || face == 'W4';
+  }
+
+  Future<String?> _pickColor() {
+    const options = <String, Color>{
+      'red': Colors.red,
+      'yellow': Colors.amber,
+      'green': Colors.green,
+      'blue': Colors.blue,
+    };
+
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Choose a colour'),
+        content: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 14,
+          runSpacing: 14,
+          children: [
+            for (final entry in options.entries)
+              GestureDetector(
+                onTap: () => Navigator.pop(ctx, entry.key),
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: entry.value,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 3),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black38, blurRadius: 4),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Called when a card is swiped up.
+  Future<bool> _swipePlay(String id) async {
+    ActionView? action;
+
+    if (_isWild(id)) {
+      final color = await _pickColor();
+      if (color == null || !mounted) return false;
+      action = _findAction('play_$color');
+    } else {
+      action = _findAction('play');
+    }
+
+    if (action == null) return false;
+
+    final ok = widget.onAction(action.toAction([id]));
+
+    if (ok && mounted) setState(() => selected = null);
+
+    return ok;
+  }
+
   // --------------------------------------------------
   // WIDGETS
   // --------------------------------------------------
 
-  Widget _card(String id, {bool interactive = false}) {
+  Widget _cardFace(String id) {
     final active = selected == id;
-    return GestureDetector(
-      onTap: interactive ? () => setState(() => selected = active ? null : id) : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(color: active ? Colors.amber : Colors.transparent, width: 2),
-        ),
-        child: SvgPicture.asset(
-          UnoCard.assetPathForId(id), width: 72, height: 108,
-          fit: BoxFit.contain,
-          semanticsLabel: id.split('_').first,
-        ),
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: active ? Colors.amber : Colors.transparent, width: 2),
+      ),
+      child: SvgPicture.asset(
+        UnoCard.assetPathForId(id), width: 72, height: 108,
+        fit: BoxFit.contain,
+        semanticsLabel: id.split('_').first,
+      ),
+    );
+  }
+
+  Widget _handCard(String id, {required bool canPlay}) {
+    return CardEntrance(
+      key: ValueKey(id),
+      child: SwipeToPlay(
+        enabled: canPlay,
+        onTap: canPlay
+            ? () => setState(() => selected = selected == id ? null : id)
+            : null,
+        onPlay: () => _swipePlay(id),
+        child: _cardFace(id),
+      ),
+    );
+  }
+
+  Widget _discard() {
+    final table = widget.view.table;
+
+    if (table.isEmpty) {
+      return const SizedBox(width: 72, height: 108);
+    }
+
+    final top = table.last;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      transitionBuilder: (child, animation) => ScaleTransition(
+        scale: CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      child: KeyedSubtree(
+        key: ValueKey(top),
+        child: _cardFace(top),
       ),
     );
   }
@@ -219,78 +326,94 @@ class _UnoViewState extends State<UnoView> {
     final drawActions = gameActions.where((a) => a.id == 'draw');
     final draw = drawActions.isEmpty ? null : drawActions.first;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: const Color(0xFF125B37), borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-            for (final player in view.players)
-              Chip(
-                backgroundColor: player.turn ? Colors.amber : Colors.white,
-                label: Text('${player.name}${player.id == view.you ? " (you)" : ""}'
-                    '${player.bot ? " 🤖" : ""} · ${player.count ?? 0}',
-                    style: const TextStyle(color: Colors.black87)),
-              ),
-          ]),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (_botIsThinking) ...[
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.amber),
+    return WinCelebration(
+      active: false,
+      message: view.status,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: const Color(0xFF125B37), borderRadius: BorderRadius.circular(16)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+              for (final player in view.players)
+                Chip(
+                  backgroundColor: player.turn ? Colors.amber : Colors.white,
+                  label: Text('${player.name}${player.id == view.you ? " (you)" : ""}'
+                      '${player.bot ? " 🤖" : ""} · ${player.count ?? 0}',
+                      style: const TextStyle(color: Colors.black87)),
                 ),
-                const SizedBox(width: 10),
+            ]),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_botIsThinking) ...[
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.amber),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Flexible(
+                  child: Text(view.status, textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+                ),
               ],
-              Flexible(
-                child: Text(view.status, textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          _infoAndLog(),
-          const SizedBox(height: 20),
-          Wrap(alignment: WrapAlignment.center, spacing: 24, runSpacing: 12, children: [
-            Column(children: [
-              const Text('Draw pile', style: TextStyle(color: Colors.white)),
-              const SizedBox(height: 6),
-              GestureDetector(
-                onTap: draw == null ? null : () => _perform(draw),
-                child: Container(
-                  width: 72, height: 108,
-                  decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white, width: 2)),
-                  alignment: Alignment.center,
-                  child: const Text('UNO', style: TextStyle(color: Colors.red, fontSize: 22, fontWeight: FontWeight.bold)),
+            ),
+            const SizedBox(height: 8),
+            _infoAndLog(),
+            const SizedBox(height: 20),
+            Wrap(alignment: WrapAlignment.center, spacing: 24, runSpacing: 12, children: [
+              Column(children: [
+                const Text('Draw pile', style: TextStyle(color: Colors.white)),
+                const SizedBox(height: 6),
+                TapToDraw(
+                  enabled: draw != null,
+                  pulse: draw != null,
+                  flyDistance: 170,
+                  onDraw: () =>
+                      draw != null &&
+                      widget.onAction(draw.toAction(const <String>[])),
+                  child: Container(
+                    width: 72, height: 108,
+                    decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.white, width: 2)),
+                    alignment: Alignment.center,
+                    child: const Text('UNO', style: TextStyle(color: Colors.red, fontSize: 22, fontWeight: FontWeight.bold)),
+                  ),
                 ),
-              ),
+              ]),
+              Column(children: [
+                Text(view.tableLabel, style: const TextStyle(color: Colors.white)),
+                const SizedBox(height: 6),
+                _discard(),
+              ]),
             ]),
-            Column(children: [
-              Text(view.tableLabel, style: const TextStyle(color: Colors.white)),
-              for (final id in view.table) _card(id),
+            const SizedBox(height: 24),
+            const Text('Your cards', textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            const SizedBox(height: 8),
+            Wrap(alignment: WrapAlignment.center, children: [
+              for (final id in view.hand) _handCard(id, canPlay: canSelect),
             ]),
-          ]),
-          const SizedBox(height: 24),
-          const Text('Your cards', textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-          const SizedBox(height: 8),
-          Wrap(alignment: WrapAlignment.center, children: [
-            for (final id in view.hand) _card(id, interactive: canSelect),
-          ]),
-          const SizedBox(height: 16),
-          Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-            for (final action in gameActions)
-              FilledButton(onPressed: _enabled(action) ? () => _perform(action) : null,
-                child: Text(action.label)),
-          ]),
-          const SizedBox(height: 16),
-          _difficultySelector(),
-        ],
+            const SizedBox(height: 6),
+            const Text(
+              'Swipe a card up to play it · Tap the draw pile to draw',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white54, fontSize: 11),
+            ),
+            const SizedBox(height: 10),
+            Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+              for (final action in gameActions)
+                FilledButton(onPressed: _enabled(action) ? () => _perform(action) : null,
+                  child: Text(action.label)),
+            ]),
+            const SizedBox(height: 16),
+            _difficultySelector(),
+          ],
+        ),
       ),
     );
   }

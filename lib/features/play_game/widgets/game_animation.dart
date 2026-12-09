@@ -1,0 +1,634 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../core/game/game_model.dart';
+
+// ======================================================
+// SWIPE UP TO PLAY
+// ======================================================
+
+class SwipeToPlay extends StatefulWidget {
+  final Widget child;
+  final bool enabled;
+  final Future<bool> Function() onPlay;
+  final VoidCallback? onTap;
+  final double threshold;
+
+  const SwipeToPlay({
+    super.key,
+    required this.child,
+    required this.onPlay,
+    this.enabled = true,
+    this.onTap,
+    this.threshold = 70,
+  });
+
+  @override
+  State<SwipeToPlay> createState() => _SwipeToPlayState();
+}
+
+class _SwipeToPlayState extends State<SwipeToPlay> {
+  double _dy = 0;
+  bool _dragging = false;
+  bool _flying = false;
+
+  void _onUpdate(DragUpdateDetails details) {
+    if (_flying) return;
+
+    setState(() {
+      _dragging = true;
+      _dy = (_dy + details.delta.dy).clamp(-260.0, 0.0).toDouble();
+    });
+  }
+
+  Future<void> _onEnd(DragEndDetails details) async {
+    if (_flying) return;
+
+    final fast = details.velocity.pixelsPerSecond.dy < -700;
+    final shouldPlay = _dy <= -widget.threshold || (fast && _dy < -20);
+
+    if (!shouldPlay) {
+      _reset();
+      return;
+    }
+
+    HapticFeedback.mediumImpact();
+
+    setState(() {
+      _dragging = false;
+      _flying = true;
+      _dy = -240;
+    });
+
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    if (!mounted) return;
+
+    final ok = await widget.onPlay();
+    if (!mounted) return;
+
+    if (!ok) {
+      HapticFeedback.vibrate();
+    } else {
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      if (!mounted) return;
+    }
+
+    _reset();
+  }
+
+  void _reset() {
+    setState(() {
+      _dragging = false;
+      _flying = false;
+      _dy = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (-_dy / widget.threshold).clamp(0.0, 1.0).toDouble();
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onTap,
+      onVerticalDragUpdate: widget.enabled ? _onUpdate : null,
+      onVerticalDragEnd: widget.enabled ? _onEnd : null,
+      onVerticalDragCancel: widget.enabled && !_flying ? _reset : null,
+      child: AnimatedContainer(
+        duration: _dragging ? Duration.zero : const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        transform: Matrix4.translationValues(0, _dy, 0),
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 150),
+          opacity: _flying ? 0 : 1 - 0.3 * progress,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+// ======================================================
+// TAP THE DECK TO DRAW
+// ======================================================
+
+class TapToDraw extends StatefulWidget {
+  final Widget child;
+  final bool enabled;
+  final bool pulse;
+  final bool Function() onDraw;
+  final double flyDistance;
+  final double radius;
+
+  const TapToDraw({
+    super.key,
+    required this.child,
+    required this.onDraw,
+    this.enabled = true,
+    this.pulse = true,
+    this.flyDistance = 150,
+    this.radius = 10,
+  });
+
+  @override
+  State<TapToDraw> createState() => _TapToDrawState();
+}
+
+class _TapToDrawState extends State<TapToDraw>
+    with TickerProviderStateMixin {
+  late final AnimationController _fly = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+  );
+
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _syncPulse();
+  }
+
+  @override
+  void didUpdateWidget(covariant TapToDraw oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncPulse();
+  }
+
+  void _syncPulse() {
+    if (widget.enabled && widget.pulse) {
+      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
+    } else {
+      _pulse.stop();
+      _pulse.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _fly.dispose();
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  void _tap() {
+    if (!widget.enabled) return;
+
+    if (!widget.onDraw()) {
+      HapticFeedback.vibrate();
+      return;
+    }
+
+    HapticFeedback.selectionClick();
+    _fly.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _tap,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_fly, _pulse]),
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(_fly.value);
+          final press = 1 - 0.08 * sin(pi * t);
+          final glow = widget.enabled && widget.pulse ? _pulse.value : 0.0;
+
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              if (_fly.isAnimating)
+                Positioned.fill(
+                  child: Transform.translate(
+                    offset: Offset(0, widget.flyDistance * t),
+                    child: Opacity(
+                      opacity: 1 - t,
+                      child: Transform.scale(
+                        scale: 1 - 0.25 * t,
+                        child: widget.child,
+                      ),
+                    ),
+                  ),
+                ),
+              Transform.scale(
+                scale: press,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(widget.radius),
+                    boxShadow: [
+                      if (glow > 0)
+                        BoxShadow(
+                          color: Colors.amber
+                              .withAlpha((40 + 150 * glow).round()),
+                          blurRadius: 6 + 14 * glow,
+                          spreadRadius: 1 + 3 * glow,
+                        ),
+                    ],
+                  ),
+                  child: widget.child,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ======================================================
+// CARD ENTRANCE (new cards slide in)
+// ======================================================
+
+class CardEntrance extends StatelessWidget {
+  final Widget child;
+  final Duration duration;
+
+  const CardEntrance({
+    super.key,
+    required this.child,
+    this.duration = const Duration(milliseconds: 380),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: duration,
+      curve: Curves.easeOutBack,
+      builder: (context, t, child) {
+        return Opacity(
+          opacity: t.clamp(0.0, 1.0).toDouble(),
+          child: Transform.translate(
+            offset: Offset(0, (1 - t) * -60),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+// ======================================================
+// WIN CELEBRATION (confetti + banner)
+// ======================================================
+
+class WinCelebration extends StatefulWidget {
+  final bool active;
+  final String message;
+  final String emoji;
+  final bool confetti;
+  final Widget child;
+
+  const WinCelebration({
+    super.key,
+    required this.active,
+    required this.message,
+    required this.child,
+    this.emoji = '🏆',
+    this.confetti = true,
+  });
+
+  @override
+  State<WinCelebration> createState() => _WinCelebrationState();
+}
+
+class _WinCelebrationState extends State<WinCelebration>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 4),
+  );
+
+  final List<_Particle> _particles = _makeParticles(90);
+
+  bool _dismissed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _start();
+  }
+
+  @override
+  void didUpdateWidget(covariant WinCelebration oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.active && !oldWidget.active) {
+      _dismissed = false;
+      _start();
+    } else if (!widget.active && oldWidget.active) {
+      _c.reset();
+      _dismissed = false;
+    }
+  }
+
+  void _start() {
+    HapticFeedback.heavyImpact();
+    if (widget.confetti) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Widget _banner() {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.elasticOut,
+      builder: (context, v, child) => Transform.scale(scale: v, child: child),
+      child: GestureDetector(
+        onTap: () => setState(() => _dismissed = true),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          decoration: BoxDecoration(
+            color: Colors.black87,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.amber, width: 2),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black54,
+                blurRadius: 14,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(widget.emoji, style: const TextStyle(fontSize: 40)),
+              const SizedBox(height: 4),
+              Text(
+                widget.message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.amber,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Tap to dismiss',
+                style: TextStyle(color: Colors.white54, fontSize: 10),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        widget.child,
+        if (widget.active && widget.confetti)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (context, _) => CustomPaint(
+                  painter: _ConfettiPainter(_c.value, _particles),
+                ),
+              ),
+            ),
+          ),
+        if (widget.active && !_dismissed)
+          Positioned(
+            top: 24,
+            left: 16,
+            right: 16,
+            child: Center(child: _banner()),
+          ),
+      ],
+    );
+  }
+}
+
+class _Particle {
+  final double x;
+  final double delay;
+  final double speed;
+  final double drift;
+  final double size;
+  final double spin;
+  final Color color;
+  final bool round;
+
+  const _Particle({
+    required this.x,
+    required this.delay,
+    required this.speed,
+    required this.drift,
+    required this.size,
+    required this.spin,
+    required this.color,
+    required this.round,
+  });
+}
+
+List<_Particle> _makeParticles(int count) {
+  final random = Random();
+
+  const palette = [
+    Colors.redAccent,
+    Colors.amber,
+    Colors.lightGreenAccent,
+    Colors.lightBlueAccent,
+    Colors.pinkAccent,
+    Colors.orangeAccent,
+    Colors.white,
+  ];
+
+  return List.generate(count, (_) {
+    return _Particle(
+      x: random.nextDouble(),
+      delay: random.nextDouble() * 0.35,
+      speed: 0.6 + random.nextDouble() * 0.5,
+      drift: random.nextDouble() * 0.3 - 0.15,
+      size: 6 + random.nextDouble() * 6,
+      spin: random.nextDouble() * pi * 2,
+      color: palette[random.nextInt(palette.length)],
+      round: random.nextBool(),
+    );
+  });
+}
+
+class _ConfettiPainter extends CustomPainter {
+  final double progress;
+  final List<_Particle> particles;
+
+  _ConfettiPainter(this.progress, this.particles);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final p in particles) {
+      if (progress < p.delay) continue;
+
+      final t = ((progress - p.delay) / (1 - p.delay))
+          .clamp(0.0, 1.0)
+          .toDouble();
+
+      final y = -20 + (size.height + 60) * t * p.speed;
+      final x = p.x * size.width +
+          sin(t * 8 + p.spin) * 18 +
+          p.drift * size.width * t;
+
+      final fade = t > 0.8 ? 1 - (t - 0.8) / 0.2 : 1.0;
+
+      final paint = Paint()
+        ..color = p.color.withAlpha((255 * fade).round());
+
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(p.spin + t * 10);
+
+      if (p.round) {
+        canvas.drawCircle(Offset.zero, p.size / 2, paint);
+      } else {
+        canvas.drawRect(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: p.size,
+            height: p.size * 0.55,
+          ),
+          paint,
+        );
+      }
+
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) => true;
+}
+
+// ======================================================
+// SHARED HELPERS FOR EVERY CARD GAME
+// ======================================================
+
+extension GameViewActions on GameViewState {
+  /// The action with this id, or null if it isn't available right now.
+  ActionView? actionById(String id) {
+    for (final a in actions) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+}
+
+/// A whole hand with deal-in and swipe-to-play already wired up.
+class AnimatedHand extends StatelessWidget {
+  final List<String> cards;
+  final Widget Function(String card) cardBuilder;
+  final bool Function(String card) canPlay;
+  final Future<bool> Function(String card) onPlay;
+  final void Function(String card)? onTap;
+  final bool scroll;
+
+  const AnimatedHand({
+    super.key,
+    required this.cards,
+    required this.cardBuilder,
+    required this.canPlay,
+    required this.onPlay,
+    this.onTap,
+    this.scroll = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final children = [
+      for (final card in cards)
+        CardEntrance(
+          key: ValueKey(card),
+          child: SwipeToPlay(
+            enabled: canPlay(card),
+            onTap: onTap == null ? null : () => onTap!(card),
+            onPlay: () => onPlay(card),
+            child: cardBuilder(card),
+          ),
+        ),
+    ];
+
+    if (scroll) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: Row(children: children),
+      );
+    }
+
+    return Wrap(alignment: WrapAlignment.center, children: children);
+  }
+}
+
+/// A draw pile with card back, pulse, bounce and fly-out built in.
+/// [actionId] is the id of your draw / hit action (e.g. 'draw' or 'hit').
+class DeckPile extends StatelessWidget {
+  final GameViewState view;
+  final bool Function(TableAction) onAction;
+  final String actionId;
+  final double width;
+  final double height;
+  final Widget? back;
+
+  const DeckPile({
+    super.key,
+    required this.view,
+    required this.onAction,
+    this.actionId = 'draw',
+    this.width = 64,
+    this.height = 92,
+    this.back,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final draw = view.actionById(actionId);
+
+    return TapToDraw(
+      enabled: draw != null,
+      pulse: draw != null,
+      flyDistance: 150,
+      radius: 8,
+      onDraw: () => draw != null && onAction(draw.toAction(const <String>[])),
+      child: back ??
+          Container(
+            width: width,
+            height: height,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF1A237E), Color(0xFF3949AB)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.white70, width: 2),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black38,
+                  blurRadius: 3,
+                  offset: Offset(1, 2),
+                ),
+              ],
+            ),
+            child: const Text('🂠', style: TextStyle(fontSize: 34)),
+          ),
+    );
+  }
+}

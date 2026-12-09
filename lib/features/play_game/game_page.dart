@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/game/game_model.dart';
 import '../../core/game/game_session.dart';
 import 'game_registry.dart';
+import 'widgets/game_animation.dart';
 
 class GamePage extends StatefulWidget {
   final GameSession session;
@@ -57,24 +58,56 @@ class _GamePageState extends State<GamePage> {
     super.dispose();
   }
 
+  /// Confetti only when the result looks like a win, not a loss.
+  bool _isWin(GameViewState v) {
+    final s = v.status.toLowerCase();
+    return !(s.contains('lose') ||
+        s.contains('lost') ||
+        s.contains('bust') ||
+        s.contains('defeat'));
+  }
+
   @override
   Widget build(BuildContext context) {
     final current = view;
+    final finished = current.phase == GamePhase.finished;
+
     return Scaffold(
-    appBar: AppBar(title: Text(current.title),
-      leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _returnToLobby)),
-    body: ListView(padding: const EdgeInsets.all(16), children: [
-      if (error != null) ...[
-        Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        const SizedBox(height: 12),
-      ],
-      GameRegistry.buildView(type: current.gameType, view: current,
-        onAction: (action) => perform(action, current.version)),
-      if (current.phase == GamePhase.finished) ...[
-        const SizedBox(height: 12),
-        FilledButton(onPressed: _returnToLobby, child: const Text('Back to game selection')),
-      ],
-    ]),
+      appBar: AppBar(
+        title: Text(current.title),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _returnToLobby,
+        ),
+      ),
+      // One wrapper here = winning animation for EVERY game.
+      body: WinCelebration(
+        active: finished,
+        message: current.status,
+        confetti: _isWin(current),
+        emoji: _isWin(current) ? '🏆' : '🏁',
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (error != null) ...[
+              Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              const SizedBox(height: 12),
+            ],
+            GameRegistry.buildView(
+              type: current.gameType,
+              view: current,
+              onAction: (action) => perform(action, current.version),
+            ),
+            if (finished) ...[
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _returnToLobby,
+                child: const Text('Back to game selection'),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
-import 'network_message.dart';
+import 'package:localplay/core/networking/communication/network_message.dart';
 import 'web_client_assets.dart';
 
 class LocalHttpServer {

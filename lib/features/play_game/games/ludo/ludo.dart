@@ -11,6 +11,12 @@ class LudoGame extends TableGame {
   final _engine = const ludo.LudoEngine(ludo.LudoDiceRules());
   late ludo.LudoGameState _state;
 
+  /// Recent events, newest last.
+  final List<String> _log = [];
+
+  /// Increases on every roll so the view can play the dice animation.
+  int _rolls = 0;
+
   LudoGame(List<TablePlayer> players, Random random) : super(players, random) {
     require(players.length >= 2 && players.length <= 4, 'Ludo requires 2–4 players');
     require(players.any((p) => !p.bot), 'At least one human required');
@@ -18,8 +24,11 @@ class LudoGame extends TableGame {
       for (var i = 0; i < players.length; i++)
         ludo.LudoPlayer(name: players[i].name, color: Color(colors[i])),
     ]);
-    _runBots();
+    _record('The game begins. ${players[0].name} goes first.');
+    // Bots are NOT run here. They act one step at a time through the
+    // hidden 'bot_step' action so the UI can pause between moves.
   }
+
   @override GameType get type => GameType.ludo;
   @override String get title => gameName;
   // First player to finish all four pieces wins this round.
@@ -28,6 +37,16 @@ class LudoGame extends TableGame {
   bool get _canMove => _state.phase == ludo.LudoTurnPhase.awaitingPieceSelection;
   int get _turn => _state.currentPlayerIndex;
 
+  bool get _botCanAct => !finished && players[_turn].bot;
+
+  /// The human whose view drives the bot timer.
+  int get _driver => players.indexWhere((p) => !p.bot);
+
+  void _record(String text) {
+    _log.add(text);
+    if (_log.length > 5) _log.removeAt(0);
+  }
+
   int _indexOf(String id) {
     final i = players.indexWhere((p) => p.id == id);
     require(i >= 0, 'Unknown player');
@@ -35,42 +54,120 @@ class LudoGame extends TableGame {
   }
 
   List<ActionView> _actions(int i) {
-    if (finished || i != _turn || players[i].bot) return [];
-    if (_canRoll) return [const ActionView('roll', 'Roll dice')];
-    if (_canMove) return [
-      for (final move in _state.legalMoves)
-        ActionView('move_${move.pieceId}', 'Move piece ${move.pieceId % 4 + 1}'),
-    ];
-    return [];
+    if (finished || players[i].bot) return [];
+
+    final actions = <ActionView>[];
+
+    if (i == _turn) {
+      if (_canRoll) {
+        actions.add(const ActionView('roll', 'Roll dice'));
+      } else if (_canMove) {
+        for (final move in _state.legalMoves) {
+          actions.add(
+            ActionView('move_${move.pieceId}', 'Move piece ${move.pieceId % 4 + 1}'),
+          );
+        }
+      }
+    }
+
+    // Hidden action: the view fires it after a short delay so each
+    // bot move is visible.
+    if (i == _driver && _botCanAct) {
+      actions.add(const ActionView('bot_step', 'Continue'));
+    }
+
+    return actions;
   }
 
   @override void apply(String playerId, TableAction action) {
     final i = _indexOf(playerId);
     require(!finished, 'Round is finished');
+
+    if (action.id == 'bot_step') {
+      // Ignore stale or duplicate requests silently.
+      if (i != _driver || !_botCanAct) return;
+      _botMove();
+      return;
+    }
+
     require(action.cards.isEmpty, 'No cards expected');
     require(_actions(i).any((a) => a.id == action.id), 'Action not available');
+
     if (action.id == 'roll') {
-      _state = _engine.roll(_state, random.nextInt(6) + 1).state;
+      _doRoll();
     } else {
-      final id = int.parse(action.id.substring(5));
-      _state = _engine.move(_state, id).state;
+      _doMove(int.parse(action.id.substring(5)));
     }
-    _runBots();
   }
 
-  void _runBots() {
-    while (!finished && players[_turn].bot) {
-      if (_canRoll) {
-        _state = _engine.roll(_state, random.nextInt(6) + 1).state;
-      } else if (_canMove && _state.legalMoves.isNotEmpty) {
-        final moves = _state.legalMoves;
-        final move = moves[random.nextInt(moves.length)];
-        _state = _engine.move(_state, move.pieceId).state;
-      } else {
-        throw StateError('Unexpected Ludo bot phase');
-      }
+  // --------------------------------------------------
+  // MOVES
+  // --------------------------------------------------
+
+  void _doRoll() {
+    final player = _turn;
+    final value = random.nextInt(6) + 1;
+
+    _state = _engine.roll(_state, value).state;
+    _rolls++;
+
+    if (_canRoll) {
+      // The roll gave no legal move, so the turn has already passed on.
+      _record('${players[player].name} rolled $value – no move possible');
+    } else {
+      _record('${players[player].name} rolled $value');
     }
   }
+
+  void _doMove(int pieceId) {
+    final player = _turn;
+
+    final homeBefore = {
+      for (final p in _state.pieces)
+        if (p.isHome) p.id,
+    };
+
+    final finishedBefore = _state.pieces.where(
+      (p) => p.playerIndex == player && p.isFinished,
+    ).length;
+
+    _state = _engine.move(_state, pieceId).state;
+
+    // A piece that was sent back home by this move was captured.
+    final captured = _state.pieces.where(
+      (p) => p.isHome && p.playerIndex != player && !homeBefore.contains(p.id),
+    ).toList();
+
+    final finishedAfter = _state.pieces.where(
+      (p) => p.playerIndex == player && p.isFinished,
+    ).length;
+
+    final name = players[player].name;
+
+    if (captured.isNotEmpty) {
+      final victim = players[captured.first.playerIndex].name;
+      _record('$name moved piece ${pieceId % 4 + 1} and captured a piece of $victim!');
+    } else if (finishedAfter > finishedBefore) {
+      _record('$name brought a piece home!');
+    } else {
+      _record('$name moved piece ${pieceId % 4 + 1}');
+    }
+  }
+
+  /// One bot move per call.
+  void _botMove() {
+    if (_canRoll) {
+      _doRoll();
+    } else if (_canMove && _state.legalMoves.isNotEmpty) {
+      final moves = _state.legalMoves;
+      final move = moves[random.nextInt(moves.length)];
+      _doMove(move.pieceId);
+    }
+  }
+
+  // --------------------------------------------------
+  // BOARD
+  // --------------------------------------------------
 
   // Use the package's own board geometry so both clients draw the same board.
   List<int> _cell(ludo.LudoPiece piece) {
@@ -109,15 +206,31 @@ class LudoGame extends TableGame {
     return cells;
   }
 
+  // --------------------------------------------------
+  // VIEW
+  // --------------------------------------------------
+
   @override GameViewState view(String playerId) {
     final i = _indexOf(playerId);
     final actions = _actions(i);
+
+    final String status;
+    if (finished) {
+      status = _state.winners.isEmpty
+          ? 'Game finished'
+          : '${players[_state.winners.first].name} wins!';
+    } else if (i == _turn) {
+      status = _canRoll ? 'Your turn – roll the dice' : 'Your turn – choose a piece';
+    } else if (players[_turn].bot) {
+      status = '${players[_turn].name} is thinking…';
+    } else {
+      status = "${players[_turn].name}'s turn";
+    }
+
     return GameViewState(
       gameType: type, phase: finished ? GamePhase.finished : GamePhase.playing,
       title: title, you: playerId,
-      status: finished
-          ? (_state.winners.isEmpty ? 'Game finished' : '${players[_state.winners.first].name} wins!')
-          : i == _turn ? 'Your turn' : "${players[_turn].name}'s turn",
+      status: status,
       info: finished ? '' : _canRoll ? 'Roll the dice' : 'Choose a piece to move',
       players: [for (var j = 0; j < players.length; j++)
         PlayerView.fromPlayer(players[j], turn: !finished && j == _turn,
@@ -127,6 +240,9 @@ class LudoGame extends TableGame {
         'size': ludo.kBoardGridSize,
         'cells': _boardColors(),
         'dice': _state.diceValue ?? _state.lastRoll,
+        'rolls': _rolls,
+        'turn': _turn,
+        'log': List<String>.from(_log),
         'pieces': [for (final p in _state.pieces) {
           'id': p.id, 'number': p.id % 4 + 1, 'color': colors[p.playerIndex],
           'row': _cell(p)[0], 'col': _cell(p)[1], 'finished': p.isFinished,

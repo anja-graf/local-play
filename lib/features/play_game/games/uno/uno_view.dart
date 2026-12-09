@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -17,17 +19,86 @@ class UnoView extends StatefulWidget {
 }
 
 class _UnoViewState extends State<UnoView> {
+  /// Pause before each bot move so every step can be followed.
+  static const Duration _botDelay = Duration(milliseconds: 1500);
+
   String? selected;
+  Timer? _botTimer;
+
+  // --------------------------------------------------
+  // LIFECYCLE / BOT TIMER
+  // --------------------------------------------------
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleBotStep();
+  }
 
   @override
   void didUpdateWidget(covariant UnoView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.view.version != widget.view.version ||
+
+    final versionChanged = oldWidget.view.version != widget.view.version;
+
+    if (versionChanged ||
         !widget.view.hand.contains(selected) ||
         widget.view.phase != GamePhase.playing) {
       selected = null;
     }
+
+    if (versionChanged || _botTimer?.isActive != true) {
+      _scheduleBotStep();
+    }
   }
+
+  @override
+  void dispose() {
+    _botTimer?.cancel();
+    super.dispose();
+  }
+
+  ActionView? get _botStepAction {
+    for (final action in widget.view.actions) {
+      if (action.id == 'bot_step') return action;
+    }
+    return null;
+  }
+
+  bool get _finished => widget.view.phase == GamePhase.finished;
+
+  bool get _botIsThinking => !_finished && _botStepAction != null;
+
+  void _scheduleBotStep() {
+    _botTimer?.cancel();
+    _botTimer = null;
+
+    if (_finished || _botStepAction == null) return;
+
+    _botTimer = Timer(_botDelay, () {
+      if (!mounted) return;
+
+      final step = _botStepAction;
+      if (step == null) return;
+
+      widget.onAction(step.toAction(const <String>[]));
+    });
+  }
+
+  // --------------------------------------------------
+  // ACTION HELPERS
+  // --------------------------------------------------
+
+  /// Game actions shown as buttons (no hidden or difficulty actions).
+  List<ActionView> get _gameActions => [
+        for (final a in widget.view.actions)
+          if (a.id != 'bot_step' && !a.id.startsWith('difficulty_')) a,
+      ];
+
+  List<ActionView> get _difficultyActions => [
+        for (final a in widget.view.actions)
+          if (a.id.startsWith('difficulty_')) a,
+      ];
 
   void _perform(ActionView action) {
     final card = selected;
@@ -45,6 +116,10 @@ class _UnoViewState extends State<UnoView> {
     final wild = face == 'WC' || face == 'W4';
     return action.id == 'play' ? !wild : wild;
   }
+
+  // --------------------------------------------------
+  // WIDGETS
+  // --------------------------------------------------
 
   Widget _card(String id, {bool interactive = false}) {
     final active = selected == id;
@@ -66,12 +141,84 @@ class _UnoViewState extends State<UnoView> {
     );
   }
 
+  /// info = first line stats, remaining lines = event log.
+  Widget _infoAndLog() {
+    final lines = widget.view.info.split('\n');
+    final stats = lines.first;
+    final log = lines.skip(1).toList();
+
+    return Column(
+      children: [
+        Text(stats, textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white70)),
+        if (log.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.black26,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (int i = 0; i < log.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 1),
+                    child: Text(
+                      log[i],
+                      style: TextStyle(
+                        color: i == log.length - 1 ? Colors.white : Colors.white54,
+                        fontSize: 12,
+                        fontWeight: i == log.length - 1
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _difficultySelector() {
+    final actions = _difficultyActions;
+    if (actions.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      children: [
+        const Text('Bot difficulty',
+          style: TextStyle(color: Colors.white70, fontSize: 12)),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            for (final action in actions)
+              ChoiceChip(
+                label: Text(action.label.replaceFirst('● ', '')),
+                selected: action.label.startsWith('●'),
+                onSelected: (_) => _perform(action),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final view = widget.view;
-    final canSelect = view.actions.any((a) => a.selection);
-    final drawActions = view.actions.where((a) => a.id == 'draw');
+    final gameActions = _gameActions;
+    final canSelect = gameActions.any((a) => a.selection);
+    final drawActions = gameActions.where((a) => a.id == 'draw');
     final draw = drawActions.isEmpty ? null : drawActions.first;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: const Color(0xFF125B37), borderRadius: BorderRadius.circular(16)),
@@ -88,10 +235,25 @@ class _UnoViewState extends State<UnoView> {
               ),
           ]),
           const SizedBox(height: 16),
-          Text(view.status, textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (_botIsThinking) ...[
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.amber),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Flexible(
+                child: Text(view.status, textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
-          Text(view.info, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+          _infoAndLog(),
           const SizedBox(height: 20),
           Wrap(alignment: WrapAlignment.center, spacing: 24, runSpacing: 12, children: [
             Column(children: [
@@ -122,10 +284,12 @@ class _UnoViewState extends State<UnoView> {
           ]),
           const SizedBox(height: 16),
           Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-            for (final action in view.actions)
+            for (final action in gameActions)
               FilledButton(onPressed: _enabled(action) ? () => _perform(action) : null,
                 child: Text(action.label)),
           ]),
+          const SizedBox(height: 16),
+          _difficultySelector(),
         ],
       ),
     );

@@ -9,7 +9,13 @@ class UnoTableGame extends TableGame {
   static const _colors = [
     UnoColor.red, UnoColor.yellow, UnoColor.green, UnoColor.blue,
   ];
+
   late final UnoGame _game;
+
+  RobotDifficulty _difficulty = RobotDifficulty.medium;
+
+  /// Recent events, newest last.
+  final List<String> _log = [];
 
   UnoTableGame(List<TablePlayer> players, Random random)
       : super(players, random) {
@@ -24,7 +30,9 @@ class UnoTableGame extends TableGame {
           if (players[i].bot) i,
       },
     );
-    _runBots();
+    _record();
+    // Bots are NOT run here. They act one step at a time through the
+    // hidden 'bot_step' action so the UI can pause between moves.
   }
 
   @override
@@ -38,14 +46,36 @@ class UnoTableGame extends TableGame {
 
   bool get _pendingUno => _game.unoPlayerIndex != null && !_game.unoCalled;
 
+  /// True when the next thing to happen is a bot move.
+  bool get _botCanAct =>
+      !finished && !_pendingUno && _game.activePlayer.isBot;
+
+  /// The human whose view drives the bot timer.
+  int get _driver => players.indexWhere((p) => !p.bot);
+
+  void _record([String? text]) {
+    _log.add(text ?? _game.message);
+    if (_log.length > 6) _log.removeAt(0);
+  }
+
   int _indexOf(String id) {
     final index = players.indexWhere((p) => p.id == id);
     require(index >= 0, 'Unknown player');
     return index;
   }
 
-  List<ActionView> _actions(int index) {
-    if (finished || players[index].bot) return const [];
+  String _difficultyLabel(RobotDifficulty d) {
+    switch (d) {
+      case RobotDifficulty.easy:
+        return 'Easy';
+      case RobotDifficulty.medium:
+        return 'Medium';
+      case RobotDifficulty.hard:
+        return 'Hard';
+    }
+  }
+
+  List<ActionView> _mainActions(int index) {
     if (_pendingUno) {
       return index == _game.unoPlayerIndex
           ? const [ActionView('call_uno', 'UNO!'), ActionView('miss_uno', 'Continue without UNO (+2)')]
@@ -63,11 +93,55 @@ class UnoTableGame extends TableGame {
     ];
   }
 
+  List<ActionView> _actions(int index) {
+    if (finished || players[index].bot) return const [];
+
+    final actions = <ActionView>[..._mainActions(index)];
+
+    // Bot difficulty can be changed at any time.
+    if (players.any((p) => p.bot)) {
+      for (final d in RobotDifficulty.values) {
+        actions.add(
+          ActionView(
+            'difficulty_${d.name}',
+            '${d == _difficulty ? "● " : ""}${_difficultyLabel(d)}',
+          ),
+        );
+      }
+    }
+
+    // Hidden action: the view fires it after a short delay so each
+    // bot move is visible.
+    if (index == _driver && _botCanAct) {
+      actions.add(const ActionView('bot_step', 'Continue'));
+    }
+
+    return actions;
+  }
+
   @override
   void apply(String playerId, TableAction action) {
     final index = _indexOf(playerId);
     require(!finished, 'Round is finished');
+
+    if (action.id == 'bot_step') {
+      // Ignore stale or duplicate requests silently.
+      if (index != _driver || !_botCanAct) return;
+      _botMove();
+      return;
+    }
+
     require(_actions(index).any((a) => a.id == action.id), 'Action not available');
+
+    if (action.id.startsWith('difficulty_')) {
+      final name = action.id.substring('difficulty_'.length);
+      final matches = RobotDifficulty.values.where((d) => d.name == name);
+      require(matches.isNotEmpty, 'Unknown difficulty');
+      _difficulty = matches.first;
+      _record('Bot difficulty set to ${_difficultyLabel(_difficulty)}');
+      return;
+    }
+
     switch (action.id) {
       case 'call_uno':
         require(action.cards.isEmpty, 'No card selection expected');
@@ -101,55 +175,135 @@ class UnoTableGame extends TableGame {
         }
         break;
     }
-    _runBots();
+
+    _record();
   }
 
-  // Run bots synchronously on the host. This needs no UI timer or new session API.
-  // A human's pending UNO announcement pauses the bot until it is resolved.
-  void _runBots() {
-    while (!finished) {
-      if (_pendingUno) {
-        final offender = _game.unoPlayerIndex!;
-        if (!players[offender].bot) return;
-        _game.callUno(offender);
-      }
-      if (!_game.activePlayer.isBot) return;
-      final hand = _game.activePlayer.hand;
-      final playable = hand.where(_game.canPlay).toList();
-      if (playable.isEmpty) {
-        _game.drawCard();
-      } else {
-        // Reuse the original medium bot's action-card preference.
+  // --------------------------------------------------
+  // BOT (one move per call)
+  // --------------------------------------------------
+
+  int _colorCount(List<UnoCard> hand, UnoColor color) =>
+      hand.where((c) => c.color == color).length;
+
+  UnoColor _bestColor(List<UnoCard> hand) {
+    final colors = [..._colors]..shuffle(random);
+    colors.sort(
+      (a, b) => _colorCount(hand, b).compareTo(_colorCount(hand, a)),
+    );
+    return colors.first;
+  }
+
+  UnoCard _chooseCard(List<UnoCard> hand, List<UnoCard> playable) {
+    playable.shuffle(random);
+
+    switch (_difficulty) {
+      case RobotDifficulty.easy:
+        return playable.first;
+
+      case RobotDifficulty.medium:
         int score(UnoCard card) => switch (card.value) {
           '+4' => 6, '+2' => 5, 'Skip' => 4,
           'Reverse' => 3, 'Wild' => 2, _ => 1,
         };
-        playable.shuffle(random);
         playable.sort((a, b) => score(b).compareTo(score(a)));
-        final card = playable.first;
-        final colors = [..._colors]..shuffle(random);
-        colors.sort((a, b) => hand.where((c) => c.color == b).length
-            .compareTo(hand.where((c) => c.color == a).length));
-        _game.playCard(card, chosenColor: card.isWild ? colors.first : null);
-      }
+        return playable.first;
+
+      case RobotDifficulty.hard:
+        final next = _nextPlayerIndex();
+        final attackMode = _game.players[next].hand.length <= 2;
+
+        double score(UnoCard card) {
+          if (card.isWild) {
+            // Save wilds, unless an attack is worthwhile.
+            return card.value == '+4' && attackMode ? 10 : -5;
+          }
+
+          var value = 0.0;
+
+          if (card.isAction) {
+            value += attackMode ? 8 : 2;
+          }
+
+          // Keep playing the colour we hold the most of.
+          value += _colorCount(hand, card.color) * 0.5;
+
+          return value;
+        }
+
+        playable.sort((a, b) => score(b).compareTo(score(a)));
+        return playable.first;
     }
   }
+
+  int _nextPlayerIndex() {
+    final count = players.length;
+    return (_game.currentPlayer + _game.direction + count) % count;
+  }
+
+  void _botMove() {
+    final index = _game.currentPlayer;
+    final hand = _game.activePlayer.hand;
+    final playable = hand.where(_game.canPlay).toList();
+
+    if (playable.isEmpty) {
+      _game.drawCard();
+      _record();
+      return;
+    }
+
+    final card = _chooseCard(hand, playable);
+
+    UnoColor? chosen;
+
+    if (card.isWild) {
+      final rest = hand.where((c) => c != card).toList();
+      chosen = _difficulty == RobotDifficulty.easy
+          ? _colors[random.nextInt(_colors.length)]
+          : _bestColor(rest);
+    }
+
+    _game.playCard(card, chosenColor: chosen);
+    _record();
+
+    // Bots never forget to call UNO.
+    if (!finished && _game.unoPlayerIndex == index && !_game.unoCalled) {
+      _game.callUno(index);
+      _record();
+    }
+  }
+
+  // --------------------------------------------------
+  // VIEW
+  // --------------------------------------------------
 
   @override
   GameViewState view(String playerId) {
     final index = _indexOf(playerId);
     final current = _game.currentPlayer;
+
     final status = finished
         ? '${_game.winner} wins!'
         : _pendingUno
             ? '${players[_game.unoPlayerIndex!].name} must call UNO!'
-            : current == index ? 'Your turn' : '${players[current].name}\'s turn';
+            : current == index
+                ? 'Your turn'
+                : players[current].bot
+                    ? '${players[current].name} is thinking…'
+                    : '${players[current].name}\'s turn';
+
+    // First line: stats. Following lines: recent events (newest last).
+    final info = [
+      'Colour: ${_game.activeColor.name.toUpperCase()} · '
+          'Draw pile: ${_game.drawPile.length} · '
+          'Direction: ${_game.direction == 1 ? "clockwise" : "counterclockwise"}',
+      ..._log,
+    ].join('\n');
+
     return projection(
       playerId: playerId,
       status: status,
-      info: '${_game.message}\nColour: ${_game.activeColor.name.toUpperCase()} · '
-          'Draw pile: ${_game.drawPile.length} · '
-          'Direction: ${_game.direction == 1 ? "clockwise" : "counterclockwise"}',
+      info: info,
       hand: [for (final card in _game.players[index].hand) card.id],
       table: [_game.topCard.id],
       tableLabel: 'Discard pile',

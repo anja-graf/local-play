@@ -32,7 +32,7 @@ class GameSession {
   final Random _random;
   final Random _secure = Random.secure();
   final _changes = StreamController<void>.broadcast();
-  final Map<String, TablePlayer> _humans = {hostId: const TablePlayer(hostId, 'Host')};
+  final Map<String, TablePlayer> _humans;
   final Map<String, String> _tokens = {};
   TableGame? _game;
   int _nextId = 1;
@@ -40,7 +40,17 @@ class GameSession {
   int _phaseVersion = 0;
   final Map<String, int> _lastActionVersion = {};
   bool _closed = false;
-  GameSession(this._definition, {Random? random}) : _random = random ?? Random();
+  GameSession(
+  this._definition, {
+  Random? random,
+  String hostName = 'Host',
+})  : _random = random ?? Random(),
+      _humans = {
+        hostId: TablePlayer(
+          hostId,
+          hostName.trim().isEmpty ? 'Host' : hostName.trim(),
+        ),
+      };
   Stream<void> get changes => _changes.stream;
   bool get started => _game != null;
   List<TablePlayer> get humans => List.unmodifiable(_humans.values);

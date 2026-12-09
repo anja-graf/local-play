@@ -7,6 +7,7 @@ import '../../core/networking/communication/host_service.dart';
 import '../../core/game/game_session.dart';
 import '../../core/game/hosting_room.dart';
 import '../play_game/game_page.dart';
+import '../../core/services/app_settings.dart';
 
 class HostPage extends StatefulWidget {
   final HostingRoom room;
@@ -220,10 +221,23 @@ class _HostPageState extends State<HostPage> {
           for (final p in session.humans)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.person),
+              leading: p.id == GameSession.hostId
+                  ? (AppSettings.instance.avatar == 'person'
+                        ? const Icon(Icons.person)
+                        : Text(
+                            AppSettings.instance.avatar,
+                            style: const TextStyle(fontSize: 28),
+                          ))
+                  : const Icon(Icons.person),
               title: Text(p.name),
+              subtitle: p.id == GameSession.hostId
+                  ? Text(
+                      'You are the host',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    )
+                  : null,
               trailing: p.id == GameSession.hostId
-                  ? const Text('You')
+                  ? null
                   : IconButton(
                       icon: const Icon(Icons.person_remove),
                       tooltip: 'Remove player',

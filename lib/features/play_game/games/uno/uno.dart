@@ -193,7 +193,9 @@ class UnoGame {
   // Another participant can catch an unannounced UNO.
   void catchUno(int catcherIndex) {
     if (catcherIndex < 0 || catcherIndex >= players.length ||
-        catcherIndex == unoPlayerIndex) return;
+        catcherIndex == unoPlayerIndex) {
+      return;
+    }
     penalizeUno();
   }
 

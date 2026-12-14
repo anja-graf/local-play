@@ -54,6 +54,9 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
       return;
     }
 
+    // Capture the callback belonging to the displayed state. A poll or bot
+    // update during the animation must not silently change the intended action.
+    final play = widget.onPlay;
     HapticFeedback.mediumImpact();
 
     setState(() {
@@ -65,7 +68,7 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     if (!mounted) return;
 
-    final ok = await widget.onPlay();
+    final ok = widget.enabled && await play();
     if (!mounted) return;
 
     if (!ok) {

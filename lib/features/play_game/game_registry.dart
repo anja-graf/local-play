@@ -28,9 +28,9 @@ class _GameRegistration {
 /// Registers game logic and its UI together, outside the core layer.
 class GameRegistry {
   static final _entries = <_GameRegistration>[
-    _GameRegistration(const FreePlayDefinition(), _defaultView),
+    _GameRegistration(const FreePlayDefinition(), _freePlayView),
     _GameRegistration(const PresidentDefinition(), _defaultView),
-    _GameRegistration(const BlackjackDefinition(), _defaultView),
+    _GameRegistration(const BlackjackDefinition(), _blackjackView),
     _GameRegistration(const WerewolfDefinition(), _werewolfView),
     _GameRegistration(const UnoDefinition(), _unoView),
     _GameRegistration(const LudoDefinition(), _ludoView),
@@ -53,6 +53,14 @@ class GameRegistry {
 
   static Widget _defaultView(GameViewState view, bool Function(TableAction) onAction) =>
       DefaultGameView(key: ValueKey(view.gameType), view: view, onAction: onAction);
+
+  static Widget _freePlayView(GameViewState view, bool Function(TableAction) onAction) =>
+      DefaultGameView(key: ValueKey(view.gameType), view: view, onAction: onAction,
+        showDrawPile: true);
+
+  static Widget _blackjackView(GameViewState view, bool Function(TableAction) onAction) =>
+      DefaultGameView(key: ValueKey(view.gameType), view: view, onAction: onAction,
+        showDrawPile: true, drawActionId: 'hit');
 
   static Widget _werewolfView(GameViewState view, bool Function(TableAction) onAction) =>
       WerewolfView(view: view, onAction: onAction);

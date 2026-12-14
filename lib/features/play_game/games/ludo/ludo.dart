@@ -124,6 +124,7 @@ class LudoGame extends TableGame {
           note: '${colorNames[j]} · ${_state.pieces.where((p) => p.playerIndex == j && p.isFinished).length}/4 finished')],
       actions: actions,
       gameData: {
+        if (finished) 'winnerIds': [for (final i in _state.winners) players[i].id],
         'size': ludo.kBoardGridSize,
         'cells': _boardColors(),
         'dice': _state.diceValue ?? _state.lastRoll,

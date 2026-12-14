@@ -83,6 +83,7 @@ class President extends StandardCardGame {
   }
   @override GameViewState view(String playerId) => projection(
     playerId: playerId, status: finished ? _status : '$_status\nTurn: ${nameOf(_turn)}', hand: List.of(handOf(playerId)), table: List.of(_table),
+    gameData: {if (finished) 'winnerIds': [_placements.first]},
     tableLabel: 'Current trick', info: '3 low · 2 high. Match group size and beat rank. Pass until next trick.',
     publicPlayers: cardPlayers(turn: finished ? null : _turn, notes: {
       for (var i = 0; i < _placements.length; i++) _placements[i]: '#${i+1}',

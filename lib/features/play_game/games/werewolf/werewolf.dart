@@ -35,6 +35,7 @@ class Werewolf extends TableGame {
   int _round = 1;
   String _announcement = 'The village falls asleep.';
   String _winner = '';
+  bool? _villageWon;
 
   Werewolf(List<TablePlayer> players, Random random) : super(players, random) {
     require(players.length >= minPlayers &&
@@ -98,6 +99,7 @@ class Werewolf extends TableGame {
       _actionEpoch++;
       final wolves = _alive.where((id) => _roles[id] == _Role.wolf).length;
       if (wolves == 0 || wolves >= _alive.length - wolves) {
+        _villageWon = wolves == 0;
         _winner = wolves == 0 ? 'Village wins!' : 'Werewolves win!'; _phase = _Phase.ended; return;
       }
       if (wasNight) { _phase = _Phase.day; }
@@ -120,6 +122,11 @@ class Werewolf extends TableGame {
     return projection(playerId: playerId, privateCard: role.assetPath, status: finished ? '$_announcement\n$_winner' : '$_announcement\n${_phase.name.toUpperCase()} $_round',
         privateText: private.toString(), tableLabel: 'Village',
         info: finished ? 'Roles revealed.' : _phase == _Phase.day ? 'Discuss together, then secretly vote for a player. A tie eliminates nobody.' : 'Werewolves choose a victim. The seer can inspect a player. Everyone else waits.',
+        gameData: {if (finished) 'winnerIds': [
+          if (_villageWon != null)
+            for (final p in players)
+              if ((_roles[p.id] != _Role.wolf) == _villageWon) p.id,
+        ]},
         publicPlayers: [for (final p in players) PlayerView.fromPlayer(p,
           note: '${_alive.contains(p.id) ? 'Alive' : 'Eliminated'}${finished || !_alive.contains(p.id) ? ' · ${_roles[p.id]!.label}' : ''}')],
         actions: [if (canVote) for (final id in _targets(playerId))

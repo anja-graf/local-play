@@ -81,6 +81,10 @@ class Blackjack extends StandardCardGame {
     status: _done ? 'Dealer: ${blackjackScore(_dealer)}. Round complete.' :
       _canAct(playerId) ? 'Choose Hit or Stand.' : 'Waiting for the other players…',
     hand: handOf(playerId), table: _done ? _dealer : [_dealer.first, 'back'],
+    gameData: {if (_done) 'winnerIds': [
+      for (final p in players)
+        if (_results[p.id] == 'Won' || _results[p.id] == 'Blackjack — won') p.id,
+    ]},
     tableLabel: 'Dealer', privateText: 'Your total: ${blackjackScore(handOf(playerId))}${_done ? ' — ${_results[playerId]}' : ''}',
     info: 'All players act independently. Dealer plays after everyone finishes. Dealer stands on all 17s. No bets, splits, doubling or insurance.',
     publicPlayers: cardPlayers(active: {for (final p in players) if (_canAct(p.id)) p.id},

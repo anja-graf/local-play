@@ -135,6 +135,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get stopServer => 'Pysäytä palvelin';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Palvelimen pysäyttäminen katkaisee kaikkien yhdistettyjen pelaajien yhteyden.';
+
+  @override
   String get includingBots => '(botit mukaan lukien)';
 
   @override
@@ -360,4 +364,58 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Tunnetaan myös nimellä';
+
+  @override
+  String get lobbyTitle => 'Pelihuone';
+
+  @override
+  String get lobbyPlayers => 'Pelaajat';
+
+  @override
+  String get lobbyInvite => 'Kutsu pelaajia';
+
+  @override
+  String get lobbyServerOffline => 'Palvelin ei ole käynnissä';
+
+  @override
+  String get lobbyConnectionDetails => 'Yhteystiedot';
+
+  @override
+  String get lobbyConnected => 'Yhdistetty';
+
+  @override
+  String get lobbyReconnecting => 'Yhdistetään uudelleen…';
+
+  @override
+  String get lobbyDisconnected => 'Yhteys katkennut';
+
+  @override
+  String get lobbyReady => 'Valmis pelaamaan';
+
+  @override
+  String get lobbyCopied => 'Kopioitu';
+
+  @override
+  String get lobbyShowPassword => 'Näytä salasana';
+
+  @override
+  String get lobbyHidePassword => 'Piilota salasana';
+
+  @override
+  String get lobbySameAddress =>
+      'Avaa sama osoite kuin aiemmin yhdistääksesi uudelleen.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Tarvitaan vähintään $count pelaajaa.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Enintään $count pelaajaa. Poista ylimääräiset pelaajat.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Verkko-osoitetta ei ole saatavilla. Käynnistä palvelin uudelleen.';
 }

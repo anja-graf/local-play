@@ -23,7 +23,7 @@ class President extends StandardCardGame {
   int _value(String card) => _order.indexOf(rankOf(card));
   List<String> get _active => players.map((p) => p.id).where((id) => !_placements.contains(id)).toList();
   @override GameType get type => GameType.president;
-  @override String get title => '$gameName / Arschloch';
+  @override String get title => gameName;
   @override bool get finished => _placements.length == players.length;
   String _next(String after, List<String> eligible) {
     final start = players.indexWhere((p) => p.id == after);

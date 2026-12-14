@@ -59,18 +59,29 @@ void main() {
       'zh': '设置',
     };
     expect(languageChoices.keys, unorderedEquals(expectedSettings.keys));
-    expect(AppLocalizations.supportedLocales,
-        unorderedEquals(languageChoices.keys.map((code) => Locale(code))));
+    expect(
+      AppLocalizations.supportedLocales,
+      unorderedEquals(languageChoices.keys.map((code) => Locale(code))),
+    );
 
     for (final entry in expectedSettings.entries) {
       final locale = Locale(entry.key);
       expect(localeForLanguage(entry.key), locale);
-      expect(GlobalMaterialLocalizations.delegate.isSupported(locale), isTrue,
-          reason: 'Missing Material localization for ${entry.key}');
-      expect(GlobalCupertinoLocalizations.delegate.isSupported(locale), isTrue,
-          reason: 'Missing Cupertino localization for ${entry.key}');
-      expect(GlobalWidgetsLocalizations.delegate.isSupported(locale), isTrue,
-          reason: 'Missing Widgets localization for ${entry.key}');
+      expect(
+        GlobalMaterialLocalizations.delegate.isSupported(locale),
+        isTrue,
+        reason: 'Missing Material localization for ${entry.key}',
+      );
+      expect(
+        GlobalCupertinoLocalizations.delegate.isSupported(locale),
+        isTrue,
+        reason: 'Missing Cupertino localization for ${entry.key}',
+      );
+      expect(
+        GlobalWidgetsLocalizations.delegate.isSupported(locale),
+        isTrue,
+        reason: 'Missing Widgets localization for ${entry.key}',
+      );
       await GlobalMaterialLocalizations.delegate.load(locale);
       await GlobalCupertinoLocalizations.delegate.load(locale);
       await GlobalWidgetsLocalizations.delegate.load(locale);
@@ -79,7 +90,10 @@ void main() {
       expect(l10n.networkName('LocalPlay-WiFi'), contains('LocalPlay-WiFi'));
       expect(l10n.networkPassword('test-password'), contains('test-password'));
       expect(l10n.errorMessage('example-error'), contains('example-error'));
-      expect(l10n.ipFallback('http://192.168.1.1'), contains('http://192.168.1.1'));
+      expect(
+        l10n.ipFallback('http://192.168.1.1'),
+        contains('http://192.168.1.1'),
+      );
       expect(l10n.playersCount(2, 4), contains('2/4'));
       expect(l10n.cardsSelected(7), contains('7'));
     }

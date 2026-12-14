@@ -134,6 +134,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get stopServer => 'Stoppa servern';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Om du stoppar servern kopplas alla anslutna spelare från.';
+
+  @override
   String get includingBots => '(inklusive botar)';
 
   @override
@@ -357,4 +361,58 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Även känt som';
+
+  @override
+  String get lobbyTitle => 'Spellobby';
+
+  @override
+  String get lobbyPlayers => 'Spelare';
+
+  @override
+  String get lobbyInvite => 'Bjud in spelare';
+
+  @override
+  String get lobbyServerOffline => 'Servern är offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Anslutningsuppgifter';
+
+  @override
+  String get lobbyConnected => 'Ansluten';
+
+  @override
+  String get lobbyReconnecting => 'Återansluter…';
+
+  @override
+  String get lobbyDisconnected => 'Frånkopplad';
+
+  @override
+  String get lobbyReady => 'Redo att spela';
+
+  @override
+  String get lobbyCopied => 'Kopierat';
+
+  @override
+  String get lobbyShowPassword => 'Visa lösenord';
+
+  @override
+  String get lobbyHidePassword => 'Dölj lösenord';
+
+  @override
+  String get lobbySameAddress =>
+      'Öppna samma adress som tidigare för att återansluta.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Minst $count spelare krävs.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Högst $count spelare. Ta bort extra spelare.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Ingen webbadress tillgänglig. Starta om servern.';
 }

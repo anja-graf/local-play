@@ -135,6 +135,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get stopServer => 'Серверді тоқтату';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Серверді тоқтату барлық қосылған ойыншылардың байланысын үзеді.';
+
+  @override
   String get includingBots => '(боттарды қоса алғанда)';
 
   @override
@@ -361,4 +365,58 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Басқа атаулары';
+
+  @override
+  String get lobbyTitle => 'Ойын лоббиі';
+
+  @override
+  String get lobbyPlayers => 'Ойыншылар';
+
+  @override
+  String get lobbyInvite => 'Ойыншыларды шақыру';
+
+  @override
+  String get lobbyServerOffline => 'Сервер желіде емес';
+
+  @override
+  String get lobbyConnectionDetails => 'Қосылым мәліметтері';
+
+  @override
+  String get lobbyConnected => 'Қосылған';
+
+  @override
+  String get lobbyReconnecting => 'Қайта қосылуда…';
+
+  @override
+  String get lobbyDisconnected => 'Ажыратылған';
+
+  @override
+  String get lobbyReady => 'Ойынға дайын';
+
+  @override
+  String get lobbyCopied => 'Көшірілді';
+
+  @override
+  String get lobbyShowPassword => 'Құпиясөзді көрсету';
+
+  @override
+  String get lobbyHidePassword => 'Құпиясөзді жасыру';
+
+  @override
+  String get lobbySameAddress =>
+      'Қайта қосылу үшін бұрын пайдаланған мекенжайды аш.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Кемінде $count ойыншы қажет.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Ең көбі $count ойыншы. Артық ойыншыларды алып таста.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Веб-мекенжай қолжетімсіз. Серверді қайта іске қос.';
 }

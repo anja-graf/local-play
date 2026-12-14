@@ -135,6 +135,10 @@ class AppLocalizationsIs extends AppLocalizations {
   String get stopServer => 'Stöðva netþjón';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Ef þjónninn er stöðvaður aftengjast allir tengdir leikmenn.';
+
+  @override
   String get includingBots => '(þ.m.t. tölvuspilarar)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsIs extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Einnig þekkt sem';
+
+  @override
+  String get lobbyTitle => 'Leikjaherbergi';
+
+  @override
+  String get lobbyPlayers => 'Spilarar';
+
+  @override
+  String get lobbyInvite => 'Bjóða spilurum';
+
+  @override
+  String get lobbyServerOffline => 'Netþjónn ótengdur';
+
+  @override
+  String get lobbyConnectionDetails => 'Tengingarupplýsingar';
+
+  @override
+  String get lobbyConnected => 'Tengt';
+
+  @override
+  String get lobbyReconnecting => 'Endurtengist…';
+
+  @override
+  String get lobbyDisconnected => 'Ótengt';
+
+  @override
+  String get lobbyReady => 'Tilbúið til leiks';
+
+  @override
+  String get lobbyCopied => 'Afritað';
+
+  @override
+  String get lobbyShowPassword => 'Sýna lykilorð';
+
+  @override
+  String get lobbyHidePassword => 'Fela lykilorð';
+
+  @override
+  String get lobbySameAddress =>
+      'Til að tengjast aftur skaltu opna sama veffang og áður.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Lágmarksfjöldi spilara: $count.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Hámarksfjöldi spilara: $count. Fjarlægðu umframspilara.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Ekkert veffang er tiltækt. Endurræstu netþjóninn.';
 }

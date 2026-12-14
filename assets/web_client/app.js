@@ -26,7 +26,7 @@ let busy = false;
 let operation = 0;
 let activeView = null;
 let activeType = null;
-let connectionKey = 'playOffline';
+let connectionKey = api.token ? 'reconnecting' : 'playOffline';
 
 function setConnection(key) {
   connectionKey = key;

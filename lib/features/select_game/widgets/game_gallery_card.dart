@@ -11,8 +11,12 @@ String galleryTitle(GameDefinition game) =>
 /// Gallery navigation and the information button are independent.
 /// Bot configuration belongs to the hosting lobby.
 class GameGalleryCard extends StatelessWidget {
-  const GameGalleryCard({super.key, required this.game,
-    required this.onOpen, required this.onInfo});
+  const GameGalleryCard({
+    super.key,
+    required this.game,
+    required this.onOpen,
+    required this.onInfo,
+  });
 
   final GameDefinition game;
   final VoidCallback? onOpen;
@@ -22,8 +26,10 @@ class GameGalleryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(24),
-      side: BorderSide(color: colors.outlineVariant));
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(24),
+      side: BorderSide(color: colors.outlineVariant),
+    );
     return Material(
       color: colors.surfaceContainerLow,
       shape: shape,
@@ -41,13 +47,17 @@ class GameGalleryCard extends StatelessWidget {
                   child: AspectRatio(
                     aspectRatio: 1.5,
                     child: Ink(
-                      child: GameArtwork(type: game.type),
+                      child: Hero(
+                        tag: 'game-artwork-${game.type.name}',
+                        child: GameArtwork(type: game.type),
+                      ),
                     ),
                   ),
                 ),
               ),
               PositionedDirectional(
-                top: 8, end: 8,
+                top: 8,
+                end: 8,
                 child: Material(
                   color: const Color(0xff172822).withValues(alpha: .72),
                   shape: const CircleBorder(),
@@ -67,8 +77,14 @@ class GameGalleryCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 10, 12),
               child: Row(
                 children: [
-                  Expanded(child: Text(galleryTitle(game),
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+                  Expanded(
+                    child: Text(
+                      galleryTitle(game),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   const Icon(Icons.arrow_forward_rounded, size: 20),
                 ],

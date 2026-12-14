@@ -134,6 +134,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stopServer => 'Parar servidor';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Parar o servidor irá desligar todos os jogadores ligados.';
+
+  @override
   String get includingBots => '(incluindo bots)';
 
   @override
@@ -358,4 +362,58 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Também conhecido como';
+
+  @override
+  String get lobbyTitle => 'Sala de jogo';
+
+  @override
+  String get lobbyPlayers => 'Jogadores';
+
+  @override
+  String get lobbyInvite => 'Convidar jogadores';
+
+  @override
+  String get lobbyServerOffline => 'Servidor offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Detalhes da ligação';
+
+  @override
+  String get lobbyConnected => 'Ligado';
+
+  @override
+  String get lobbyReconnecting => 'A restabelecer ligação…';
+
+  @override
+  String get lobbyDisconnected => 'Desligado';
+
+  @override
+  String get lobbyReady => 'Pronto para jogar';
+
+  @override
+  String get lobbyCopied => 'Copiado';
+
+  @override
+  String get lobbyShowPassword => 'Mostrar palavra-passe';
+
+  @override
+  String get lobbyHidePassword => 'Ocultar palavra-passe';
+
+  @override
+  String get lobbySameAddress =>
+      'Para voltar a ligar, abre o mesmo endereço de antes.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'São necessários pelo menos $count jogadores.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Máximo de $count jogadores. Remove os jogadores a mais.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Endereço web indisponível. Reinicia o servidor.';
 }

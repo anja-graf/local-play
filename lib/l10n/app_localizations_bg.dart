@@ -135,6 +135,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get stopServer => 'Спиране на сървъра';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Спирането на сървъра ще прекъсне връзката на всички свързани играчи.';
+
+  @override
   String get includingBots => '(включително ботове)';
 
   @override
@@ -358,4 +362,58 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Известна и като';
+
+  @override
+  String get lobbyTitle => 'Игрално лоби';
+
+  @override
+  String get lobbyPlayers => 'Играчи';
+
+  @override
+  String get lobbyInvite => 'Покани играчи';
+
+  @override
+  String get lobbyServerOffline => 'Сървърът е офлайн';
+
+  @override
+  String get lobbyConnectionDetails => 'Данни за връзката';
+
+  @override
+  String get lobbyConnected => 'Свързан';
+
+  @override
+  String get lobbyReconnecting => 'Повторно свързване…';
+
+  @override
+  String get lobbyDisconnected => 'Прекъсната връзка';
+
+  @override
+  String get lobbyReady => 'Готово за игра';
+
+  @override
+  String get lobbyCopied => 'Копирано';
+
+  @override
+  String get lobbyShowPassword => 'Покажи паролата';
+
+  @override
+  String get lobbyHidePassword => 'Скрий паролата';
+
+  @override
+  String get lobbySameAddress =>
+      'За да се свържеш отново, отвори същия адрес като преди.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Необходими са поне $count играчи.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Максимум $count играчи. Премахни излишните играчи.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Няма наличен уеб адрес. Рестартирай сървъра.';
 }

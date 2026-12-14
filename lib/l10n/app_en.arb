@@ -41,6 +41,7 @@
   "serverRunning": "Server running",
   "roomOpen": "Your room remains open",
   "stopServer": "Stop Server",
+  "stopServerDisconnectInfo": "Stopping the server will disconnect all connected players.",
   "includingBots": "(including bots)",
   "keepServerQuestion": "Keep the server running?",
   "keepServerInfo": "Connected players can join your next game without reconnecting.",
@@ -202,5 +203,35 @@
   "galleryAddBot": "Add bot",
   "galleryRemoveBot": "Remove bot",
   "galleryHumanPlayers": "Human players",
-  "galleryOtherNames": "Also known as"
+  "galleryOtherNames": "Also known as",
+  "lobbyTitle": "Game lobby",
+  "lobbyPlayers": "Players",
+  "lobbyInvite": "Invite players",
+  "lobbyServerOffline": "Server offline",
+  "lobbyConnectionDetails": "Connection details",
+  "lobbyConnected": "Connected",
+  "lobbyReconnecting": "Reconnecting…",
+  "lobbyDisconnected": "Disconnected",
+  "lobbyReady": "Ready to play",
+  "lobbyCopied": "Copied",
+  "lobbyShowPassword": "Show password",
+  "lobbyHidePassword": "Hide password",
+  "lobbySameAddress": "To reconnect, open the same address you used before.",
+  "lobbyNeedsPlayers": "At least {count} players are required.",
+  "lobbyTooManyPlayers": "Maximum {count} players. Remove extra players.",
+  "lobbyAddressUnavailable": "No website address available. Restart the server.",
+  "@lobbyNeedsPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@lobbyTooManyPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

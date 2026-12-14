@@ -135,6 +135,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get stopServer => 'Stopio’r gweinydd';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Bydd stopio’r gweinydd yn datgysylltu’r holl chwaraewyr sydd wedi cysylltu.';
+
+  @override
   String get includingBots => '(gan gynnwys botiau)';
 
   @override
@@ -363,4 +367,58 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Enwau eraill';
+
+  @override
+  String get lobbyTitle => 'Lobi gêm';
+
+  @override
+  String get lobbyPlayers => 'Chwaraewyr';
+
+  @override
+  String get lobbyInvite => 'Gwahodd chwaraewyr';
+
+  @override
+  String get lobbyServerOffline => 'Gweinydd all-lein';
+
+  @override
+  String get lobbyConnectionDetails => 'Manylion cysylltiad';
+
+  @override
+  String get lobbyConnected => 'Wedi cysylltu';
+
+  @override
+  String get lobbyReconnecting => 'Yn ailgysylltu…';
+
+  @override
+  String get lobbyDisconnected => 'Wedi datgysylltu';
+
+  @override
+  String get lobbyReady => 'Yn barod i chwarae';
+
+  @override
+  String get lobbyCopied => 'Wedi copïo';
+
+  @override
+  String get lobbyShowPassword => 'Dangos cyfrinair';
+
+  @override
+  String get lobbyHidePassword => 'Cuddio cyfrinair';
+
+  @override
+  String get lobbySameAddress =>
+      'I ailgysylltu, agor yr un cyfeiriad ag o\'r blaen.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Mae angen o leiaf $count o chwaraewyr.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Uchafswm o $count o chwaraewyr. Tynna\'r chwaraewyr ychwanegol.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Nid oes cyfeiriad gwe ar gael. Ailgychwynna\'r gweinydd.';
 }

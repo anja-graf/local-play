@@ -135,6 +135,10 @@ class AppLocalizationsGa extends AppLocalizations {
   String get stopServer => 'Stop an freastalaí';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Má stopann tú an freastalaí, dícheanglófar gach imreoir atá nasctha.';
+
+  @override
   String get includingBots => '(róbait san áireamh)';
 
   @override
@@ -363,4 +367,58 @@ class AppLocalizationsGa extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Ar a dtugtar freisin';
+
+  @override
+  String get lobbyTitle => 'Stocaireacht an chluiche';
+
+  @override
+  String get lobbyPlayers => 'Imreoirí';
+
+  @override
+  String get lobbyInvite => 'Tabhair cuireadh d\'imreoirí';
+
+  @override
+  String get lobbyServerOffline => 'Tá an freastalaí as líne';
+
+  @override
+  String get lobbyConnectionDetails => 'Sonraí ceangail';
+
+  @override
+  String get lobbyConnected => 'Nasctha';
+
+  @override
+  String get lobbyReconnecting => 'Ag athcheangal…';
+
+  @override
+  String get lobbyDisconnected => 'Dínasctha';
+
+  @override
+  String get lobbyReady => 'Réidh le himirt';
+
+  @override
+  String get lobbyCopied => 'Cóipeáilte';
+
+  @override
+  String get lobbyShowPassword => 'Taispeáin an pasfhocal';
+
+  @override
+  String get lobbyHidePassword => 'Folaigh an pasfhocal';
+
+  @override
+  String get lobbySameAddress =>
+      'Chun athcheangal, oscail an seoladh céanna a d\'úsáid tú roimhe seo.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Íoslíon imreoirí: $count.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Uaslíon imreoirí: $count. Bain na himreoirí breise.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Níl seoladh gréasáin ar fáil. Atosaigh an freastalaí.';
 }

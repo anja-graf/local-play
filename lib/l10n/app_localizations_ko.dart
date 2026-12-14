@@ -134,6 +134,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stopServer => '서버 중지';
 
   @override
+  String get stopServerDisconnectInfo => '서버를 중지하면 연결된 모든 플레이어의 연결이 끊어집니다.';
+
+  @override
   String get includingBots => '(봇 포함)';
 
   @override
@@ -353,4 +356,56 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get galleryOtherNames => '다른 이름';
+
+  @override
+  String get lobbyTitle => '게임 로비';
+
+  @override
+  String get lobbyPlayers => '플레이어';
+
+  @override
+  String get lobbyInvite => '플레이어 초대';
+
+  @override
+  String get lobbyServerOffline => '서버 오프라인';
+
+  @override
+  String get lobbyConnectionDetails => '연결 정보';
+
+  @override
+  String get lobbyConnected => '연결됨';
+
+  @override
+  String get lobbyReconnecting => '재연결 중…';
+
+  @override
+  String get lobbyDisconnected => '연결 끊김';
+
+  @override
+  String get lobbyReady => '플레이 준비 완료';
+
+  @override
+  String get lobbyCopied => '복사됨';
+
+  @override
+  String get lobbyShowPassword => '비밀번호 표시';
+
+  @override
+  String get lobbyHidePassword => '비밀번호 숨기기';
+
+  @override
+  String get lobbySameAddress => '다시 연결하려면 이전과 같은 주소를 여세요.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return '최소 $count명의 플레이어가 필요합니다.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return '최대 $count명입니다. 초과 인원을 제거하세요.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable => '웹 주소를 사용할 수 없습니다. 서버를 다시 시작하세요.';
 }

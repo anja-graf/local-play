@@ -135,6 +135,10 @@ class AppLocalizationsKa extends AppLocalizations {
   String get stopServer => 'სერვერის შეჩერება';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'სერვერის გაჩერება ყველა დაკავშირებულ მოთამაშეს გათიშავს.';
+
+  @override
   String get includingBots => '(ბოტების ჩათვლით)';
 
   @override
@@ -362,4 +366,58 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'სხვა სახელები';
+
+  @override
+  String get lobbyTitle => 'თამაშის ლობი';
+
+  @override
+  String get lobbyPlayers => 'მოთამაშეები';
+
+  @override
+  String get lobbyInvite => 'მოთამაშეების მოწვევა';
+
+  @override
+  String get lobbyServerOffline => 'სერვერი გათიშულია';
+
+  @override
+  String get lobbyConnectionDetails => 'კავშირის დეტალები';
+
+  @override
+  String get lobbyConnected => 'დაკავშირებულია';
+
+  @override
+  String get lobbyReconnecting => 'ხელახლა დაკავშირება…';
+
+  @override
+  String get lobbyDisconnected => 'კავშირი გაწყდა';
+
+  @override
+  String get lobbyReady => 'მზადაა სათამაშოდ';
+
+  @override
+  String get lobbyCopied => 'დაკოპირებულია';
+
+  @override
+  String get lobbyShowPassword => 'პაროლის ჩვენება';
+
+  @override
+  String get lobbyHidePassword => 'პაროლის დამალვა';
+
+  @override
+  String get lobbySameAddress =>
+      'ხელახლა დასაკავშირებლად გახსენი იგივე მისამართი, რომელიც მანამდე გამოიყენე.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'საჭიროა მინიმუმ $count მოთამაშე.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'მაქსიმუმ $count მოთამაშე. მოაშორე ზედმეტი მოთამაშეები.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'ვებმისამართი მიუწვდომელია. გადატვირთე სერვერი.';
 }

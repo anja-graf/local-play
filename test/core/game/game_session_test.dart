@@ -140,16 +140,20 @@ void main() {
       expect(view(id).hand.length, 7);
     });
     test('Switch to smaller game blocks start until excess players leave', () {
-      for (var i = 1; i < 6; i++) {
+      const smallerGame = UnoDefinition();
+      final limit = smallerGame.maxPlayers;
+      expect(session.definition.maxPlayers, greaterThan(limit));
+      // Host plus `limit` guests exceeds the selected game's capacity by one.
+      for (var i = 1; i <= limit; i++) {
         join('P$i');
       }
-      session.selectGame(const UnoDefinition());
-      expect(session.humans.length, 6);
+      session.selectGame(smallerGame);
+      expect(session.humans.length, limit + 1);
       expect(session.canStart, isFalse);
       expect(() => session.start(), throwsA(isA<RuleError>()));
       expect(() => join('New'), throwsA(isA<RuleError>()));
       session.leave(session.humans.last.id);
-      session.leave(session.humans.last.id);
+      expect(session.humans.length, limit);
       expect(session.canStart, isTrue);
     });
     test('Closed session rejects join and start', () async {

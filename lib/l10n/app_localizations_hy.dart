@@ -135,6 +135,10 @@ class AppLocalizationsHy extends AppLocalizations {
   String get stopServer => 'Կանգնեցնել սերվերը';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Սերվերի դադարեցումը կանջատի բոլոր միացած խաղացողներին։';
+
+  @override
   String get includingBots => '(ներառյալ բոտերը)';
 
   @override
@@ -360,4 +364,58 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Հայտնի է նաև որպես';
+
+  @override
+  String get lobbyTitle => 'Խաղի նախասրահ';
+
+  @override
+  String get lobbyPlayers => 'Խաղացողներ';
+
+  @override
+  String get lobbyInvite => 'Հրավիրել խաղացողների';
+
+  @override
+  String get lobbyServerOffline => 'Սերվերն անցանց է';
+
+  @override
+  String get lobbyConnectionDetails => 'Կապի մանրամասներ';
+
+  @override
+  String get lobbyConnected => 'Միացված է';
+
+  @override
+  String get lobbyReconnecting => 'Վերամիացում…';
+
+  @override
+  String get lobbyDisconnected => 'Անջատված է';
+
+  @override
+  String get lobbyReady => 'Պատրաստ է խաղալու';
+
+  @override
+  String get lobbyCopied => 'Պատճենված է';
+
+  @override
+  String get lobbyShowPassword => 'Ցույց տալ գաղտնաբառը';
+
+  @override
+  String get lobbyHidePassword => 'Թաքցնել գաղտնաբառը';
+
+  @override
+  String get lobbySameAddress =>
+      'Վերամիանալու համար բացիր նախկինում օգտագործած նույն հասցեն։';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Անհրաժեշտ է առնվազն $count խաղացող։';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Առավելագույնը՝ $count խաղացող։ Հեռացրու ավելորդ խաղացողներին։';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Վեբ հասցե հասանելի չէ։ Վերագործարկիր սերվերը։';
 }

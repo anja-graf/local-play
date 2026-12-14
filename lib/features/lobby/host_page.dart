@@ -1,16 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:localplay/l10n/game_localization.dart';
 import 'package:localplay/l10n/localization.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:flutter/services.dart';
 
-import '../../core/networking/communication/host_service.dart';
 import '../../core/game/game_session.dart';
 import '../../core/game/hosting_room.dart';
 import '../play_game/game_page.dart';
-import '../play_game/widgets/player_avatar.dart';
-import '../select_game/widgets/bot_stepper.dart';
+import '../../core/services/app_settings.dart';
+import '../select_game/widgets/game_gallery_card.dart';
+import '../select_game/widgets/game_artwork.dart';
+import 'widgets/invite_players_sheet.dart';
+import 'widgets/lobby_player_list.dart';
+import 'widgets/server_status_card.dart';
+
+// Keep the original public helper available for existing callers and tests.
+export 'widgets/connection_qr_code.dart' show wifiQr;
 
 class HostPage extends StatefulWidget {
   final HostingRoom room;
@@ -23,7 +28,7 @@ class _HostPageState extends State<HostPage> {
   HostingRoom get room => widget.room;
   GameSession get session => room.session;
   late final StreamSubscription<void> subscription;
-  HostingInfo? get info => room.info;
+  late final Timer presenceTimer;
   bool busy = false;
   String? error;
   int initialHandSize = 5;
@@ -36,13 +41,18 @@ class _HostPageState extends State<HostPage> {
     if (session.definition.configurableHandSize && initialHandSize > handMax) {
       initialHandSize = handMax;
     }
+    presenceTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (mounted && room.isHosting && !session.started) setState(() {});
+    });
     subscription = session.changes.listen((_) {
-      if (mounted) setState(() {
-        if (session.definition.configurableHandSize &&
-            initialHandSize > session.maxInitialHandSize) {
-          initialHandSize = session.maxInitialHandSize;
-        }
-      });
+      if (mounted) {
+        setState(() {
+          if (session.definition.configurableHandSize &&
+              initialHandSize > session.maxInitialHandSize) {
+            initialHandSize = session.maxInitialHandSize;
+          }
+        });
+      }
     });
   }
 
@@ -80,12 +90,17 @@ class _HostPageState extends State<HostPage> {
     if (busy || !session.canStart) return;
     setState(() => error = null);
     try {
-      session.start(initialHandSize: session.definition.configurableHandSize
-          ? initialHandSize.clamp(0, session.maxInitialHandSize).toInt()
-          : initialHandSize);
+      _haptic();
+      session.start(
+        initialHandSize: session.definition.configurableHandSize
+            ? initialHandSize.clamp(0, session.maxInitialHandSize).toInt()
+            : initialHandSize,
+      );
       await Navigator.push(
         context,
-        MaterialPageRoute<void>(builder: (_) => GamePage(session: session)),
+        MaterialPageRoute<void>(
+          builder: (_) => GamePage(session: session, room: room),
+        ),
       );
       if (!mounted) return;
       session.reset();
@@ -96,9 +111,7 @@ class _HostPageState extends State<HostPage> {
           barrierDismissible: false,
           builder: (ctx) => AlertDialog(
             title: Text(ctx.l10n.keepServerQuestion),
-            content: Text(
-              ctx.l10n.keepServerInfo,
-            ),
+            content: Text(ctx.l10n.keepServerInfo),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
@@ -124,194 +137,222 @@ class _HostPageState extends State<HostPage> {
     }
   }
 
-  String get _gameUrl => 'http://${info?.hotspot.address ?? 'game.local'}/';
-
-  void _showWebsiteQr() {
-    final url = _gameUrl;
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.joinLocalPlay),
-        content: SizedBox(
-          width: 240,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(width: 220, height: 220, child: QrImageView(data: url)),
-              const SizedBox(height: 12),
-              SelectableText(url),
-            ],
-          ),
-        ),
-      ),
-    );
+  void _haptic() {
+    if (AppSettings.instance.vibrationEnabled) {
+      unawaited(HapticFeedback.selectionClick());
+    }
   }
+
+  void _changeBots(int count) {
+    if (busy || session.started) return;
+    if (count < 0 || count > session.maxBotsFor(session.definition)) return;
+    _haptic();
+    session.setBotCount(session.definition, count);
+  }
+
+  void _invite() => unawaited(showInvitePlayersSheet(context, room));
 
   @override
   void dispose() {
+    presenceTimer.cancel();
     unawaited(subscription.cancel());
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !busy,
-    child: Scaffold(
-      appBar: AppBar(title: Text(session.definition.name)),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          FilledButton(
-            onPressed: busy ? null : (info == null ? start : stop),
-            child: Text(
-              busy
-                  ? context.l10n.pleaseWait
-                  : info == null
-                  ? context.l10n.startServer
-                  : context.l10n.stopServer,
-            ),
-          ),
-          if (error != null)
-            Text(
-              context.l10n.errorMessage(error!),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          if (info != null) ...[
-            const SizedBox(height: 20),
-            Text(
-              context.l10n.scanWifi,
-              style: const TextStyle(fontSize: 18),
-            ),
-            Center(
-              child: Container(
-                color: Colors.white,
-                padding: const EdgeInsets.all(16),
-                child: QrImageView(
-                  data: wifiQr(info!.hotspot.ssid, info!.hotspot.password),
-                  version: QrVersions.auto,
-                  size: 220,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final l10n = context.l10n;
+    final count = session.humans.length + session.botsNeeded;
+    final canAddBot =
+        !busy &&
+        !session.started &&
+        session.definition.supportsBots &&
+        session.botsNeeded < session.maxBotsFor(session.definition);
+    final canRemoveBot = !busy && !session.started && session.botsNeeded > 0;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
+    return PopScope(
+      canPop: !busy,
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.lobbyTitle)),
+        body: ListView(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 20),
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: AspectRatio(
+                aspectRatio: 2.15,
+                child: Hero(
+                  tag: 'game-artwork-${session.type.name}',
+                  child: GameArtwork(type: session.type),
                 ),
               ),
             ),
-            SelectableText(context.l10n.networkName(info!.hotspot.ssid)),
-            SelectableText(context.l10n.networkPassword(info!.hotspot.password)),
-            const SizedBox(height: 24),
+            const SizedBox(height: 14),
             Text(
-              context.l10n.openBrowser,
-              style: const TextStyle(fontSize: 18),
+              galleryTitle(session.definition),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
+            const SizedBox(height: 20),
+            ServerStatusCard(
+              running: room.isHosting,
+              busy: busy,
+              onToggle: room.isHosting ? stop : start,
+              onInvite: _invite,
+            ),
+            if (error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.errorMessage(error!),
+                style: TextStyle(color: colors.error),
+              ),
+            ],
+            const SizedBox(height: 24),
             Row(
               children: [
                 Expanded(
-                  child: SelectableText(
-                    info!.mdnsStarted ? 'http://game.local' : _gameUrl,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                  child: Text(
+                    l10n.lobbyPlayers,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.qr_code),
-                  tooltip: context.l10n.websiteQr,
-                  onPressed: _showWebsiteQr,
+                AnimatedSwitcher(
+                  duration: duration,
+                  child: Text(
+                    l10n.playersSingle(count),
+                    key: ValueKey(count),
+                    style: theme.textTheme.labelLarge,
+                  ),
                 ),
               ],
             ),
-            if (info!.hotspot.address != null)
-              SelectableText(context.l10n.ipFallback(_gameUrl)),
-            if (!info!.mdnsStarted)
-              Text(context.l10n.mdnsError),
-            Text(context.l10n.noInternet),
-          ],
-          const SizedBox(height: 20),
-          Text(
-            context.l10n.playersSingle(session.humans.length + session.botsNeeded),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          for (final p in session.humans)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: PlayerAvatar(avatar: p.avatar, bot: p.bot, size: 28),
-              title: Text(p.name),
-              subtitle: p.id == GameSession.hostId
-                  ? Text(
-                      context.l10n.youHost,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    )
-                  : null,
-              trailing: p.id == GameSession.hostId
+            const SizedBox(height: 10),
+            LobbyPlayerList(
+              session: session,
+              showBots: true,
+              onRemove: busy
                   ? null
-                  : IconButton(
-                      icon: const Icon(Icons.person_remove),
-                      tooltip: context.l10n.removePlayer,
-                      onPressed: busy ? null : () => session.leave(p.id),
+                  : (id) {
+                      if (!session.started &&
+                          session.humans.any((p) => p.id == id)) {
+                        session.leave(id);
+                      }
+                    },
+              onRemoveBot: canRemoveBot
+                  ? () => _changeBots(session.botsNeeded - 1)
+                  : null,
+              onAddBot: canAddBot
+                  ? () => _changeBots(session.botsNeeded + 1)
+                  : null,
+            ),
+            if (session.definition.configurableHandSize) ...[
+              const SizedBox(height: 24),
+              Text(
+                l10n.gamePreferences,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l10n.startingCards(initialHandSize)),
+                      Slider(
+                        value: initialHandSize
+                            .clamp(0, session.maxInitialHandSize)
+                            .toDouble(),
+                        min: 0,
+                        max: session.maxInitialHandSize.toDouble(),
+                        divisions: session.maxInitialHandSize > 0
+                            ? session.maxInitialHandSize
+                            : null,
+                        label: '$initialHandSize',
+                        onChanged: busy || session.maxInitialHandSize == 0
+                            ? null
+                            : (v) =>
+                                  setState(() => initialHandSize = v.round()),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border(top: BorderSide(color: colors.outlineVariant)),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!session.started)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            session.canStart
+                                ? Icons.check_circle_outline
+                                : Icons.info_outline,
+                            size: 18,
+                            color: session.canStart
+                                ? colors.primary
+                                : colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              session.canStart
+                                  ? l10n.lobbyReady
+                                  : session.humans.length >
+                                        session.definition.maxPlayers
+                                  ? l10n.lobbyTooManyPlayers(
+                                      session.definition.maxPlayers,
+                                    )
+                                  : l10n.lobbyNeedsPlayers(
+                                      session.definition.minPlayers,
+                                    ),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-            ),
-          if (session.definition.supportsBots) ...[
-            for (final bot in session.lobbyBots)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: PlayerAvatar(avatar: bot.avatar, bot: true, size: 28),
-                title: Text(bot.name),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 54),
+                    ),
+                    onPressed: busy || !session.canStart ? null : startGame,
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(l10n.startGame),
+                  ),
+                ],
               ),
-            const SizedBox(height: 12),
-            Card(child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: BotStepper(
-                count: session.botsNeeded,
-                maximum: session.maxBotsFor(session.definition),
-                onChanged: busy ? null : (count) => session.setBotCount(
-                  session.definition, count.clamp(0, session.maxBotsFor(session.definition)).toInt()),
-              ),
-            )),
-          ] else ...[
-            const SizedBox(height: 12),
-            Text(session.definition.localizedLobbyInfo(context.l10n)),
-          ],
-          if (session.definition.configurableHandSize) ...[
-            const SizedBox(height: 12),
-            Text(context.l10n.startingCards(initialHandSize)),
-            Slider(
-              value: initialHandSize.clamp(0, session.maxInitialHandSize).toDouble(),
-              min: 0,
-              max: session.maxInitialHandSize.toDouble(),
-              divisions: session.maxInitialHandSize > 0
-                  ? session.maxInitialHandSize
-                  : null,
-              label: '$initialHandSize',
-              onChanged: busy || session.maxInitialHandSize == 0
-                  ? null
-                  : (v) => setState(() => initialHandSize = v.round()),
             ),
-          ],
-          if (session.startBlockReason != null && !session.started)
-            Text(
-              session.startBlockReason!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: FilledButton.icon(
-            onPressed: busy || !session.canStart ? null : startGame,
-            icon: const Icon(Icons.play_arrow),
-            label: Text(context.l10n.startGame),
           ),
         ),
       ),
-    ),
-  );
-}
-
-String wifiQr(String ssid, String password) {
-  String escape(String s) => s
-      .replaceAll('\\', '\\\\')
-      .replaceAll(';', r'\;')
-      .replaceAll(':', r'\:')
-      .replaceAll(',', r'\,')
-      .replaceAll('"', r'\"');
-  return 'WIFI:T:WPA;S:${escape(ssid)};P:${escape(password)};;';
+    );
+  }
 }

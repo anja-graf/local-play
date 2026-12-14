@@ -135,6 +135,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get stopServer => 'Sustabdyti serverį';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Sustabdžius serverį, visi prisijungę žaidėjai bus atjungti.';
+
+  @override
   String get includingBots => '(įskaitant botus)';
 
   @override
@@ -361,4 +365,58 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Kiti pavadinimai';
+
+  @override
+  String get lobbyTitle => 'Žaidimo kambarys';
+
+  @override
+  String get lobbyPlayers => 'Žaidėjai';
+
+  @override
+  String get lobbyInvite => 'Pakviesti žaidėjus';
+
+  @override
+  String get lobbyServerOffline => 'Serveris neprisijungęs';
+
+  @override
+  String get lobbyConnectionDetails => 'Ryšio informacija';
+
+  @override
+  String get lobbyConnected => 'Prisijungta';
+
+  @override
+  String get lobbyReconnecting => 'Jungiamasi iš naujo…';
+
+  @override
+  String get lobbyDisconnected => 'Ryšys nutrūko';
+
+  @override
+  String get lobbyReady => 'Galima žaisti';
+
+  @override
+  String get lobbyCopied => 'Nukopijuota';
+
+  @override
+  String get lobbyShowPassword => 'Rodyti slaptažodį';
+
+  @override
+  String get lobbyHidePassword => 'Slėpti slaptažodį';
+
+  @override
+  String get lobbySameAddress =>
+      'Norėdamas prisijungti iš naujo, atverk tą patį adresą kaip anksčiau.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Mažiausias žaidėjų skaičius: $count.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Didžiausias žaidėjų skaičius: $count. Pašalink perteklinius žaidėjus.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Žiniatinklio adresas nepasiekiamas. Paleisk serverį iš naujo.';
 }

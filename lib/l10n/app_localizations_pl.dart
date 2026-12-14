@@ -135,6 +135,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get stopServer => 'Zatrzymaj serwer';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Zatrzymanie serwera rozłączy wszystkich połączonych graczy.';
+
+  @override
   String get includingBots => '(w tym boty)';
 
   @override
@@ -361,4 +365,58 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Inne nazwy';
+
+  @override
+  String get lobbyTitle => 'Lobby gry';
+
+  @override
+  String get lobbyPlayers => 'Gracze';
+
+  @override
+  String get lobbyInvite => 'Zaproś graczy';
+
+  @override
+  String get lobbyServerOffline => 'Serwer offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Szczegóły połączenia';
+
+  @override
+  String get lobbyConnected => 'Połączono';
+
+  @override
+  String get lobbyReconnecting => 'Ponowne łączenie…';
+
+  @override
+  String get lobbyDisconnected => 'Rozłączono';
+
+  @override
+  String get lobbyReady => 'Gotowe do gry';
+
+  @override
+  String get lobbyCopied => 'Skopiowano';
+
+  @override
+  String get lobbyShowPassword => 'Pokaż hasło';
+
+  @override
+  String get lobbyHidePassword => 'Ukryj hasło';
+
+  @override
+  String get lobbySameAddress =>
+      'Aby połączyć się ponownie, otwórz ten sam adres co wcześniej.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Wymaganych jest co najmniej $count graczy.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Maksymalnie $count graczy. Usuń nadmiarowych graczy.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Brak adresu strony. Uruchom serwer ponownie.';
 }

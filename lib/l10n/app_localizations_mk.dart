@@ -135,6 +135,10 @@ class AppLocalizationsMk extends AppLocalizations {
   String get stopServer => 'Запри го серверот';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Запирањето на серверот ќе ги исклучи сите поврзани играчи.';
+
+  @override
   String get includingBots => '(вклучувајќи ботови)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Познато и како';
+
+  @override
+  String get lobbyTitle => 'Лоби за игра';
+
+  @override
+  String get lobbyPlayers => 'Играчи';
+
+  @override
+  String get lobbyInvite => 'Покани играчи';
+
+  @override
+  String get lobbyServerOffline => 'Серверот е офлајн';
+
+  @override
+  String get lobbyConnectionDetails => 'Детали за поврзувањето';
+
+  @override
+  String get lobbyConnected => 'Поврзан';
+
+  @override
+  String get lobbyReconnecting => 'Повторно поврзување…';
+
+  @override
+  String get lobbyDisconnected => 'Прекината врска';
+
+  @override
+  String get lobbyReady => 'Подготвено за игра';
+
+  @override
+  String get lobbyCopied => 'Копирано';
+
+  @override
+  String get lobbyShowPassword => 'Прикажи лозинка';
+
+  @override
+  String get lobbyHidePassword => 'Скриј лозинка';
+
+  @override
+  String get lobbySameAddress =>
+      'За повторно поврзување, отвори ја истата адреса како претходно.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Потребни се најмалку $count играчи.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Најмногу $count играчи. Отстрани ги вишокот играчи.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Нема достапна веб-адреса. Рестартирај го серверот.';
 }

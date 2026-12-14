@@ -436,6 +436,12 @@ abstract class AppLocalizations {
   /// **'Stop Server'**
   String get stopServer;
 
+  /// No description provided for @stopServerDisconnectInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping the server will disconnect all connected players.'**
+  String get stopServerDisconnectInfo;
+
   /// No description provided for @includingBots.
   ///
   /// In en, this message translates to:
@@ -825,6 +831,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Also known as'**
   String get galleryOtherNames;
+
+  /// No description provided for @lobbyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game lobby'**
+  String get lobbyTitle;
+
+  /// No description provided for @lobbyPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get lobbyPlayers;
+
+  /// No description provided for @lobbyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite players'**
+  String get lobbyInvite;
+
+  /// No description provided for @lobbyServerOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Server offline'**
+  String get lobbyServerOffline;
+
+  /// No description provided for @lobbyConnectionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection details'**
+  String get lobbyConnectionDetails;
+
+  /// No description provided for @lobbyConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get lobbyConnected;
+
+  /// No description provided for @lobbyReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get lobbyReconnecting;
+
+  /// No description provided for @lobbyDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get lobbyDisconnected;
+
+  /// No description provided for @lobbyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to play'**
+  String get lobbyReady;
+
+  /// No description provided for @lobbyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get lobbyCopied;
+
+  /// No description provided for @lobbyShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get lobbyShowPassword;
+
+  /// No description provided for @lobbyHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get lobbyHidePassword;
+
+  /// No description provided for @lobbySameAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'To reconnect, open the same address you used before.'**
+  String get lobbySameAddress;
+
+  /// No description provided for @lobbyNeedsPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} players are required.'**
+  String lobbyNeedsPlayers(int count);
+
+  /// No description provided for @lobbyTooManyPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {count} players. Remove extra players.'**
+  String lobbyTooManyPlayers(int count);
+
+  /// No description provided for @lobbyAddressUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No website address available. Restart the server.'**
+  String get lobbyAddressUnavailable;
 }
 
 class _AppLocalizationsDelegate

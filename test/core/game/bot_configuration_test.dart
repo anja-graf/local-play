@@ -51,22 +51,28 @@ void main() {
     expect(session.canStart, isTrue);
   });
 
-  test('remote humans have priority over planned bots and see lobby previews', () {
-    final session = GameSession(ludo);
-    addTearDown(session.close);
-    session.setBotCount(ludo, 3);
-    final token = session.join('Guest');
-    final guest = session.authenticate(token);
-    expect(session.botsNeeded, 2);
-    expect(session.viewState(guest).players.where((p) => p.bot), hasLength(2));
-    session.join('Guest 2');
-    expect(session.botsNeeded, 1);
-    session.join('Guest 3');
-    expect(session.botsNeeded, 0);
-    expect(() => session.join('Guest 4'), throwsA(isA<RuleError>()));
-    session.leave(guest);
-    expect(session.botsNeeded, 1);
-  });
+  test(
+    'remote humans have priority over planned bots and see lobby previews',
+    () {
+      final session = GameSession(ludo);
+      addTearDown(session.close);
+      session.setBotCount(ludo, 3);
+      final token = session.join('Guest');
+      final guest = session.authenticate(token);
+      expect(session.botsNeeded, 2);
+      expect(
+        session.viewState(guest).players.where((p) => p.bot),
+        hasLength(2),
+      );
+      session.join('Guest 2');
+      expect(session.botsNeeded, 1);
+      session.join('Guest 3');
+      expect(session.botsNeeded, 0);
+      expect(() => session.join('Guest 4'), throwsA(isA<RuleError>()));
+      session.leave(guest);
+      expect(session.botsNeeded, 1);
+    },
+  );
 
   test('manual bots are part of the actual round; names cannot collide', () {
     final session = GameSession(uno, hostName: 'Bot 1', random: Random(7));
@@ -100,13 +106,21 @@ void main() {
 
   test('every game can initialize at the advertised capacity', () {
     for (final definition in GameRegistry.games) {
-      final players = List.generate(definition.maxPlayers,
-          (i) => TablePlayer('p$i', 'Player $i'));
+      final players = List.generate(
+        definition.maxPlayers,
+        (i) => TablePlayer('p$i', 'Player $i'),
+      );
       for (var seed = 0; seed < 4; seed++) {
-        final game = definition.createGame(players, Random(seed),
-            initialHandSize: definition.initialHandLimit(players.length) ?? 5);
-        expect(game.view(players.first.id).players, hasLength(players.length),
-            reason: '${definition.name}, seed $seed');
+        final game = definition.createGame(
+          players,
+          Random(seed),
+          initialHandSize: definition.initialHandLimit(players.length) ?? 5,
+        );
+        expect(
+          game.view(players.first.id).players,
+          hasLength(players.length),
+          reason: '${definition.name}, seed $seed',
+        );
       }
     }
   });

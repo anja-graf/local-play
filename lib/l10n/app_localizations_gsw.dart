@@ -135,6 +135,10 @@ class AppLocalizationsGsw extends AppLocalizations {
   String get stopServer => 'Server stoppe';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Wänn du de Server stoppisch, werded alli verbundene Spieler trennt.';
+
+  @override
   String get includingBots => '(mit Bots)';
 
   @override
@@ -360,4 +364,58 @@ class AppLocalizationsGsw extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Au bekannt als';
+
+  @override
+  String get lobbyTitle => 'Spiellobby';
+
+  @override
+  String get lobbyPlayers => 'Spieler';
+
+  @override
+  String get lobbyInvite => 'Spieler ilade';
+
+  @override
+  String get lobbyServerOffline => 'Server offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Verbindigsdetails';
+
+  @override
+  String get lobbyConnected => 'Verbunde';
+
+  @override
+  String get lobbyReconnecting => 'Verbindig wird wieder ufbaut…';
+
+  @override
+  String get lobbyDisconnected => 'Trennt';
+
+  @override
+  String get lobbyReady => 'Bereit zum Spiele';
+
+  @override
+  String get lobbyCopied => 'Kopiert';
+
+  @override
+  String get lobbyShowPassword => 'Passwort aazeige';
+
+  @override
+  String get lobbyHidePassword => 'Passwort verstecke';
+
+  @override
+  String get lobbySameAddress =>
+      'Zum Wiederverbinde mach die gliich Adräss wie vorher uf.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Mindeschtens $count Spieler nötig.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Maximal $count Spieler. Entferne überzähligi Spieler.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Kei Webadräss verfügbar. Start de Server neu.';
 }

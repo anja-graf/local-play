@@ -135,6 +135,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get stopServer => 'Zastavit server';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Zastavení serveru odpojí všechny připojené hráče.';
+
+  @override
   String get includingBots => '(včetně botů)';
 
   @override
@@ -358,4 +362,58 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Také známé jako';
+
+  @override
+  String get lobbyTitle => 'Herní lobby';
+
+  @override
+  String get lobbyPlayers => 'Hráči';
+
+  @override
+  String get lobbyInvite => 'Pozvat hráče';
+
+  @override
+  String get lobbyServerOffline => 'Server je offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Podrobnosti připojení';
+
+  @override
+  String get lobbyConnected => 'Připojeno';
+
+  @override
+  String get lobbyReconnecting => 'Opětovné připojování…';
+
+  @override
+  String get lobbyDisconnected => 'Odpojeno';
+
+  @override
+  String get lobbyReady => 'Připraveno ke hře';
+
+  @override
+  String get lobbyCopied => 'Zkopírováno';
+
+  @override
+  String get lobbyShowPassword => 'Zobrazit heslo';
+
+  @override
+  String get lobbyHidePassword => 'Skrýt heslo';
+
+  @override
+  String get lobbySameAddress =>
+      'Pro opětovné připojení otevři stejnou adresu jako předtím.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Minimální počet hráčů: $count.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Maximální počet hráčů: $count. Odeber přebytečné hráče.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Webová adresa není dostupná. Restartuj server.';
 }

@@ -135,6 +135,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get stopServer => 'Зупинити сервер';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Зупинка сервера від’єднає всіх підключених гравців.';
+
+  @override
   String get includingBots => '(включно з ботами)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Інші назви';
+
+  @override
+  String get lobbyTitle => 'Ігрове лобі';
+
+  @override
+  String get lobbyPlayers => 'Гравці';
+
+  @override
+  String get lobbyInvite => 'Запросити гравців';
+
+  @override
+  String get lobbyServerOffline => 'Сервер поза мережею';
+
+  @override
+  String get lobbyConnectionDetails => 'Відомості про підключення';
+
+  @override
+  String get lobbyConnected => 'Підключено';
+
+  @override
+  String get lobbyReconnecting => 'Повторне підключення…';
+
+  @override
+  String get lobbyDisconnected => 'Відключено';
+
+  @override
+  String get lobbyReady => 'Готово до гри';
+
+  @override
+  String get lobbyCopied => 'Скопійовано';
+
+  @override
+  String get lobbyShowPassword => 'Показати пароль';
+
+  @override
+  String get lobbyHidePassword => 'Приховати пароль';
+
+  @override
+  String get lobbySameAddress =>
+      'Щоб підключитися знову, відкрий ту саму адресу, що й раніше.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Мінімальна кількість гравців: $count.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Максимальна кількість гравців: $count. Видали зайвих гравців.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Вебадреса недоступна. Перезапусти сервер.';
 }

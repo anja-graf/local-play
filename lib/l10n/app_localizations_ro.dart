@@ -135,6 +135,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get stopServer => 'Oprește serverul';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Oprirea serverului va deconecta toți jucătorii conectați.';
+
+  @override
   String get includingBots => '(inclusiv boții)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Cunoscut și ca';
+
+  @override
+  String get lobbyTitle => 'Lobby de joc';
+
+  @override
+  String get lobbyPlayers => 'Jucători';
+
+  @override
+  String get lobbyInvite => 'Invită jucători';
+
+  @override
+  String get lobbyServerOffline => 'Serverul este offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Detalii de conectare';
+
+  @override
+  String get lobbyConnected => 'Conectat';
+
+  @override
+  String get lobbyReconnecting => 'Reconectare…';
+
+  @override
+  String get lobbyDisconnected => 'Deconectat';
+
+  @override
+  String get lobbyReady => 'Gata de joc';
+
+  @override
+  String get lobbyCopied => 'Copiat';
+
+  @override
+  String get lobbyShowPassword => 'Afișează parola';
+
+  @override
+  String get lobbyHidePassword => 'Ascunde parola';
+
+  @override
+  String get lobbySameAddress =>
+      'Pentru reconectare, deschide aceeași adresă pe care ai folosit-o înainte.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Număr minim de jucători: $count.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Număr maxim de jucători: $count. Elimină jucătorii în plus.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Nu există nicio adresă web disponibilă. Repornește serverul.';
 }

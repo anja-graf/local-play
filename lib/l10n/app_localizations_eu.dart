@@ -135,6 +135,10 @@ class AppLocalizationsEu extends AppLocalizations {
   String get stopServer => 'Gelditu zerbitzaria';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Zerbitzaria gelditzean, konektatuta dauden jokalari guztiak deskonektatuko dira.';
+
+  @override
   String get includingBots => '(botak barne)';
 
   @override
@@ -362,4 +366,58 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Beste izenak';
+
+  @override
+  String get lobbyTitle => 'Joko-gela';
+
+  @override
+  String get lobbyPlayers => 'Jokalariak';
+
+  @override
+  String get lobbyInvite => 'Gonbidatu jokalariak';
+
+  @override
+  String get lobbyServerOffline => 'Zerbitzaria lineaz kanpo';
+
+  @override
+  String get lobbyConnectionDetails => 'Konexioaren xehetasunak';
+
+  @override
+  String get lobbyConnected => 'Konektatuta';
+
+  @override
+  String get lobbyReconnecting => 'Berriz konektatzen…';
+
+  @override
+  String get lobbyDisconnected => 'Deskonektatuta';
+
+  @override
+  String get lobbyReady => 'Jokatzeko prest';
+
+  @override
+  String get lobbyCopied => 'Kopiatuta';
+
+  @override
+  String get lobbyShowPassword => 'Erakutsi pasahitza';
+
+  @override
+  String get lobbyHidePassword => 'Ezkutatu pasahitza';
+
+  @override
+  String get lobbySameAddress =>
+      'Berriz konektatzeko, ireki lehen erabilitako helbide bera.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Gutxienez $count jokalari behar dira.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Gehienez $count jokalari. Kendu soberako jokalariak.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Ez dago web-helbiderik erabilgarri. Berrabiarazi zerbitzaria.';
 }

@@ -135,6 +135,10 @@ class AppLocalizationsSq extends AppLocalizations {
   String get stopServer => 'Ndalo serverin';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Ndalimi i serverit do të shkëpusë të gjithë lojtarët e lidhur.';
+
+  @override
   String get includingBots => '(duke përfshirë botët)';
 
   @override
@@ -360,4 +364,58 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Njihet edhe si';
+
+  @override
+  String get lobbyTitle => 'Holli i lojës';
+
+  @override
+  String get lobbyPlayers => 'Lojtarët';
+
+  @override
+  String get lobbyInvite => 'Fto lojtarë';
+
+  @override
+  String get lobbyServerOffline => 'Serveri është jashtë linje';
+
+  @override
+  String get lobbyConnectionDetails => 'Detajet e lidhjes';
+
+  @override
+  String get lobbyConnected => 'I lidhur';
+
+  @override
+  String get lobbyReconnecting => 'Duke u rilidhur…';
+
+  @override
+  String get lobbyDisconnected => 'Lidhja u ndërpre';
+
+  @override
+  String get lobbyReady => 'Gati për të luajtur';
+
+  @override
+  String get lobbyCopied => 'U kopjua';
+
+  @override
+  String get lobbyShowPassword => 'Shfaq fjalëkalimin';
+
+  @override
+  String get lobbyHidePassword => 'Fshih fjalëkalimin';
+
+  @override
+  String get lobbySameAddress =>
+      'Për t\'u rilidhur, hap të njëjtën adresë që përdore më parë.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Kërkohen të paktën $count lojtarë.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Maksimumi $count lojtarë. Hiq lojtarët e tepërt.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Nuk ka adresë uebi të disponueshme. Rinis serverin.';
 }

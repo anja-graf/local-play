@@ -134,6 +134,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stopServer => '停止服务器';
 
   @override
+  String get stopServerDisconnectInfo => '停止服务器将断开所有已连接玩家的连接。';
+
+  @override
   String get includingBots => '（包括机器人）';
 
   @override
@@ -353,4 +356,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get galleryOtherNames => '又称';
+
+  @override
+  String get lobbyTitle => '游戏大厅';
+
+  @override
+  String get lobbyPlayers => '玩家';
+
+  @override
+  String get lobbyInvite => '邀请玩家';
+
+  @override
+  String get lobbyServerOffline => '服务器离线';
+
+  @override
+  String get lobbyConnectionDetails => '连接详情';
+
+  @override
+  String get lobbyConnected => '已连接';
+
+  @override
+  String get lobbyReconnecting => '正在重新连接…';
+
+  @override
+  String get lobbyDisconnected => '已断开';
+
+  @override
+  String get lobbyReady => '准备开始';
+
+  @override
+  String get lobbyCopied => '已复制';
+
+  @override
+  String get lobbyShowPassword => '显示密码';
+
+  @override
+  String get lobbyHidePassword => '隐藏密码';
+
+  @override
+  String get lobbySameAddress => '重新连接时，请打开之前使用的同一地址。';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return '至少需要 $count 名玩家。';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return '最多 $count 名玩家。请移除多余玩家。';
+  }
+
+  @override
+  String get lobbyAddressUnavailable => '没有可用的网址。请重启服务器。';
 }

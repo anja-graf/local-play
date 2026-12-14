@@ -135,6 +135,10 @@ class AppLocalizationsEt extends AppLocalizations {
   String get stopServer => 'Peata server';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Serveri peatamine katkestab kõigi ühendatud mängijate ühenduse.';
+
+  @override
   String get includingBots => '(sh robotid)';
 
   @override
@@ -360,4 +364,58 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Tuntud ka nime all';
+
+  @override
+  String get lobbyTitle => 'Mängutuba';
+
+  @override
+  String get lobbyPlayers => 'Mängijad';
+
+  @override
+  String get lobbyInvite => 'Kutsu mängijaid';
+
+  @override
+  String get lobbyServerOffline => 'Server on võrguühenduseta';
+
+  @override
+  String get lobbyConnectionDetails => 'Ühenduse üksikasjad';
+
+  @override
+  String get lobbyConnected => 'Ühendatud';
+
+  @override
+  String get lobbyReconnecting => 'Taasühendamine…';
+
+  @override
+  String get lobbyDisconnected => 'Ühendus katkenud';
+
+  @override
+  String get lobbyReady => 'Mängimiseks valmis';
+
+  @override
+  String get lobbyCopied => 'Kopeeritud';
+
+  @override
+  String get lobbyShowPassword => 'Kuva parool';
+
+  @override
+  String get lobbyHidePassword => 'Peida parool';
+
+  @override
+  String get lobbySameAddress =>
+      'Uuesti ühendumiseks ava sama aadress, mida varem kasutasid.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Vaja on vähemalt $count mängijat.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Kuni $count mängijat. Eemalda üleliigsed mängijad.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Veebiaadress pole saadaval. Taaskäivita server.';
 }

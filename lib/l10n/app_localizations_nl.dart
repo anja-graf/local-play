@@ -135,6 +135,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get stopServer => 'Server stoppen';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Als je de server stopt, worden alle verbonden spelers ontkoppeld.';
+
+  @override
   String get includingBots => '(inclusief bots)';
 
   @override
@@ -360,4 +364,58 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Ook bekend als';
+
+  @override
+  String get lobbyTitle => 'Spellobby';
+
+  @override
+  String get lobbyPlayers => 'Spelers';
+
+  @override
+  String get lobbyInvite => 'Spelers uitnodigen';
+
+  @override
+  String get lobbyServerOffline => 'Server offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Verbindingsgegevens';
+
+  @override
+  String get lobbyConnected => 'Verbonden';
+
+  @override
+  String get lobbyReconnecting => 'Opnieuw verbinden…';
+
+  @override
+  String get lobbyDisconnected => 'Verbinding verbroken';
+
+  @override
+  String get lobbyReady => 'Klaar om te spelen';
+
+  @override
+  String get lobbyCopied => 'Gekopieerd';
+
+  @override
+  String get lobbyShowPassword => 'Wachtwoord tonen';
+
+  @override
+  String get lobbyHidePassword => 'Wachtwoord verbergen';
+
+  @override
+  String get lobbySameAddress =>
+      'Open hetzelfde adres als eerder om opnieuw te verbinden.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Minimaal $count spelers vereist.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Maximaal $count spelers. Verwijder extra spelers.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Geen webadres beschikbaar. Herstart de server.';
 }

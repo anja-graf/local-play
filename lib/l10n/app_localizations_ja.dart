@@ -134,6 +134,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get stopServer => 'サーバーを停止';
 
   @override
+  String get stopServerDisconnectInfo => 'サーバーを停止すると、接続中のすべてのプレイヤーが切断されます。';
+
+  @override
   String get includingBots => '（ボットを含む）';
 
   @override
@@ -353,4 +356,56 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get galleryOtherNames => '別名';
+
+  @override
+  String get lobbyTitle => 'ゲームロビー';
+
+  @override
+  String get lobbyPlayers => 'プレイヤー';
+
+  @override
+  String get lobbyInvite => 'プレイヤーを招待';
+
+  @override
+  String get lobbyServerOffline => 'サーバーはオフライン';
+
+  @override
+  String get lobbyConnectionDetails => '接続情報';
+
+  @override
+  String get lobbyConnected => '接続済み';
+
+  @override
+  String get lobbyReconnecting => '再接続中…';
+
+  @override
+  String get lobbyDisconnected => '未接続';
+
+  @override
+  String get lobbyReady => 'プレイ準備完了';
+
+  @override
+  String get lobbyCopied => 'コピーしました';
+
+  @override
+  String get lobbyShowPassword => 'パスワードを表示';
+
+  @override
+  String get lobbyHidePassword => 'パスワードを隠す';
+
+  @override
+  String get lobbySameAddress => '再接続するには以前と同じアドレスを開いてください。';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return '少なくとも $count 人のプレイヤーが必要です。';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return '最大 $count 人です。余分なプレイヤーを削除してください。';
+  }
+
+  @override
+  String get lobbyAddressUnavailable => 'ウェブアドレスが利用できません。サーバーを再起動してください。';
 }

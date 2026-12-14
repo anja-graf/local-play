@@ -135,6 +135,10 @@ class AppLocalizationsGl extends AppLocalizations {
   String get stopServer => 'Deter o servidor';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Ao deter o servidor, desconectaranse todos os xogadores conectados.';
+
+  @override
   String get includingBots => '(incluídos os bots)';
 
   @override
@@ -358,4 +362,58 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Tamén coñecido como';
+
+  @override
+  String get lobbyTitle => 'Sala de xogo';
+
+  @override
+  String get lobbyPlayers => 'Xogadores';
+
+  @override
+  String get lobbyInvite => 'Convidar xogadores';
+
+  @override
+  String get lobbyServerOffline => 'Servidor sen conexión';
+
+  @override
+  String get lobbyConnectionDetails => 'Detalles da conexión';
+
+  @override
+  String get lobbyConnected => 'Conectado';
+
+  @override
+  String get lobbyReconnecting => 'Reconectando…';
+
+  @override
+  String get lobbyDisconnected => 'Desconectado';
+
+  @override
+  String get lobbyReady => 'Todo listo para xogar';
+
+  @override
+  String get lobbyCopied => 'Copiado';
+
+  @override
+  String get lobbyShowPassword => 'Mostrar o contrasinal';
+
+  @override
+  String get lobbyHidePassword => 'Agochar o contrasinal';
+
+  @override
+  String get lobbySameAddress =>
+      'Para volver conectar, abre o mesmo enderezo que utilizaches antes.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Requírense polo menos $count xogadores.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Máximo de $count xogadores. Elimina os xogadores de máis.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Non hai ningún enderezo web dispoñible. Reinicia o servidor.';
 }

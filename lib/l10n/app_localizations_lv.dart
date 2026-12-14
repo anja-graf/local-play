@@ -135,6 +135,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get stopServer => 'Apturēt serveri';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Apturot serveri, tiks atvienoti visi pieslēgtie spēlētāji.';
+
+  @override
   String get includingBots => '(ieskaitot botus)';
 
   @override
@@ -362,4 +366,58 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Citi nosaukumi';
+
+  @override
+  String get lobbyTitle => 'Spēles uzgaidāmā telpa';
+
+  @override
+  String get lobbyPlayers => 'Spēlētāji';
+
+  @override
+  String get lobbyInvite => 'Uzaicināt spēlētājus';
+
+  @override
+  String get lobbyServerOffline => 'Serveris nav tiešsaistē';
+
+  @override
+  String get lobbyConnectionDetails => 'Savienojuma informācija';
+
+  @override
+  String get lobbyConnected => 'Savienots';
+
+  @override
+  String get lobbyReconnecting => 'Atkārtoti izveido savienojumu…';
+
+  @override
+  String get lobbyDisconnected => 'Savienojums pārtraukts';
+
+  @override
+  String get lobbyReady => 'Gatavs spēlei';
+
+  @override
+  String get lobbyCopied => 'Nokopēts';
+
+  @override
+  String get lobbyShowPassword => 'Rādīt paroli';
+
+  @override
+  String get lobbyHidePassword => 'Paslēpt paroli';
+
+  @override
+  String get lobbySameAddress =>
+      'Lai atkārtoti pievienotos, atver to pašu adresi, ko izmantoji iepriekš.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Minimālais spēlētāju skaits: $count.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Maksimālais spēlētāju skaits: $count. Noņem liekos spēlētājus.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Tīmekļa adrese nav pieejama. Restartē serveri.';
 }

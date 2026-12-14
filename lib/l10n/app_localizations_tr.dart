@@ -134,6 +134,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stopServer => 'Sunucuyu durdur';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Sunucuyu durdurmak bağlı tüm oyuncuların bağlantısını kesecektir.';
+
+  @override
   String get includingBots => '(botlar dahil)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Diğer adları';
+
+  @override
+  String get lobbyTitle => 'Oyun lobisi';
+
+  @override
+  String get lobbyPlayers => 'Oyuncular';
+
+  @override
+  String get lobbyInvite => 'Oyuncu davet et';
+
+  @override
+  String get lobbyServerOffline => 'Sunucu çevrimdışı';
+
+  @override
+  String get lobbyConnectionDetails => 'Bağlantı ayrıntıları';
+
+  @override
+  String get lobbyConnected => 'Bağlandı';
+
+  @override
+  String get lobbyReconnecting => 'Yeniden bağlanıyor…';
+
+  @override
+  String get lobbyDisconnected => 'Bağlantı kesildi';
+
+  @override
+  String get lobbyReady => 'Oynamaya hazır';
+
+  @override
+  String get lobbyCopied => 'Kopyalandı';
+
+  @override
+  String get lobbyShowPassword => 'Şifreyi göster';
+
+  @override
+  String get lobbyHidePassword => 'Şifreyi gizle';
+
+  @override
+  String get lobbySameAddress =>
+      'Yeniden bağlanmak için daha önce kullandığın adresi aç.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'En az $count oyuncu gerekli.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'En fazla $count oyuncu. Fazla oyuncuları çıkar.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Web adresi mevcut değil. Sunucuyu yeniden başlat.';
 }

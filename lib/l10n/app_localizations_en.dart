@@ -135,6 +135,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stopServer => 'Stop Server';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Stopping the server will disconnect all connected players.';
+
+  @override
   String get includingBots => '(including bots)';
 
   @override
@@ -357,4 +361,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Also known as';
+
+  @override
+  String get lobbyTitle => 'Game lobby';
+
+  @override
+  String get lobbyPlayers => 'Players';
+
+  @override
+  String get lobbyInvite => 'Invite players';
+
+  @override
+  String get lobbyServerOffline => 'Server offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Connection details';
+
+  @override
+  String get lobbyConnected => 'Connected';
+
+  @override
+  String get lobbyReconnecting => 'Reconnecting…';
+
+  @override
+  String get lobbyDisconnected => 'Disconnected';
+
+  @override
+  String get lobbyReady => 'Ready to play';
+
+  @override
+  String get lobbyCopied => 'Copied';
+
+  @override
+  String get lobbyShowPassword => 'Show password';
+
+  @override
+  String get lobbyHidePassword => 'Hide password';
+
+  @override
+  String get lobbySameAddress =>
+      'To reconnect, open the same address you used before.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'At least $count players are required.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Maximum $count players. Remove extra players.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'No website address available. Restart the server.';
 }

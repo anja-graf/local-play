@@ -135,6 +135,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get stopServer => 'Szerver leállítása';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'A szerver leállítása megszakítja az összes csatlakozott játékos kapcsolatát.';
+
+  @override
   String get includingBots => '(botokkal együtt)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Más néven';
+
+  @override
+  String get lobbyTitle => 'Játéklobbi';
+
+  @override
+  String get lobbyPlayers => 'Játékosok';
+
+  @override
+  String get lobbyInvite => 'Játékosok meghívása';
+
+  @override
+  String get lobbyServerOffline => 'A szerver offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Kapcsolat részletei';
+
+  @override
+  String get lobbyConnected => 'Csatlakozva';
+
+  @override
+  String get lobbyReconnecting => 'Újracsatlakozás…';
+
+  @override
+  String get lobbyDisconnected => 'Kapcsolat megszakadt';
+
+  @override
+  String get lobbyReady => 'Játékra kész';
+
+  @override
+  String get lobbyCopied => 'Másolva';
+
+  @override
+  String get lobbyShowPassword => 'Jelszó megjelenítése';
+
+  @override
+  String get lobbyHidePassword => 'Jelszó elrejtése';
+
+  @override
+  String get lobbySameAddress =>
+      'Az újracsatlakozáshoz nyisd meg a korábban használt címet.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Legalább $count játékos szükséges.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Legfeljebb $count játékos. Távolítsd el a felesleges játékosokat.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Nincs elérhető webcím. Indítsd újra a szervert.';
 }

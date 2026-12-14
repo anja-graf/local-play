@@ -54,54 +54,61 @@ void main() {
     }
   });
 
-  test('additional languages load translated labels and placeholders', () async {
-    const labels = <String, String>{
-      'fr': 'Paramètres',
-      'es': 'Ajustes',
-      'nl': 'Instellingen',
-      'tr': 'Ayarlar',
-      'ar': 'الإعدادات',
-    };
-    for (final entry in labels.entries) {
-      final l10n = await AppLocalizations.delegate.load(Locale(entry.key));
-      expect(l10n.settings, entry.value);
-      expect(l10n.networkName('LocalPlay-WiFi'), contains('LocalPlay-WiFi'));
-      expect(l10n.playersCount(2, 4), contains('2/4'));
-      for (final game in GameRegistry.games) {
-        expect(game.localizedDescription(l10n), isNot(game.description));
-        expect(game.localizedLobbyInfo(l10n), isNotEmpty);
+  test(
+    'additional languages load translated labels and placeholders',
+    () async {
+      const labels = <String, String>{
+        'fr': 'Paramètres',
+        'es': 'Ajustes',
+        'nl': 'Instellingen',
+        'tr': 'Ayarlar',
+        'ar': 'الإعدادات',
+      };
+      for (final entry in labels.entries) {
+        final l10n = await AppLocalizations.delegate.load(Locale(entry.key));
+        expect(l10n.settings, entry.value);
+        expect(l10n.networkName('LocalPlay-WiFi'), contains('LocalPlay-WiFi'));
+        expect(l10n.playersCount(2, 4), contains('2/4'));
+        for (final game in GameRegistry.games) {
+          expect(game.localizedDescription(l10n), isNot(game.description));
+          expect(game.localizedLobbyInfo(l10n), isNotEmpty);
+        }
       }
-    }
-  });
+    },
+  );
 
   testWidgets('Arabic uses right-to-left layout', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('ar'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: Builder(
-        builder: (context) => Text(context.l10n.settings),
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Builder(builder: (context) => Text(context.l10n.settings)),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     final label = find.text('الإعدادات');
     expect(label, findsOneWidget);
     expect(Directionality.of(tester.element(label)), TextDirection.rtl);
   });
 
-  testWidgets('language dropdown changes visible labels immediately', (tester) async {
+  testWidgets('language dropdown changes visible labels immediately', (
+    tester,
+  ) async {
     final settings = AppSettings();
     await settings.load();
     addTearDown(settings.dispose);
-    await tester.pumpWidget(AnimatedBuilder(
-      animation: settings,
-      builder: (context, child) => MaterialApp(
-        locale: localeForLanguage(settings.language),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: SettingsScreen(settings: settings),
+    await tester.pumpWidget(
+      AnimatedBuilder(
+        animation: settings,
+        builder: (context, child) => MaterialApp(
+          locale: localeForLanguage(settings.language),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: SettingsScreen(settings: settings),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
     await tester.tap(find.text('English'));

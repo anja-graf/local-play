@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:localplay/l10n/localization.dart';
 import '../../core/game/game_model.dart';
 import '../../core/game/game_session.dart';
+import '../../core/game/hosting_room.dart';
+import '../lobby/widgets/invite_players_sheet.dart';
 import 'game_registry.dart';
 import 'widgets/game_animation.dart';
 
 class GamePage extends StatefulWidget {
   final GameSession session;
-  const GamePage({super.key, required this.session});
+  final HostingRoom? room;
+  const GamePage({super.key, required this.session, this.room});
   @override
   State<GamePage> createState() => _GamePageState();
 }
@@ -67,7 +70,14 @@ class _GamePageState extends State<GamePage> {
     final won = finished && winnerIds is List && winnerIds.contains(current.you);
     return Scaffold(
       appBar: AppBar(title: Text(current.title),
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _returnToLobby)),
+        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _returnToLobby),
+        actions: [
+          if (widget.room?.isHosting == true) IconButton(
+            tooltip: context.l10n.lobbyInvite,
+            icon: const Icon(Icons.wifi_rounded),
+            onPressed: () => showInvitePlayersSheet(context, widget.room!),
+          ),
+        ]),
       body: WinCelebration(
         active: finished, message: current.status,
         confetti: won, emoji: won ? '🏆' : '🏁',

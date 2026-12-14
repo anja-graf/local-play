@@ -134,6 +134,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stopServer => 'إيقاف الخادم';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'سيؤدي إيقاف الخادم إلى قطع اتصال جميع اللاعبين المتصلين.';
+
+  @override
   String get includingBots => '(بما في ذلك اللاعبون الآليون)';
 
   @override
@@ -356,4 +360,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'يُعرف أيضًا باسم';
+
+  @override
+  String get lobbyTitle => 'ردهة اللعبة';
+
+  @override
+  String get lobbyPlayers => 'اللاعبون';
+
+  @override
+  String get lobbyInvite => 'دعوة اللاعبين';
+
+  @override
+  String get lobbyServerOffline => 'الخادم غير متصل';
+
+  @override
+  String get lobbyConnectionDetails => 'تفاصيل الاتصال';
+
+  @override
+  String get lobbyConnected => 'متصل';
+
+  @override
+  String get lobbyReconnecting => 'جارٍ إعادة الاتصال…';
+
+  @override
+  String get lobbyDisconnected => 'غير متصل';
+
+  @override
+  String get lobbyReady => 'جاهز للعب';
+
+  @override
+  String get lobbyCopied => 'تم النسخ';
+
+  @override
+  String get lobbyShowPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get lobbyHidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get lobbySameAddress =>
+      'لإعادة الاتصال، افتح العنوان نفسه الذي استخدمته سابقًا.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'يلزم $count من اللاعبين على الأقل.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'الحد الأقصى للاعبين: $count. أزل اللاعبين الزائدين.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'لا يتوفر عنوان للموقع. أعد تشغيل الخادم.';
 }

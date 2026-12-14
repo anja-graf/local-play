@@ -135,6 +135,10 @@ class AppLocalizationsNb extends AppLocalizations {
   String get stopServer => 'Stopp server';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Hvis serveren stoppes, kobles alle tilkoblede spillere fra.';
+
+  @override
   String get includingBots => '(inkludert roboter)';
 
   @override
@@ -358,4 +362,58 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Også kjent som';
+
+  @override
+  String get lobbyTitle => 'Spillobby';
+
+  @override
+  String get lobbyPlayers => 'Spillere';
+
+  @override
+  String get lobbyInvite => 'Inviter spillere';
+
+  @override
+  String get lobbyServerOffline => 'Serveren er frakoblet';
+
+  @override
+  String get lobbyConnectionDetails => 'Tilkoblingsdetaljer';
+
+  @override
+  String get lobbyConnected => 'Tilkoblet';
+
+  @override
+  String get lobbyReconnecting => 'Kobler til på nytt…';
+
+  @override
+  String get lobbyDisconnected => 'Frakoblet';
+
+  @override
+  String get lobbyReady => 'Klar til å spille';
+
+  @override
+  String get lobbyCopied => 'Kopiert';
+
+  @override
+  String get lobbyShowPassword => 'Vis passord';
+
+  @override
+  String get lobbyHidePassword => 'Skjul passord';
+
+  @override
+  String get lobbySameAddress =>
+      'Åpne samme adresse som før for å koble til igjen.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Minst $count spillere kreves.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Maks $count spillere. Fjern ekstra spillere.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Ingen nettadresse tilgjengelig. Start serveren på nytt.';
 }

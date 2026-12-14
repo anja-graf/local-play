@@ -135,6 +135,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get stopServer => 'Atura el servidor';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Aturar el servidor desconnectarà tots els jugadors connectats.';
+
+  @override
   String get includingBots => '(bots inclosos)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'També conegut com a';
+
+  @override
+  String get lobbyTitle => 'Sala de joc';
+
+  @override
+  String get lobbyPlayers => 'Jugadors';
+
+  @override
+  String get lobbyInvite => 'Convida jugadors';
+
+  @override
+  String get lobbyServerOffline => 'Servidor fora de línia';
+
+  @override
+  String get lobbyConnectionDetails => 'Detalls de connexió';
+
+  @override
+  String get lobbyConnected => 'Connectat';
+
+  @override
+  String get lobbyReconnecting => 'S\'està reconnectant…';
+
+  @override
+  String get lobbyDisconnected => 'Desconnectat';
+
+  @override
+  String get lobbyReady => 'A punt per jugar';
+
+  @override
+  String get lobbyCopied => 'Copiat';
+
+  @override
+  String get lobbyShowPassword => 'Mostra la contrasenya';
+
+  @override
+  String get lobbyHidePassword => 'Amaga la contrasenya';
+
+  @override
+  String get lobbySameAddress =>
+      'Per reconnectar-te, obre la mateixa adreça que abans.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Calen almenys $count jugadors.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Màxim de $count jugadors. Elimina els jugadors sobrants.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'No hi ha cap adreça web disponible. Reinicia el servidor.';
 }

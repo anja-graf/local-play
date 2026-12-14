@@ -135,6 +135,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get stopServer => 'Διακοπή διακομιστή';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Η διακοπή του διακομιστή θα αποσυνδέσει όλους τους συνδεδεμένους παίκτες.';
+
+  @override
   String get includingBots => '(μαζί με τα μποτ)';
 
   @override
@@ -363,4 +367,58 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Γνωστό και ως';
+
+  @override
+  String get lobbyTitle => 'Λόμπι παιχνιδιού';
+
+  @override
+  String get lobbyPlayers => 'Παίκτες';
+
+  @override
+  String get lobbyInvite => 'Πρόσκληση παικτών';
+
+  @override
+  String get lobbyServerOffline => 'Ο διακομιστής είναι εκτός σύνδεσης';
+
+  @override
+  String get lobbyConnectionDetails => 'Στοιχεία σύνδεσης';
+
+  @override
+  String get lobbyConnected => 'Σε σύνδεση';
+
+  @override
+  String get lobbyReconnecting => 'Επανασύνδεση…';
+
+  @override
+  String get lobbyDisconnected => 'Εκτός σύνδεσης';
+
+  @override
+  String get lobbyReady => 'Έτοιμο για παιχνίδι';
+
+  @override
+  String get lobbyCopied => 'Αντιγράφηκε';
+
+  @override
+  String get lobbyShowPassword => 'Εμφάνιση κωδικού πρόσβασης';
+
+  @override
+  String get lobbyHidePassword => 'Απόκρυψη κωδικού πρόσβασης';
+
+  @override
+  String get lobbySameAddress =>
+      'Για επανασύνδεση, άνοιξε την ίδια διεύθυνση που χρησιμοποίησες πριν.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Απαιτούνται τουλάχιστον $count παίκτες.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Μέγιστος αριθμός παικτών: $count. Αφαίρεσε τους επιπλέον παίκτες.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Δεν υπάρχει διαθέσιμη διεύθυνση ιστού. Επανεκκίνησε τον διακομιστή.';
 }

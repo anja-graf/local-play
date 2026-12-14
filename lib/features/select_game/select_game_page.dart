@@ -25,6 +25,7 @@ class _SelectGamePageState extends State<SelectGamePage> {
     hostAvatar: AppSettings.instance.avatar,
   );
   bool busy = false;
+  bool _confirmingStop = false;
 
   Future<void> _openGame(GameDefinition game) async {
     if (busy) return;
@@ -36,18 +37,45 @@ class _SelectGamePageState extends State<SelectGamePage> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _stopServer() async {
-    if (busy) return;
-    setState(() => busy = true);
+  Future<void> _confirmStopServer({required bool leaveSelection}) async {
+    if (busy || _confirmingStop || !room.isHosting) return;
+    _confirmingStop = true;
     try {
-      await room.stopHosting();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.toString())));
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(ctx.l10n.stopServer),
+          content: Text(ctx.l10n.stopServerDisconnectInfo),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(ctx.l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(ctx.l10n.stopServer),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true) return;
+      setState(() => busy = true);
+      try {
+        await room.stopHosting();
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(e.toString())));
+        }
+        return;
+      } finally {
+        if (mounted) setState(() => busy = false);
+      }
+      if (mounted && leaveSelection && !room.isHosting) {
+        Navigator.of(context).pop();
       }
     } finally {
-      if (mounted) setState(() => busy = false);
+      _confirmingStop = false;
     }
   }
 
@@ -66,18 +94,54 @@ class _SelectGamePageState extends State<SelectGamePage> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !busy,
+  Widget build(BuildContext context) => PopScope<void>(
+    canPop: !busy && !room.isHosting,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop && !busy && room.isHosting) {
+        unawaited(_confirmStopServer(leaveSelection: true));
+      }
+    },
     child: Scaffold(
-      appBar: AppBar(title: const Text('Local Play')),
+      appBar: AppBar(
+        title: const Text('Local Play'),
+        actions: [
+          if (busy)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Center(
+                child: SizedBox.square(
+                  dimension: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
+          else if (room.isHosting)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: IconButton.filledTonal(
+                tooltip:
+                    '${context.l10n.serverRunning} · ${context.l10n.stopServer}',
+                onPressed: () => _confirmStopServer(leaveSelection: false),
+                icon: const Icon(Icons.wifi_rounded),
+              ),
+            ),
+        ],
+      ),
       body: StreamBuilder<void>(
         stream: room.session.changes,
         builder: (context, _) => LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final largeText = MediaQuery.textScalerOf(context).scale(16) > 20;
-            final columns = largeText ? (width >= 760 ? 2 : 1)
-                : width >= 1050 ? 4 : width >= 720 ? 3 : width >= 380 ? 2 : 1;
+            final columns = largeText
+                ? (width >= 760 ? 2 : 1)
+                : width >= 1050
+                ? 4
+                : width >= 720
+                ? 3
+                : width >= 380
+                ? 2
+                : 1;
             const gap = 14.0;
             final tileWidth = (width - 32 - gap * (columns - 1)) / columns;
             final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -86,25 +150,16 @@ class _SelectGamePageState extends State<SelectGamePage> {
               padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 28),
               children: [
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4, bottom: 20),
-                  child: Text(context.l10n.selectGame,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700)),
-                ),
-                if (room.isHosting) ...[
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.wifi),
-                      title: Text(context.l10n.serverRunning),
-                      subtitle: Text(context.l10n.roomOpen),
-                      trailing: TextButton(
-                        onPressed: busy ? null : _stopServer,
-                        child: Text(context.l10n.stopServer),
-                      ),
-                    ),
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 4,
+                    bottom: 20,
                   ),
-                  const SizedBox(height: 14),
-                ],
+                  child: Text(
+                    context.l10n.selectGame,
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
                 Wrap(
                   spacing: gap,
                   runSpacing: gap,
@@ -115,16 +170,26 @@ class _SelectGamePageState extends State<SelectGamePage> {
                         width: tileWidth,
                         child: TweenAnimationBuilder<double>(
                           tween: Tween(begin: 0, end: 1),
-                          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 520),
-                          curve: Interval(index * .055, 1, curve: Curves.easeOutCubic),
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 520),
+                          curve: Interval(
+                            index * .055,
+                            1,
+                            curve: Curves.easeOutCubic,
+                          ),
                           builder: (context, value, child) => Opacity(
                             opacity: value,
-                            child: Transform.translate(offset: Offset(0, 16 * (1 - value)), child: child),
+                            child: Transform.translate(
+                              offset: Offset(0, 16 * (1 - value)),
+                              child: child,
+                            ),
                           ),
                           child: GameGalleryCard(
                             game: games[index],
                             onOpen: busy ? null : () => _openGame(games[index]),
-                            onInfo: () => showGameInfoSheet(context, games[index]),
+                            onInfo: () =>
+                                showGameInfoSheet(context, games[index]),
                           ),
                         ),
                       ),

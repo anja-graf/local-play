@@ -135,6 +135,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get stopServer => 'Zaustavi poslužitelj';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Zaustavljanjem poslužitelja prekinut će se veza svih povezanih igrača.';
+
+  @override
   String get includingBots => '(uključujući botove)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Poznato i kao';
+
+  @override
+  String get lobbyTitle => 'Predvorje igre';
+
+  @override
+  String get lobbyPlayers => 'Igrači';
+
+  @override
+  String get lobbyInvite => 'Pozovi igrače';
+
+  @override
+  String get lobbyServerOffline => 'Poslužitelj nije na mreži';
+
+  @override
+  String get lobbyConnectionDetails => 'Pojedinosti veze';
+
+  @override
+  String get lobbyConnected => 'Povezan';
+
+  @override
+  String get lobbyReconnecting => 'Ponovno povezivanje…';
+
+  @override
+  String get lobbyDisconnected => 'Veza prekinuta';
+
+  @override
+  String get lobbyReady => 'Spremno za igru';
+
+  @override
+  String get lobbyCopied => 'Kopirano';
+
+  @override
+  String get lobbyShowPassword => 'Prikaži lozinku';
+
+  @override
+  String get lobbyHidePassword => 'Sakrij lozinku';
+
+  @override
+  String get lobbySameAddress =>
+      'Za ponovno povezivanje otvori istu adresu kao prije.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Potrebno je najmanje $count igrača.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Najviše $count igrača. Ukloni višak igrača.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Web-adresa nije dostupna. Ponovno pokreni poslužitelj.';
 }

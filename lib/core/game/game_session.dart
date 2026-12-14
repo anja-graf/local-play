@@ -3,6 +3,8 @@ import 'dart:math';
 import 'game_model.dart';
 import 'game_definition.dart';
 
+enum PlayerConnectionStatus { connected, reconnecting, disconnected }
+
 class GameSession {
   static const hostId = 'host';
   GameDefinition _definition;
@@ -82,6 +84,20 @@ class GameSession {
   final _changes = StreamController<void>.broadcast();
   final Map<String, TablePlayer> _humans;
   final Map<String, String> _tokens = {};
+  final Map<String, DateTime> _lastSeen = {};
+
+  /// Presence is independent of the authoritative game state version.
+  /// Missing heartbeats never remove players or change their cards/roles.
+  PlayerConnectionStatus connectionStatus(String id, {DateTime? now}) {
+    if (id == hostId) return PlayerConnectionStatus.connected;
+    final seen = _lastSeen[id];
+    if (seen == null) return PlayerConnectionStatus.disconnected;
+    final elapsed = (now ?? DateTime.now()).difference(seen);
+    if (elapsed < const Duration(seconds: 5)) return PlayerConnectionStatus.connected;
+    if (elapsed < const Duration(seconds: 15)) return PlayerConnectionStatus.reconnecting;
+    return PlayerConnectionStatus.disconnected;
+  }
+
   TableGame? _game;
   int _nextId = 1;
   int _version = 0;
@@ -136,17 +152,23 @@ class GameSession {
     final id = 'player${_nextId++}';
     final token = List.generate(32, (_) => _secure.nextInt(256).toRadixString(16).padLeft(2,'0')).join();
     _humans[id] = TablePlayer(id, name, avatar: TablePlayer.normalizeAvatar(avatar));
-    _tokens[token] = id; _notify();
+    _tokens[token] = id;
+    _lastSeen[id] = DateTime.now();
+    _notify();
     return token;
   }
   String authenticate(String token) {
     final id = _tokens[token];
     require(id != null && _humans.containsKey(id), 'Session expired. Join again.');
-    return id!;
+    final playerId = id!;
+    _lastSeen[playerId] = DateTime.now();
+    return playerId;
   }
   void leave(String id) {
     require(!started && id != hostId && _humans.containsKey(id), 'Cannot leave during a round');
-    _humans.remove(id); _tokens.removeWhere((_, v) => v == id); _notify();
+    _humans.remove(id); _tokens.removeWhere((_, v) => v == id);
+    _lastSeen.remove(id);
+    _notify();
   }
   void start({int initialHandSize = 5}) {
     final blocker = startBlockReason;

@@ -134,6 +134,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get stopServer => 'Hentikan server';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'Menghentikan server akan memutus koneksi semua pemain yang terhubung.';
+
+  @override
   String get includingBots => '(termasuk bot)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'Juga dikenal sebagai';
+
+  @override
+  String get lobbyTitle => 'Lobi permainan';
+
+  @override
+  String get lobbyPlayers => 'Pemain';
+
+  @override
+  String get lobbyInvite => 'Undang pemain';
+
+  @override
+  String get lobbyServerOffline => 'Server offline';
+
+  @override
+  String get lobbyConnectionDetails => 'Detail koneksi';
+
+  @override
+  String get lobbyConnected => 'Terhubung';
+
+  @override
+  String get lobbyReconnecting => 'Menghubungkan kembali…';
+
+  @override
+  String get lobbyDisconnected => 'Terputus';
+
+  @override
+  String get lobbyReady => 'Siap bermain';
+
+  @override
+  String get lobbyCopied => 'Disalin';
+
+  @override
+  String get lobbyShowPassword => 'Tampilkan kata sandi';
+
+  @override
+  String get lobbyHidePassword => 'Sembunyikan kata sandi';
+
+  @override
+  String get lobbySameAddress =>
+      'Untuk terhubung kembali, buka alamat yang sama seperti sebelumnya.';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'Diperlukan minimal $count pemain.';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'Maksimal $count pemain. Keluarkan pemain yang berlebih.';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'Alamat web tidak tersedia. Mulai ulang server.';
 }

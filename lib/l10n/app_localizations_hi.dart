@@ -135,6 +135,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stopServer => 'सर्वर बंद करें';
 
   @override
+  String get stopServerDisconnectInfo =>
+      'सर्वर बंद करने से सभी जुड़े हुए खिलाड़ियों का कनेक्शन टूट जाएगा।';
+
+  @override
   String get includingBots => '(बॉट सहित)';
 
   @override
@@ -359,4 +363,58 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get galleryOtherNames => 'अन्य नाम';
+
+  @override
+  String get lobbyTitle => 'गेम लॉबी';
+
+  @override
+  String get lobbyPlayers => 'खिलाड़ी';
+
+  @override
+  String get lobbyInvite => 'खिलाड़ियों को आमंत्रित करें';
+
+  @override
+  String get lobbyServerOffline => 'सर्वर ऑफ़लाइन है';
+
+  @override
+  String get lobbyConnectionDetails => 'कनेक्शन का विवरण';
+
+  @override
+  String get lobbyConnected => 'कनेक्ट है';
+
+  @override
+  String get lobbyReconnecting => 'दोबारा कनेक्ट हो रहा है…';
+
+  @override
+  String get lobbyDisconnected => 'कनेक्शन टूट गया';
+
+  @override
+  String get lobbyReady => 'खेलने के लिए तैयार';
+
+  @override
+  String get lobbyCopied => 'कॉपी हो गया';
+
+  @override
+  String get lobbyShowPassword => 'पासवर्ड दिखाएँ';
+
+  @override
+  String get lobbyHidePassword => 'पासवर्ड छिपाएँ';
+
+  @override
+  String get lobbySameAddress =>
+      'दोबारा कनेक्ट करने के लिए वही पता खोलें जो पहले इस्तेमाल किया था।';
+
+  @override
+  String lobbyNeedsPlayers(int count) {
+    return 'कम से कम $count खिलाड़ी ज़रूरी हैं।';
+  }
+
+  @override
+  String lobbyTooManyPlayers(int count) {
+    return 'अधिकतम $count खिलाड़ी। अतिरिक्त खिलाड़ियों को हटाएँ।';
+  }
+
+  @override
+  String get lobbyAddressUnavailable =>
+      'कोई वेब पता उपलब्ध नहीं है। सर्वर दोबारा शुरू करें।';
 }

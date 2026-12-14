@@ -4,7 +4,7 @@ import '../../../../core/game/game_model.dart';
 
 class President extends StandardCardGame {
   static const gameName = 'President';
-  static const minPlayers = 3;
+  static const minPlayers = 2;
   static const maxPlayers = 10;
   static const _order = [
     'three',
@@ -53,6 +53,8 @@ class President extends StandardCardGame {
   String get title => gameName;
   @override
   bool get finished => _placements.length == players.length;
+  @override
+  bool canStillPlay(String playerId) => !finished && _active.contains(playerId);
   String _next(String after, List<String> eligible) {
     final start = players.indexWhere((p) => p.id == after);
     for (var i = 1; i <= players.length; i++) {

@@ -155,13 +155,13 @@ export function flyAccepted(snapshots) {
 
 export function createGameAnimations() {
   let previous = null;
-  let celebrated = false;
+  let celebratedId = null;
   let confettiTimer;
   const clear = () => {
     clearTimeout(confettiTimer);
     $('confetti').replaceChildren(); $('gameResult').hidden = true;
     for (const el of document.querySelectorAll('.flight-card')) el.remove();
-    previous = null; celebrated = false;
+    previous = null; celebratedId = null;
     closeColour();
   };
   function update(state) {
@@ -177,14 +177,21 @@ export function createGameAnimations() {
         animate($('table').lastElementChild, [{ opacity: .25, transform: 'scale(.72)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
       }
     }
-    if (state.phase === 'finished' && !celebrated) {
-      celebrated = true;
-      const won = Array.isArray(state.gameData?.winnerIds) && state.gameData.winnerIds.includes(state.you);
-      $('resultEmoji').textContent = won ? '🏆' : '🏁';
-      $('resultMessage').textContent = state.status;
+    const won = Array.isArray(state.gameData?.winnerIds) && state.gameData.winnerIds.includes(state.you);
+    const result = state.gameType === 'uno'
+      ? state.gameData?.resultNotice
+      : state.phase === 'finished'
+        ? { id: 'round-finished', message: state.status, emoji: won ? '🏆' : '🏁', confetti: won }
+        : null;
+    if (result?.id && result.id !== celebratedId) {
+      celebratedId = result.id;
+      clearTimeout(confettiTimer);
+      $('confetti').replaceChildren();
+      $('resultEmoji').textContent = result.emoji;
+      $('resultMessage').textContent = result.message;
       $('gameResult').hidden = false;
       animate($('gameResult'), [{ transform: 'scale(.75)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700, easing: 'ease-out' });
-      if (won && !reduced()) {
+      if (result.confetti && !reduced()) {
         const layer = $('confetti');
         for (let i = 0; i < 72; i++) {
           const p = document.createElement('i');

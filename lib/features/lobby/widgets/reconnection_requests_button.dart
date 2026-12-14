@@ -66,8 +66,9 @@ class _ReconnectionRequestsButtonState
             action: SnackBarAction(
               label: context.l10n.lobbyReconnecting,
               onPressed: () {
-                if (mounted && ModalRoute.of(context)?.isCurrent == true)
+                if (mounted && ModalRoute.of(context)?.isCurrent == true) {
                   _open();
+                }
               },
             ),
           ),

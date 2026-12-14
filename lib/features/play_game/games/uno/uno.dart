@@ -64,7 +64,16 @@ class UnoGame {
 
   UnoColor activeColor = UnoColor.red;
 
+  // Ranked mode keeps the first winner but lets the remaining seats play on.
+  // The original single-winner mode remains available for direct callers.
+  final bool continueAfterWin;
+  final List<int> _placements = [];
+  List<int> get placements => List.unmodifiable(_placements);
   String? winner;
+  bool get finished =>
+      continueAfterWin ? _placements.length == players.length : winner != null;
+  bool isActive(int index) => !finished && !_placements.contains(index);
+  int get activeCount => players.length - _placements.length;
   String message = 'Game started';
 
   // UNO announcement state.
@@ -74,6 +83,7 @@ class UnoGame {
   UnoGame(
     List<String> playerNames, {
     Set<int> botPlayers = const {},
+    this.continueAfterWin = false,
     Random? random,
   }) : random = random ?? Random(),
        players = playerNames.asMap().entries.map((entry) {
@@ -170,7 +180,7 @@ class UnoGame {
 
   // Player announces UNO.
   void callUno(int playerIndex) {
-    if (unoPlayerIndex != playerIndex || unoCalled || winner != null) {
+    if (unoPlayerIndex != playerIndex || unoCalled || finished) {
       return;
     }
 
@@ -182,16 +192,16 @@ class UnoGame {
   void catchUno(int catcherIndex) {
     if (catcherIndex < 0 ||
         catcherIndex >= players.length ||
-        catcherIndex == unoPlayerIndex) {
+        catcherIndex == unoPlayerIndex ||
+        !isActive(catcherIndex))
       return;
-    }
     penalizeUno();
   }
 
   // Also used when the offender explicitly continues without calling UNO.
   void penalizeUno() {
     final offender = unoPlayerIndex;
-    if (offender == null || unoCalled || winner != null) return;
+    if (offender == null || unoCalled || finished) return;
     final count = _drawForPlayer(offender, 2);
     message = '${players[offender].name} forgot UNO and draws $count cards';
     _clearUno();
@@ -203,7 +213,7 @@ class UnoGame {
   }
 
   void drawCard() {
-    if (winner != null) return;
+    if (finished) return;
 
     // The next player has taken their turn.
     _clearUno();
@@ -218,7 +228,7 @@ class UnoGame {
   }
 
   void playCard(UnoCard card, {UnoColor? chosenColor}) {
-    if (winner != null || !activePlayer.hand.contains(card) || !canPlay(card)) {
+    if (finished || !activePlayer.hand.contains(card) || !canPlay(card)) {
       return;
     }
 
@@ -227,16 +237,35 @@ class UnoGame {
 
     final playerIndex = currentPlayer;
     final player = activePlayer;
+    final activeBeforePlay = activeCount;
 
     player.hand.remove(card);
     discardPile.add(card);
 
     activeColor = card.isWild ? (chosenColor ?? UnoColor.red) : card.color;
 
-    if (player.hand.isEmpty) {
-      winner = player.name;
-      message = '$winner wins!';
-      return;
+    final placed = player.hand.isEmpty;
+    if (placed) {
+      winner ??= player.name;
+      _placements.add(playerIndex);
+      if (!continueAfterWin) {
+        message = '$winner wins!';
+        return;
+      }
+      // As in President, the last remaining player receives the final place.
+      if (activeCount == 1) {
+        _placements.add(
+          players.asMap().keys.firstWhere(
+            (index) => !_placements.contains(index),
+          ),
+        );
+      }
+      if (finished) {
+        message =
+            '${player.name} finished #${_placements.indexOf(playerIndex) + 1}! '
+            'All placements decided.';
+        return;
+      }
     }
 
     // Remember who must announce UNO.
@@ -246,6 +275,11 @@ class UnoGame {
     }
 
     message = '${player.name} played ${card.label}';
+    if (placed) {
+      message += _placements.length == 1
+          ? ' — ${player.name} wins!'
+          : ' — Finished #${_placements.length}!';
+    }
 
     int steps = 1;
 
@@ -258,7 +292,7 @@ class UnoGame {
       case 'Reverse':
         direction *= -1;
 
-        if (players.length == 2) {
+        if (activeBeforePlay == 2) {
           steps = 2;
         }
 
@@ -285,9 +319,16 @@ class UnoGame {
     }
   }
 
-  int _nextIndex(int from) {
-    return (from + direction + players.length) % players.length;
+  int nextActiveIndex(int from) {
+    // All callers advance only while the round is still running.
+    for (var step = 1; step <= players.length; step++) {
+      final index = (from + step * direction + players.length) % players.length;
+      if (!_placements.contains(index)) return index;
+    }
+    throw StateError('No active UNO player');
   }
+
+  int _nextIndex(int from) => nextActiveIndex(from);
 
   int _drawForPlayer(int index, int amount) {
     var drawn = 0;

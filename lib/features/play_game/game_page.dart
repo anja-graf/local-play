@@ -23,6 +23,7 @@ class _GamePageState extends State<GamePage> {
   late final StreamSubscription<void> subscription;
   late GameViewState view;
   String? error;
+  bool _confirmingExit = false;
 
   @override
   void initState() {
@@ -53,24 +54,35 @@ class _GamePageState extends State<GamePage> {
   }
 
   Future<void> _returnToLobby() async {
-    final answer = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.endGame),
-        content: Text(ctx.l10n.endGameInfo),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(ctx.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(ctx.l10n.endRound),
-          ),
-        ],
-      ),
-    );
-    if (answer == true && mounted) Navigator.pop(context);
+    if (_confirmingExit || !mounted) return;
+    _confirmingExit = true;
+    try {
+      // Query the authoritative session, not only the host's available moves.
+      if (!widget.session.hasRemainingHumanPlayers) {
+        Navigator.pop(context);
+        return;
+      }
+      final answer = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(ctx.l10n.endGame),
+          content: Text(ctx.l10n.endGameInfo),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(ctx.l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(ctx.l10n.endRound),
+            ),
+          ],
+        ),
+      );
+      if (answer == true && mounted) Navigator.pop(context);
+    } finally {
+      _confirmingExit = false;
+    }
   }
 
   @override
@@ -86,52 +98,67 @@ class _GamePageState extends State<GamePage> {
     final winnerIds = current.gameData['winnerIds'];
     final won =
         finished && winnerIds is List && winnerIds.contains(current.you);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(current.title),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: _returnToLobby,
-        ),
-        actions: [
-          if (widget.room?.isHosting == true)
-            ReconnectionRequestsButton(session: widget.session),
-          if (widget.room?.isHosting == true)
-            IconButton(
-              tooltip: context.l10n.lobbyInvite,
-              icon: const Icon(Icons.wifi_rounded),
-              onPressed: () => showInvitePlayersSheet(context, widget.room!),
-            ),
-        ],
-      ),
-      body: WinCelebration(
-        active: finished,
-        message: current.status,
-        confetti: won,
-        emoji: won ? '🏆' : '🏁',
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (error != null) ...[
-              Text(
-                error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+    final isUno = current.gameType == GameType.uno;
+    final rawNotice = current.gameData['resultNotice'];
+    final notice = rawNotice is Map ? rawNotice : const {};
+    final noticeId = notice['id'] as String?;
+    return PopScope<void>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_returnToLobby());
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(current.title),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: _returnToLobby,
+          ),
+          actions: [
+            if (widget.room?.isHosting == true)
+              ReconnectionRequestsButton(session: widget.session),
+            if (widget.room?.isHosting == true)
+              IconButton(
+                tooltip: context.l10n.lobbyInvite,
+                icon: const Icon(Icons.wifi_rounded),
+                onPressed: () => showInvitePlayersSheet(context, widget.room!),
               ),
-              const SizedBox(height: 12),
-            ],
-            GameRegistry.buildView(
-              type: current.gameType,
-              view: current,
-              onAction: (action) => perform(action, current.version),
-            ),
-            if (finished) ...[
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: _returnToLobby,
-                child: Text(context.l10n.backSelection),
-              ),
-            ],
           ],
+        ),
+        body: WinCelebration(
+          active: isUno ? noticeId != null : finished,
+          eventId: isUno ? noticeId : null,
+          message: isUno
+              ? (notice['message'] as String? ?? '')
+              : current.status,
+          confetti: isUno ? notice['confetti'] == true : won,
+          emoji: isUno
+              ? (notice['emoji'] as String? ?? '🏁')
+              : (won ? '🏆' : '🏁'),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (error != null) ...[
+                Text(
+                  error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                const SizedBox(height: 12),
+              ],
+              GameRegistry.buildView(
+                type: current.gameType,
+                view: current,
+                onAction: (action) => perform(action, current.version),
+              ),
+              if (finished) ...[
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: _returnToLobby,
+                  child: Text(context.l10n.lobbyTitle),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

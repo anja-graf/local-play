@@ -10,7 +10,7 @@ class HostService {
 
   final LocalHttpServer _server;
 
-  HostService({required LocalHttpServer server}) : _server = server;
+  HostService({required this._server});
 
   Future<HostingInfo> startHosting() async {
     try {

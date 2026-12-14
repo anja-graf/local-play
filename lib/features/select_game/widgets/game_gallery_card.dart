@@ -3,7 +3,7 @@ import 'package:localplay/l10n/localization.dart';
 
 import '../../../core/game/game_definition.dart';
 import '../../../core/game/models/game_type.dart';
-import 'game_artwork.dart';
+import 'game_artwork_hero.dart';
 
 String galleryTitle(GameDefinition game) =>
     game.type == GameType.freePlay ? 'Free Play' : game.name;
@@ -44,20 +44,18 @@ class GameGalleryCard extends StatelessWidget {
                 label: galleryTitle(game),
                 child: InkWell(
                   onTap: onOpen,
-                  child: AspectRatio(
-                    aspectRatio: 1.5,
-                    child: Ink(
-                      child: Hero(
-                        tag: 'game-artwork-${game.type.name}',
-                        child: GameArtwork(type: game.type),
-                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: AspectRatio(
+                      aspectRatio: 1.5,
+                      child: GameArtworkHero(type: game.type),
                     ),
                   ),
                 ),
               ),
               PositionedDirectional(
-                top: 8,
-                end: 8,
+                top: 12,
+                end: 12,
                 child: Material(
                   color: const Color(0xff172822).withValues(alpha: .72),
                   shape: const CircleBorder(),

@@ -71,6 +71,8 @@ class Werewolf extends TableGame {
   String get title => gameName;
   @override
   bool get finished => _phase == _Phase.ended;
+  @override
+  bool canStillPlay(String playerId) => !finished && _alive.contains(playerId);
   List<String> get _voters => _alive
       .where((id) => _phase == _Phase.day || _roles[id] != _Role.villager)
       .toList();

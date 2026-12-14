@@ -111,13 +111,14 @@ class _InvitePlayersSheetState extends State<InvitePlayersSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final info = widget.room.info;
-    if (info == null)
+    if (info == null) {
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(l10n.lobbyServerOffline),
         ),
       );
+    }
     final address = info.hotspot.address;
     final directUrl = address == null ? null : 'http://$address/';
     final hostnameUrl = info.mdnsStarted ? 'http://game.local/' : null;

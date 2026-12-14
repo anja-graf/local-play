@@ -239,8 +239,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     );
     if (mounted && toggle == true) {
       final after = _selectionIds(view);
-      if (before.length == after.length && before.containsAll(after))
+      if (before.length == after.length && before.containsAll(after)) {
         _toggle(card);
+      }
     }
   }
 

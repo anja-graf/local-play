@@ -3,6 +3,33 @@ import 'dart:math';
 import '../../../../core/game/game_model.dart';
 import 'uno.dart';
 
+/// Stable, viewer-specific result milestone. The first winner is announced
+/// immediately; subsequent placements are personal, not another winner event.
+Map<String, dynamic>? unoResultNotice(
+  List<TablePlayer> players,
+  List<int> placements,
+  int viewerIndex,
+) {
+  if (placements.isEmpty) return null;
+  final place = placements.indexOf(viewerIndex) + 1;
+  if (place > 1) {
+    final last = place == players.length;
+    return {
+      'id': 'uno-place-$place',
+      'message': last ? 'You placed #$place' : 'You finished #$place!',
+      'emoji': last ? '🏁' : '🏅',
+      'confetti': false,
+    };
+  }
+  final won = place == 1;
+  return {
+    'id': 'uno-winner',
+    'message': won ? 'You win!' : '${players[placements.first].name} wins!',
+    'emoji': '🏆',
+    'confetti': won,
+  };
+}
+
 /// Adapter between the original UNO rules and LocalPlay's host-owned session.
 class UnoTableGame extends TableGame {
   static const gameName = 'UNO';
@@ -36,6 +63,7 @@ class UnoTableGame extends TableGame {
     _game = UnoGame(
       players.map((p) => p.name).toList(),
       random: random,
+      continueAfterWin: true,
       botPlayers: {
         for (var i = 0; i < players.length; i++)
           if (players[i].bot) i,
@@ -52,7 +80,10 @@ class UnoTableGame extends TableGame {
   String get title => gameName;
 
   @override
-  bool get finished => _game.winner != null;
+  bool get finished => _game.finished;
+
+  @override
+  bool canStillPlay(String playerId) => _game.isActive(_indexOf(playerId));
 
   bool get _pendingUno => _game.unoPlayerIndex != null && !_game.unoCalled;
 
@@ -115,7 +146,7 @@ class UnoTableGame extends TableGame {
   }
 
   List<ActionView> _actions(int index) {
-    if (finished || players[index].bot) return const [];
+    if (!canStillPlay(players[index].id) || players[index].bot) return const [];
 
     final actions = <ActionView>[..._mainActions(index)];
 
@@ -257,8 +288,7 @@ class UnoTableGame extends TableGame {
   }
 
   int _nextPlayerIndex() {
-    final count = players.length;
-    return (_game.currentPlayer + _game.direction + count) % count;
+    return _game.nextActiveIndex(_game.currentPlayer);
   }
 
   void _botMove() {
@@ -302,8 +332,8 @@ class UnoTableGame extends TableGame {
     final index = _indexOf(playerId);
     final current = _game.currentPlayer;
 
-    final status = finished
-        ? '${_game.winner} wins!'
+    final turnStatus = finished
+        ? 'Round finished'
         : _pendingUno
         ? '${players[_game.unoPlayerIndex!].name} must call UNO!'
         : current == index
@@ -311,6 +341,14 @@ class UnoTableGame extends TableGame {
         : players[current].bot
         ? '${players[current].name} is thinking…'
         : '${players[current].name}\'s turn';
+
+    final place = _game.placements.indexOf(index) + 1;
+    final status = [
+      if (place > 0) 'Place #$place',
+      if (_game.winner != null) 'Winner: ${_game.winner}',
+      turnStatus,
+    ].join(' · ');
+    final resultNotice = unoResultNotice(players, _game.placements, index);
 
     // First line: stats. Following lines: recent events (newest last).
     final info = [
@@ -329,7 +367,10 @@ class UnoTableGame extends TableGame {
       tableLabel: 'Discard pile',
       actions: _actions(index),
       gameData: {
-        if (finished) 'winnerIds': [players[current].id],
+        if (_game.placements.isNotEmpty)
+          'winnerIds': [players[_game.placements.first].id],
+        if (resultNotice != null) 'resultNotice': resultNotice,
+        'placements': [for (final i in _game.placements) players[i].id],
         'botThinking': _botCanAct,
         if (players.any((p) => p.bot)) 'botDifficulty': _difficulty.name,
         'eventLog': List<String>.unmodifiable(_log),
@@ -342,6 +383,9 @@ class UnoTableGame extends TableGame {
                 !finished &&
                 (_pendingUno ? i == _game.unoPlayerIndex : i == current),
             count: _game.players[i].hand.length,
+            note: _game.placements.contains(i)
+                ? '#${_game.placements.indexOf(i) + 1}'
+                : '',
           ),
       ],
     );

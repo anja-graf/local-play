@@ -57,6 +57,8 @@ class Blackjack extends StandardCardGame {
   @override
   bool get finished => _done;
   @override
+  bool canStillPlay(String playerId) => _canAct(playerId);
+  @override
   bool get allowsConcurrentActions => true;
   @override
   int get actionEpoch => _done ? 1 : 0;

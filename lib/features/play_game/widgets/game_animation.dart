@@ -284,6 +284,7 @@ class CardEntrance extends StatelessWidget {
 
 class WinCelebration extends StatefulWidget {
   final bool active;
+  final String? eventId;
   final String message;
   final String emoji;
   final bool confetti;
@@ -292,6 +293,7 @@ class WinCelebration extends StatefulWidget {
   const WinCelebration({
     super.key,
     required this.active,
+    this.eventId,
     required this.message,
     required this.child,
     this.emoji = '🏆',
@@ -323,8 +325,10 @@ class _WinCelebrationState extends State<WinCelebration>
   void didUpdateWidget(covariant WinCelebration oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.active && !oldWidget.active) {
+    if (widget.active &&
+        (!oldWidget.active || widget.eventId != oldWidget.eventId)) {
       _dismissed = false;
+      _c.reset();
       _start();
     } else if (!widget.active && oldWidget.active) {
       _c.reset();
@@ -345,6 +349,7 @@ class _WinCelebrationState extends State<WinCelebration>
 
   Widget _banner() {
     return TweenAnimationBuilder<double>(
+      key: ValueKey(widget.eventId),
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 700),
       curve: Curves.elasticOut,

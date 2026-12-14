@@ -46,6 +46,10 @@ class ExplodingKittensTableGame extends TableGame {
   @override
   bool get finished => _game.finished;
 
+  @override
+  bool canStillPlay(String playerId) =>
+      !finished && _game.isAlive(_indexOf(playerId));
+
   int _indexOf(String playerId) {
     final index = players.indexWhere((p) => p.id == playerId);
 

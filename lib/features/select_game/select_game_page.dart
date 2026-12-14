@@ -12,6 +12,7 @@ import '../lobby/widgets/reconnection_requests_button.dart';
 import '../../core/services/app_settings.dart';
 import 'widgets/game_gallery_card.dart';
 import 'widgets/game_info_sheet.dart';
+import 'widgets/gallery_page_route.dart';
 
 class SelectGamePage extends StatefulWidget {
   const SelectGamePage({super.key});
@@ -28,14 +29,25 @@ class _SelectGamePageState extends State<SelectGamePage> {
   bool busy = false;
   bool _confirmingStop = false;
 
+  bool _openingGame = false;
+
   Future<void> _openGame(GameDefinition game) async {
-    if (busy) return;
-    room.session.selectGame(game);
-    await Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => HostPage(room: room)),
-    );
-    if (mounted) setState(() {});
+    if (busy || _openingGame || _confirmingStop) {
+      return;
+    }
+    _openingGame = true;
+    try {
+      room.session.selectGame(game);
+      await Navigator.of(context).push(
+        GalleryPageRoute<void>(
+          builder: (_) => HostPage(room: room),
+          reduceMotion: MediaQuery.disableAnimationsOf(context),
+        ),
+      );
+    } finally {
+      _openingGame = false;
+      if (mounted) setState(() {});
+    }
   }
 
   Future<void> _confirmStopServer({required bool leaveSelection}) async {
@@ -175,19 +187,10 @@ class _SelectGamePageState extends State<SelectGamePage> {
                           tween: Tween(begin: 0, end: 1),
                           duration: reduceMotion
                               ? Duration.zero
-                              : const Duration(milliseconds: 520),
-                          curve: Interval(
-                            index * .055,
-                            1,
-                            curve: Curves.easeOutCubic,
-                          ),
-                          builder: (context, value, child) => Opacity(
-                            opacity: value,
-                            child: Transform.translate(
-                              offset: Offset(0, 16 * (1 - value)),
-                              child: child,
-                            ),
-                          ),
+                              : const Duration(milliseconds: 300),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, value, child) =>
+                              Opacity(opacity: value, child: child),
                           child: GameGalleryCard(
                             game: games[index],
                             onOpen: busy ? null : () => _openGame(games[index]),

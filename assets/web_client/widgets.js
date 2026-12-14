@@ -1,4 +1,5 @@
 import { t } from './settings.js';
+import { avatarSymbol } from './profile.js';
 // Reusable DOM widgets. Insert player-controlled strings as text, never HTML.
 export const $ = id => document.getElementById(id);
 export const text = (id, value) => { $(id).textContent = value ?? ''; };
@@ -25,10 +26,16 @@ export function renderPlayers(players, you) {
   for (const p of players) {
     const el = document.createElement('span');
     el.className = 'chip';
-    el.textContent = (p.turn ? '▶ ' : '') + p.name +
-      (p.id === you ? ` (${t('you')})` : '') + (p.bot ? ' 🤖' : '') +
+    const avatar = document.createElement('span');
+    avatar.className = 'player-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = p.bot ? '🤖' : avatarSymbol(p.avatar);
+    const label = document.createElement('span');
+    label.textContent = (p.turn ? '▶ ' : '') + p.name +
+      (p.id === you ? ` (${t('you')})` : '') +
       (p.count != null ? ' · ' + t('cardsCount', { count: p.count }) : '') +
       (p.note ? ' · ' + p.note : '');
+    el.append(avatar, label);
     box.append(el);
   }
 }

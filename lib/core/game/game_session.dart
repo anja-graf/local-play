@@ -45,11 +45,13 @@ class GameSession {
   this._definition, {
   Random? random,
   String hostName = 'Host',
+  String hostAvatar = 'person',
 })  : _random = random ?? Random(),
       _humans = {
         hostId: TablePlayer(
           hostId,
           hostName.trim().isEmpty ? 'Host' : hostName.trim(),
+          avatar: TablePlayer.normalizeAvatar(hostAvatar),
         ),
       };
   Stream<void> get changes => _changes.stream;
@@ -76,7 +78,7 @@ class GameSession {
       if (game.actionEpoch != epoch) _phaseVersion = _version;
     });
   }
-  String join(String name) {
+  String join(String name, {String avatar = 'person'}) {
     require(!_closed && !started, 'The lobby is closed for this round');
     require(_humans.length < definition.maxPlayers,
         'Lobby is full (max ${definition.maxPlayers} players)');
@@ -85,7 +87,8 @@ class GameSession {
     require(!_humans.values.any((p) => p.name.toLowerCase() == name.toLowerCase()), 'Name already in use');
     final id = 'player${_nextId++}';
     final token = List.generate(32, (_) => _secure.nextInt(256).toRadixString(16).padLeft(2,'0')).join();
-    _humans[id] = TablePlayer(id, name); _tokens[token] = id; _notify();
+    _humans[id] = TablePlayer(id, name, avatar: TablePlayer.normalizeAvatar(avatar));
+    _tokens[token] = id; _notify();
     return token;
   }
   String authenticate(String token) {

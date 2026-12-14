@@ -21,6 +21,7 @@ class _SelectGamePageState extends State<SelectGamePage> {
   final room = HostingRoom(
     GameRegistry.forType(GameType.freePlay),
     hostName: AppSettings.instance.playerName,
+    hostAvatar: AppSettings.instance.avatar,
   );
   bool busy = false;
 

@@ -53,7 +53,8 @@ class GameMessageHandler {
       switch (message.type) {
         case 'join':
           require(payload['name'] is String, 'Invalid name');
-          return {'token': session.join(payload['name'] as String)};
+          return {'token': session.join(payload['name'] as String,
+              avatar: TablePlayer.normalizeAvatar(payload['avatar']))};
         case 'state':
           return session.view(_player(token));
         case 'action':

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/game/game_model.dart';
+import '../../widgets/player_avatar.dart';
 
 class LudoView extends StatelessWidget {
   final GameViewState view;
@@ -22,7 +23,7 @@ class LudoView extends StatelessWidget {
       Text(view.status, style: Theme.of(context).textTheme.titleLarge),
       Text(view.info),
       Wrap(spacing: 8, children: [for (final p in view.players)
-        Chip(label: Text('${p.turn ? '▶ ' : ''}${p.name}${p.id == view.you ? ' (you)' : ''} · ${p.note}'))]),
+        Chip(avatar: PlayerAvatar(avatar: p.avatar, bot: p.bot), label: Text('${p.turn ? '▶ ' : ''}${p.name}${p.id == view.you ? ' (you)' : ''} · ${p.note}'))]),
       const SizedBox(height: 12),
       if (cells.length == size * size)
         AspectRatio(aspectRatio: 1, child: LayoutBuilder(builder: (context, constraints) {

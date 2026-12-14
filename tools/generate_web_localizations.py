@@ -14,7 +14,7 @@ L10N = ROOT / 'lib/l10n'
 OUT = ROOT / 'assets/web_client/localizations.js'
 # Web UI only. Host-supplied game messages are not translated here.
 KEYS = ('settings language systemDefault appearance light dark accessibility '
-        'textSize highContrast playerName enterName joinLocalPlay playOffline '
+        'textSize highContrast profile avatar playerName enterName joinLocalPlay playOffline '
         'yourHand noCards emptyPile waitingPlayers cardsCount you botDifficulty').split()
 
 names = dict(re.findall(r"^\s*'([a-z]+)':\s*'([^']+)',", (L10N / 'localization.dart').read_text(encoding='utf-8'), re.M))

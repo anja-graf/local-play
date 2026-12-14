@@ -7,19 +7,21 @@ class PlayerView {
   final String id;
   final String name;
   final bool bot;
+  final String avatar;
   final bool turn;
   final int? count;
   final String note;
 
   const PlayerView({required this.id, required this.name, this.bot = false,
-    this.turn = false, this.count, this.note = ''});
+    this.turn = false, this.count, this.note = '', this.avatar = 'person'});
 
   factory PlayerView.fromPlayer(TablePlayer player, {bool turn = false,
     int? count, String note = ''}) => PlayerView(id: player.id, name: player.name,
-      bot: player.bot, turn: turn, count: count, note: note);
+      bot: player.bot, avatar: player.avatar, turn: turn, count: count, note: note);
 
   Map<String, dynamic> toJson() => {
     'id': id, 'name': name, 'bot': bot, 'turn': turn,
+    if (avatar != 'person') 'avatar': avatar,
     if (count != null) 'count': count, 'note': note,
   };
 }

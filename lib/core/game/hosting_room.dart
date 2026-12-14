@@ -14,8 +14,9 @@ class HostingRoom {
   HostingInfo? get info => _info;
   bool get isHosting => _info != null;
 
-  HostingRoom(GameDefinition initialGame, {String hostName = 'Host'})
-    : session = GameSession(initialGame, hostName: hostName) {
+  HostingRoom(GameDefinition initialGame, {String hostName = 'Host',
+    String hostAvatar = 'person'})
+    : session = GameSession(initialGame, hostName: hostName, hostAvatar: hostAvatar) {
     final handler = GameMessageHandler(session);
 
     final server = LocalHttpServer(

@@ -1,4 +1,5 @@
 import { initSettings, t } from './settings.js';
+import { initProfile } from './profile.js';
 import { ClientApi, Poller } from './networking.js';
 import { $, text, show, clearGameWidgets, renderPlayers } from './widgets.js';
 import { createDefaultView } from './games/default_game.js';
@@ -8,6 +9,7 @@ import { createLudoView } from './games/ludo.js';
 import { createExplodingKittensView } from './games/exploding_kittens.js';
 
 const api = new ClientApi();
+const profile = initProfile();
 const gameViews = {
   freePlay: createDefaultView,
   president: createDefaultView,
@@ -128,7 +130,7 @@ $('joinForm').onsubmit = async event => {
   fail('');
   render();
   try {
-    const data = await api.send('join', { name: $('name').value }, '');
+    const data = await api.send('join', profile.joinPayload(), '');
     api.setToken(data.token);
     acceptState(await api.send('state'));
     setConnection('connected');

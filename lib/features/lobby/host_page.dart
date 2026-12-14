@@ -9,7 +9,7 @@ import '../../core/networking/communication/host_service.dart';
 import '../../core/game/game_session.dart';
 import '../../core/game/hosting_room.dart';
 import '../play_game/game_page.dart';
-import '../../core/services/app_settings.dart';
+import '../play_game/widgets/player_avatar.dart';
 
 class HostPage extends StatefulWidget {
   final HostingRoom room;
@@ -223,14 +223,7 @@ class _HostPageState extends State<HostPage> {
           for (final p in session.humans)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: p.id == GameSession.hostId
-                  ? (AppSettings.instance.avatar == 'person'
-                        ? const Icon(Icons.person)
-                        : Text(
-                            AppSettings.instance.avatar,
-                            style: const TextStyle(fontSize: 28),
-                          ))
-                  : const Icon(Icons.person),
+              leading: PlayerAvatar(avatar: p.avatar, bot: p.bot, size: 28),
               title: Text(p.name),
               subtitle: p.id == GameSession.hostId
                   ? Text(

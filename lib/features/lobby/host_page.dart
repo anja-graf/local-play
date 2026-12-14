@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/game_localization.dart';
+import 'package:localplay/l10n/localization.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/networking/communication/host_service.dart';
@@ -84,18 +86,18 @@ class _HostPageState extends State<HostPage> {
           context: context,
           barrierDismissible: false,
           builder: (ctx) => AlertDialog(
-            title: const Text('Keep the server running?'),
-            content: const Text(
-              'Connected players can join your next game without reconnecting.',
+            title: Text(ctx.l10n.keepServerQuestion),
+            content: Text(
+              ctx.l10n.keepServerInfo,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Stop Server'),
+                child: Text(ctx.l10n.stopServer),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Keep Server'),
+                child: Text(ctx.l10n.keepServer),
               ),
             ],
           ),
@@ -120,7 +122,7 @@ class _HostPageState extends State<HostPage> {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Join LocalPlay'),
+        title: Text(context.l10n.joinLocalPlay),
         content: SizedBox(
           width: 240,
           child: Column(
@@ -154,22 +156,22 @@ class _HostPageState extends State<HostPage> {
             onPressed: busy ? null : (info == null ? start : stop),
             child: Text(
               busy
-                  ? 'Please wait...'
+                  ? context.l10n.pleaseWait
                   : info == null
-                  ? 'Start Server'
-                  : 'Stop Server',
+                  ? context.l10n.startServer
+                  : context.l10n.stopServer,
             ),
           ),
           if (error != null)
             Text(
-              'Error: $error',
+              context.l10n.errorMessage(error!),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           if (info != null) ...[
             const SizedBox(height: 20),
-            const Text(
-              '1. Scan to join the Wi-Fi',
-              style: TextStyle(fontSize: 18),
+            Text(
+              context.l10n.scanWifi,
+              style: const TextStyle(fontSize: 18),
             ),
             Center(
               child: Container(
@@ -182,12 +184,12 @@ class _HostPageState extends State<HostPage> {
                 ),
               ),
             ),
-            SelectableText('Network: ${info!.hotspot.ssid}'),
-            SelectableText('Password: ${info!.hotspot.password}'),
+            SelectableText(context.l10n.networkName(info!.hotspot.ssid)),
+            SelectableText(context.l10n.networkPassword(info!.hotspot.password)),
             const SizedBox(height: 24),
-            const Text(
-              '2. Open the game in your browser',
-              style: TextStyle(fontSize: 18),
+            Text(
+              context.l10n.openBrowser,
+              style: const TextStyle(fontSize: 18),
             ),
             Row(
               children: [
@@ -202,20 +204,20 @@ class _HostPageState extends State<HostPage> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.qr_code),
-                  tooltip: 'Website QR Code',
+                  tooltip: context.l10n.websiteQr,
                   onPressed: _showWebsiteQr,
                 ),
               ],
             ),
             if (info!.hotspot.address != null)
-              SelectableText('IP fallback: $_gameUrl'),
+              SelectableText(context.l10n.ipFallback(_gameUrl)),
             if (!info!.mdnsStarted)
-              const Text('mDNS could not start; use the IP address.'),
-            const Text('“No Internet Connection” warning is normal.'),
+              Text(context.l10n.mdnsError),
+            Text(context.l10n.noInternet),
           ],
           const SizedBox(height: 20),
           Text(
-            'Players (${session.humans.length}/${session.definition.maxPlayers})',
+            context.l10n.playersCount(session.humans.length, session.definition.maxPlayers),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           for (final p in session.humans)
@@ -232,7 +234,7 @@ class _HostPageState extends State<HostPage> {
               title: Text(p.name),
               subtitle: p.id == GameSession.hostId
                   ? Text(
-                      'You are the host',
+                      context.l10n.youHost,
                       style: Theme.of(context).textTheme.bodySmall,
                     )
                   : null,
@@ -240,18 +242,18 @@ class _HostPageState extends State<HostPage> {
                   ? null
                   : IconButton(
                       icon: const Icon(Icons.person_remove),
-                      tooltip: 'Remove player',
+                      tooltip: context.l10n.removePlayer,
                       onPressed: busy ? null : () => session.leave(p.id),
                     ),
             ),
           const SizedBox(height: 12),
-          Text(session.definition.playerRange),
-          Text(session.definition.lobbyInfo),
+          Text(session.definition.localizedPlayerRange(context.l10n)),
+          Text(session.definition.localizedLobbyInfo(context.l10n)),
           if (session.botsNeeded > 0)
-            Text('${session.botsNeeded} bot(s) will be added when you start.'),
+            Text(context.l10n.botsAdded(session.botsNeeded)),
           if (session.definition.configurableHandSize) ...[
             const SizedBox(height: 12),
-            Text('Starting cards per player: $initialHandSize'),
+            Text(context.l10n.startingCards(initialHandSize)),
             Slider(
               value: initialHandSize.toDouble(),
               min: 0,
@@ -278,7 +280,7 @@ class _HostPageState extends State<HostPage> {
           child: FilledButton.icon(
             onPressed: busy || !session.canStart ? null : startGame,
             icon: const Icon(Icons.play_arrow),
-            label: const Text('Start Game'),
+            label: Text(context.l10n.startGame),
           ),
         ),
       ),

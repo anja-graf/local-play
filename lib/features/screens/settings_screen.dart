@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import '../../core/services/app_settings.dart';
 
@@ -87,33 +88,31 @@ Future<void> editPlayerName(BuildContext context) async {
         final colors = Theme.of(context).colorScheme;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Settings')),
+          appBar: AppBar(title: Text(context.l10n.settings)),
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
               // LANGUAGE
-              sectionTitle(context, 'Language'),
+              sectionTitle(context, context.l10n.language),
               settingCard(
                 context: context,
                 children: [
                   ListTile(
                     leading: const Icon(Icons.language),
-                    title: const Text('Language'),
+                    title: Text(context.l10n.language),
                     trailing: dropdown<String>(
                       context: context,
-                      value: settings.language,
-                      items: const [
-                        DropdownMenuItem(value: 'en', child: Text('English')),
-                        DropdownMenuItem(value: 'sv', child: Text('Svenska')),
-                        DropdownMenuItem(value: 'de', child: Text('Deutsch')),
-                        DropdownMenuItem(value: 'ar', child: Text('العربية')),
-                        DropdownMenuItem(value: 'es', child: Text('Español')),
-                        DropdownMenuItem(value: 'fr', child: Text('Français')),
-                        DropdownMenuItem(value: 'tr', child: Text('Türkçe')),
+                      value: supportedLanguage(settings.language),
+                      items: [
                         DropdownMenuItem(
-                          value: 'nl',
-                          child: Text('Nederlands'),
+                          value: 'system',
+                          child: Text(context.l10n.systemDefault),
                         ),
+                        for (final language in languageChoices.entries)
+                          DropdownMenuItem(
+                            value: language.key,
+                            child: Text(language.value),
+                          ),
                       ],
                       onChanged: (value) {
                         if (value != null) {
@@ -127,28 +126,28 @@ Future<void> editPlayerName(BuildContext context) async {
               ),
 
               // APPEARANCE
-              sectionTitle(context, 'Appearance'),
+              sectionTitle(context, context.l10n.appearance),
               settingCard(
                 context: context,
                 children: [
                   ListTile(
                     leading: const Icon(Icons.palette_outlined),
-                    title: const Text('Appearance'),
+                    title: Text(context.l10n.appearance),
                     trailing: dropdown<ThemeMode>(
                       context: context,
                       value: settings.themeMode,
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: ThemeMode.light,
-                          child: Text('Light'),
+                          child: Text(context.l10n.light),
                         ),
                         DropdownMenuItem(
                           value: ThemeMode.dark,
-                          child: Text('Dark'),
+                          child: Text(context.l10n.dark),
                         ),
                         DropdownMenuItem(
                           value: ThemeMode.system,
-                          child: Text('System'),
+                          child: Text(context.l10n.system),
                         ),
                       ],
                       onChanged: (value) {
@@ -163,19 +162,19 @@ Future<void> editPlayerName(BuildContext context) async {
               ),
 
               // SOUND AND VIBRATION
-              sectionTitle(context, 'Sound & vibration'),
+              sectionTitle(context, context.l10n.soundVibration),
               settingCard(
                 context: context,
                 children: [
                   SwitchListTile(
                     secondary: const Icon(Icons.volume_up),
-                    title: const Text('Sound'),
+                    title: Text(context.l10n.sound),
                     value: settings.soundEnabled,
                     onChanged: settings.setSound,
                   ),
                   SwitchListTile(
                     secondary: const Icon(Icons.vibration),
-                    title: const Text('Vibration'),
+                    title: Text(context.l10n.vibration),
                     value: settings.vibrationEnabled,
                     onChanged: settings.setVibration,
                   ),
@@ -183,7 +182,7 @@ Future<void> editPlayerName(BuildContext context) async {
               ),
 
               // PROFILE
-              sectionTitle(context, 'Profile'),
+              sectionTitle(context, context.l10n.profile),
               settingCard(
                 context: context,
                 children: [
@@ -192,14 +191,14 @@ Future<void> editPlayerName(BuildContext context) async {
                       settings.avatar,
                       style: const TextStyle(fontSize: 28),
                     ),
-                    title: const Text('Player Name'),
+                    title: Text(context.l10n.playerName),
                     subtitle: Text(settings.playerName),
                     trailing: const Icon(Icons.edit),
                     onTap: () => editPlayerName(context),
                   ),
                   ListTile(
                     leading: const Icon(Icons.face),
-                    title: const Text('Avatar'),
+                    title: Text(context.l10n.avatar),
                     trailing: dropdown<String>(
                       context: context,
                       value: settings.avatar,
@@ -224,24 +223,24 @@ Future<void> editPlayerName(BuildContext context) async {
               ),
 
               // GAME PREFERENCES
-              sectionTitle(context, 'Game Preferences'),
+              sectionTitle(context, context.l10n.gamePreferences),
               settingCard(
                 context: context,
                 children: [
                   ListTile(
                     leading: const Icon(Icons.style),
-                    title: const Text('Card Back'),
+                    title: Text(context.l10n.cardBack),
                     trailing: dropdown<String>(
                       context: context,
                       value: settings.cardBack,
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: 'classic',
-                          child: Text('Classic'),
+                          child: Text(context.l10n.classic),
                         ),
-                        DropdownMenuItem(value: 'blue', child: Text('Blue')),
-                        DropdownMenuItem(value: 'red', child: Text('Red')),
-                        DropdownMenuItem(value: 'green', child: Text('Green')),
+                        DropdownMenuItem(value: 'blue', child: Text(context.l10n.blue)),
+                        DropdownMenuItem(value: 'red', child: Text(context.l10n.red)),
+                        DropdownMenuItem(value: 'green', child: Text(context.l10n.green)),
                       ],
                       onChanged: (value) {
                         if (value != null) {
@@ -255,12 +254,12 @@ Future<void> editPlayerName(BuildContext context) async {
               ),
 
               // ACCESSIBILITY
-              sectionTitle(context, 'Accessibility'),
+              sectionTitle(context, context.l10n.accessibility),
               settingCard(
                 context: context,
                 children: [
                   ListTile(
-                    title: const Text('Text Size'),
+                    title: Text(context.l10n.textSize),
                     subtitle: Slider(
                       value: settings.textScale,
                       min: 0.8,
@@ -272,7 +271,7 @@ Future<void> editPlayerName(BuildContext context) async {
                   ),
                   SwitchListTile(
                     secondary: const Icon(Icons.contrast),
-                    title: const Text('High Contrast'),
+                    title: Text(context.l10n.highContrast),
                     value: settings.highContrast,
                     onChanged: settings.setHighContrast,
                   ),
@@ -280,27 +279,27 @@ Future<void> editPlayerName(BuildContext context) async {
               ),
 
               // PRIVACY
-              sectionTitle(context, 'Privacy'),
+              sectionTitle(context, context.l10n.privacy),
               settingCard(
                 context: context,
                 children: [
                   ListTile(
                     leading: const Icon(Icons.camera_alt_outlined),
-                    title: const Text('Camera'),
-                    subtitle: const Text(
-                      'Camera access is requested when scanning QR codes.',
+                    title: Text(context.l10n.camera),
+                    subtitle: Text(
+                      context.l10n.cameraAccess,
                     ),
                     trailing: const Icon(Icons.info_outline),
                     onTap: () {
                       showDialog(
                         context: context,
                         builder: (context) => AlertDialog(
-                          title: const Text('Camera'),
-                          content: const Text('Camera info'),
+                          title: Text(context.l10n.camera),
+                          content: Text(context.l10n.cameraInfo),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(context),
-                              child: const Text('OK'),
+                              child: Text(context.l10n.ok),
                             ),
                           ],
                         ),
@@ -311,18 +310,18 @@ Future<void> editPlayerName(BuildContext context) async {
               ),
 
               // ABOUT
-              sectionTitle(context, 'About'),
+              sectionTitle(context, context.l10n.about),
               settingCard(
                 context: context,
                 children: [
-                  const ListTile(
-                    leading: Icon(Icons.style),
-                    title: Text('LocalPlay'),
-                    subtitle: Text('Version 1.0.0'),
+                  ListTile(
+                    leading: const Icon(Icons.style),
+                    title: const Text('LocalPlay'),
+                    subtitle: Text(context.l10n.version),
                   ),
                   ListTile(
                     leading: const Icon(Icons.description_outlined),
-                    title: const Text('Licenses'),
+                    title: Text(context.l10n.licenses),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () {
                       showLicensePage(
@@ -334,14 +333,13 @@ Future<void> editPlayerName(BuildContext context) async {
                   ),
                   ListTile(
                     leading: const Icon(Icons.info_outline),
-                    title: const Text('About the app'),
+                    title: Text(context.l10n.aboutApp),
                     onTap: () {
                       showAboutDialog(
                         context: context,
                         applicationName: 'LocalPlay',
                         applicationVersion: '1.0.0',
-                        applicationLegalese:
-                            'A local multiplayer gaming experience.',
+                        applicationLegalese: context.l10n.appDescription,
                       );
                     },
                   ),
@@ -398,13 +396,13 @@ class _EditPlayerNameDialogState extends State<EditPlayerNameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Player Name'),
+      title: Text(context.l10n.playerName),
       content: TextField(
         controller: controller,
         maxLength: 20,
         autofocus: true,
-        decoration: const InputDecoration(
-          hintText: 'Enter your name',
+        decoration: InputDecoration(
+          hintText: context.l10n.enterName,
         ),
       ),
       actions: [
@@ -412,7 +410,7 @@ class _EditPlayerNameDialogState extends State<EditPlayerNameDialog> {
           onPressed: () {
             Navigator.pop(context);
           },
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         ElevatedButton(
           onPressed: () {
@@ -421,7 +419,7 @@ class _EditPlayerNameDialogState extends State<EditPlayerNameDialog> {
               controller.text.trim(),
             );
           },
-          child: const Text('Save'),
+          child: Text(context.l10n.save),
         ),
       ],
     );

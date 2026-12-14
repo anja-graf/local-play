@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 import 'package:localplay/core/services/app_settings.dart';
 
 import 'settings_screen.dart';
@@ -61,9 +62,9 @@ class HomeScreen extends StatelessWidget {
                                 ),
                               );
                             },
-                            child: const Text(
-                              'Host Game',
-                              style: TextStyle(fontSize: 18),
+                            child: Text(
+                              context.l10n.hostGame,
+                              style: const TextStyle(fontSize: 18),
                             ),
                           ),
                         ),
@@ -136,7 +137,7 @@ class HomeScreen extends StatelessWidget {
                       size: 28,
                       color: colors.onSurface,
                     ),
-                    tooltip: 'Settings',
+                    tooltip: context.l10n.settings,
                     onPressed: () => openSettings(context),
                   ),
                 ),

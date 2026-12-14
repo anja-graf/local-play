@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 import '../../core/game/game_model.dart';
 import '../../core/game/game_session.dart';
 import 'game_registry.dart';
@@ -42,11 +43,11 @@ class _GamePageState extends State<GamePage> {
   Future<void> _returnToLobby() async {
     final answer = await showDialog<bool>(context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('End game?'),
-        content: const Text('This ends the current round for everyone.'),
+        title: Text(ctx.l10n.endGame),
+        content: Text(ctx.l10n.endGameInfo),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('End round')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.l10n.endRound)),
         ],
       ));
     if (answer == true && mounted) Navigator.pop(context);
@@ -79,7 +80,7 @@ class _GamePageState extends State<GamePage> {
             onAction: (action) => perform(action, current.version)),
           if (finished) ...[
             const SizedBox(height: 12),
-            FilledButton(onPressed: _returnToLobby, child: const Text('Back to game selection')),
+            FilledButton(onPressed: _returnToLobby, child: Text(context.l10n.backSelection)),
           ],
         ]),
       ),

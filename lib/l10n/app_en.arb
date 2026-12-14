@@ -1,0 +1,201 @@
+{
+  "@@locale": "en",
+  "settings": "Settings",
+  "language": "Language",
+  "systemDefault": "System default",
+  "appearance": "Appearance",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System",
+  "soundVibration": "Sound & vibration",
+  "sound": "Sound",
+  "vibration": "Vibration",
+  "profile": "Profile",
+  "playerName": "Player Name",
+  "avatar": "Avatar",
+  "gamePreferences": "Game Preferences",
+  "cardBack": "Card Back",
+  "classic": "Classic",
+  "blue": "Blue",
+  "red": "Red",
+  "green": "Green",
+  "accessibility": "Accessibility",
+  "textSize": "Text Size",
+  "highContrast": "High Contrast",
+  "privacy": "Privacy",
+  "camera": "Camera",
+  "cameraAccess": "Camera access is requested when scanning QR codes.",
+  "cameraInfo": "Camera info",
+  "ok": "OK",
+  "about": "About",
+  "version": "Version 1.0.0",
+  "licenses": "Licenses",
+  "aboutApp": "About the app",
+  "appDescription": "A local multiplayer gaming experience.",
+  "enterName": "Enter your name",
+  "cancel": "Cancel",
+  "save": "Save",
+  "hostGame": "Host Game",
+  "selectGame": "Select a game",
+  "playOffline": "Play together without internet.",
+  "serverRunning": "Server running",
+  "roomOpen": "Your room remains open",
+  "stopServer": "Stop Server",
+  "includingBots": "(including bots)",
+  "keepServerQuestion": "Keep the server running?",
+  "keepServerInfo": "Connected players can join your next game without reconnecting.",
+  "keepServer": "Keep Server",
+  "joinLocalPlay": "Join LocalPlay",
+  "pleaseWait": "Please wait...",
+  "startServer": "Start Server",
+  "scanWifi": "1. Scan to join the Wi-Fi",
+  "openBrowser": "2. Open the game in your browser",
+  "websiteQr": "Website QR Code",
+  "mdnsError": "mDNS could not start; use the IP address.",
+  "noInternet": "“No Internet Connection” warning is normal.",
+  "youHost": "You are the host",
+  "removePlayer": "Remove player",
+  "startGame": "Start Game",
+  "endGame": "End game?",
+  "endGameInfo": "This ends the current round for everyone.",
+  "endRound": "End round",
+  "backSelection": "Back to game selection",
+  "freePlayDescription": "No enforced game rules",
+  "freePlayLobby": "Free play has no automatic opponent. You can experiment alone.",
+  "presidentDescription": "Classic cards · get rid of your cards",
+  "blackjackDescription": "Hit or stand against the dealer",
+  "blackjackLobby": "The dealer is automatic. You can play alone.",
+  "werewolfDescription": "Secret roles and social deduction",
+  "unoDescription": "Match colours and numbers.",
+  "unoLobby": "Bots fill the table up to two players.",
+  "ludoDescription": "Roll the dice and race to the finish.",
+  "ludoLobby": "Bots fill the board up to two players.",
+  "kittensDescription": "Avoid the Exploding Kitten and be the last player alive.",
+  "kittensLobby": "Bots will be added automatically if needed.",
+  "errorMessage": "Error: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Network: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Password: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "IP fallback: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Players ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} players",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} players",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "{count} bot(s) will be added when you start.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Starting cards per player: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Bots fill the table up to {count} players.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Bots fill the village up to {count} players.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Choose a colour",
+  "close": "Close",
+  "deselect": "Deselect",
+  "selectCard": "Select",
+  "howToPlay": "How to Play",
+  "howToPlayTooltip": "How to play",
+  "gotIt": "Got it!",
+  "botDifficulty": "Bot difficulty",
+  "emptyPile": "Empty",
+  "noCards": "No cards",
+  "drawPileHit": "Draw pile · Hit",
+  "drawPile": "Draw pile",
+  "yourHand": "Your hand",
+  "swipeCard": "Swipe a card up to play",
+  "waitingPlayers": "Waiting for other players…",
+  "cardsCount": "{count} cards",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} card(s) selected",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "you"
+}

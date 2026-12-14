@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 import '../../../core/game/game_model.dart';
 
 class ActionButtons extends StatelessWidget {
@@ -18,7 +19,7 @@ class ActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (actions.isEmpty && waiting) {
-      return const Text('Waiting for other players…');
+      return Text(context.l10n.waitingPlayers);
     }
     return Wrap(spacing: 8, runSpacing: 8, children: [
       for (final action in actions)

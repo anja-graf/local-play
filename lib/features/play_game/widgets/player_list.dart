@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 import '../../../core/game/game_model.dart';
 
 class PlayerList extends StatelessWidget {
@@ -16,8 +17,8 @@ class PlayerList extends StatelessWidget {
           avatar: Icon(p.bot ? Icons.smart_toy : Icons.person, size: 18),
           label: Text(
             '${p.turn ? '▶ ' : ''}${p.name}'
-            '${p.id == you ? ' (you)' : ''}'
-            '${p.count != null ? ' · ${p.count} cards' : ''}'
+            '${p.id == you ? ' (${context.l10n.you})' : ''}'
+            '${p.count != null ? ' · ${context.l10n.cardsCount(p.count!)}' : ''}'
             '${p.note.isNotEmpty ? ' · ${p.note}' : ''}',
           ),
         ),

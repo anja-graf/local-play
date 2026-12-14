@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 import '../../../core/game/game_model.dart';
 import 'action_buttons.dart';
 import 'card_hand.dart';
@@ -125,7 +126,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     const colours = {'red': Colors.red, 'blue': Colors.blue,
       'green': Colors.green, 'yellow': Colors.amber};
     return showDialog<ActionView>(context: context, builder: (context) =>
-      AlertDialog(title: const Text('Choose a colour'), content: Wrap(
+      AlertDialog(title: Text(context.l10n.chooseColour), content: Wrap(
         spacing: 8, runSpacing: 8, children: [
           for (final action in options)
             OutlinedButton.icon(
@@ -138,7 +139,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
   }
 
   Future<bool> _swipe(String card, int version) async {
-    if (view.version != version || !_canSwipe(card)) return false;
+    if (view.version != version || !_canSwipe(card)) {
+      return false;
+    }
     final action = _isWild(card) ? await _chooseColour() : _swipeAction(card);
     if (!mounted || view.version != version || action == null ||
         !_canSwipe(card)) {
@@ -169,10 +172,10 @@ class _DefaultGameViewState extends State<DefaultGameView> {
           ],
         )),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.close)),
           if (_canSelect && (widget.canSelectCard?.call(card) ?? true))
             TextButton(onPressed: () => Navigator.pop(context, true),
-              child: Text(selected.contains(card) ? 'Deselect' : 'Select')),
+              child: Text(selected.contains(card) ? context.l10n.deselect : context.l10n.selectCard)),
         ],
       ));
     if (mounted && toggle == true) {
@@ -182,10 +185,10 @@ class _DefaultGameViewState extends State<DefaultGameView> {
   }
 
   void _showRules() => showDialog<void>(context: context, builder: (context) =>
-    AlertDialog(title: const Text('How to Play'),
+    AlertDialog(title: Text(context.l10n.howToPlay),
       content: SingleChildScrollView(child: Text(widget.rulesText ?? '')),
       actions: [TextButton(onPressed: () => Navigator.pop(context),
-        child: const Text('Got it!'))]));
+        child: Text(context.l10n.gotIt))]));
 
   List<ActionView> get _buttons => [
     for (final a in view.actions)
@@ -215,7 +218,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final actions = view.actions.where((a) => a.id.startsWith('difficulty_')).toList();
     if (actions.isEmpty) return const SizedBox.shrink();
     return Column(children: [
-      const Text('Bot difficulty'),
+      Text(context.l10n.botDifficulty),
       Wrap(spacing: 8, children: [
         for (final action in actions)
           ChoiceChip(label: Text(action.label.replaceFirst('● ', '')),
@@ -225,7 +228,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     ]);
   }
 
-  Widget _table() => CardHand(cards: view.table, emptyText: 'Empty',
+  Widget _table() => CardHand(cards: view.table, emptyText: context.l10n.emptyPile,
     assetFor: widget.assetFor, labelFor: widget.labelFor, showNames: widget.showCardNames);
 
   Widget _piles() {
@@ -235,7 +238,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final showDeck = widget.showDrawPile || draw != null;
     final table = _table();
     final deckWidget = Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(drawId == 'hit' ? 'Draw pile · Hit' : 'Draw pile'),
+      Text(drawId == 'hit' ? context.l10n.drawPileHit : context.l10n.drawPile),
       const SizedBox(height: 4),
       DeckPile(view: view, onAction: (action) =>
         draw != null && _perform(draw, action.cards), actionId: drawId,
@@ -249,7 +252,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
                 Text(widget.deckLabel!, style: const TextStyle(color: Colors.white,
                   fontSize: 20, fontWeight: FontWeight.bold)),
           )),
-      if (view.gameData['drawCount'] != null) Text('${view.gameData['drawCount']} cards'),
+      if (view.gameData['drawCount'] case final int count) Text(context.l10n.cardsCount(count)),
     ]);
     final tableWidget = Column(mainAxisSize: MainAxisSize.min, children: [
       Text(view.tableLabel, textAlign: TextAlign.center),
@@ -276,7 +279,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final version = view.version;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (widget.rulesText != null) Align(alignment: Alignment.centerRight,
-        child: IconButton(tooltip: 'How to play', onPressed: _showRules,
+        child: IconButton(tooltip: context.l10n.howToPlayTooltip, onPressed: _showRules,
           icon: const Icon(Icons.help_outline))),
       Text(view.status, textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.titleLarge),
@@ -288,15 +291,15 @@ class _DefaultGameViewState extends State<DefaultGameView> {
       const SizedBox(height: 12), PlayerList(players: view.players, you: view.you),
       const Divider(height: 28), _piles(),
       const SizedBox(height: 16),
-      Text('Your hand', style: Theme.of(context).textTheme.titleMedium),
-      CardHand(cards: cards, selected: selected, assetFor: widget.assetFor,
+      Text(context.l10n.yourHand, style: Theme.of(context).textTheme.titleMedium),
+      CardHand(cards: cards, emptyText: context.l10n.noCards, selected: selected, assetFor: widget.assetFor,
         labelFor: widget.labelFor, showNames: widget.showCardNames,
         scroll: widget.scrollHand, animate: true,
         onToggleCard: _canSelect || widget.descriptionFor != null ? _tapCard : null,
         canSwipe: _canSwipe, onSwipePlay: (id) => _swipe(id, version)),
       if (_playing && cards.isNotEmpty && cards.any(_canSwipe))
-        const Text('Swipe a card up to play', textAlign: TextAlign.center),
-      if (selected.isNotEmpty) Text('${selected.length} card(s) selected'),
+        Text(context.l10n.swipeCard, textAlign: TextAlign.center),
+      if (selected.isNotEmpty) Text(context.l10n.cardsSelected(selected.length)),
       const SizedBox(height: 12),
       ActionButtons(actions: _buttons, hasSelection: selected.isNotEmpty,
         waiting: _playing && view.actions.isEmpty, onAction: (action) { _perform(action); }),

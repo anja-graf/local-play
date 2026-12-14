@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/app_localizations.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import 'package:localplay/core/services/app_settings.dart';
 import 'package:localplay/core/theme/app_theme.dart';
@@ -45,6 +47,9 @@ class LocalPlayApp extends StatelessWidget {
           theme: effectiveLightTheme,
           darkTheme: effectiveDarkTheme,
           themeMode: settings.themeMode,
+          locale: localeForLanguage(settings.language),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) {
             final mediaQuery = MediaQuery.of(context);
 

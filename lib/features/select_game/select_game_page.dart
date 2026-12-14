@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/game_localization.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import '../../core/game/game_model.dart';
 import '../../core/game/game_definition.dart';
@@ -68,21 +70,21 @@ class _SelectGamePageState extends State<SelectGamePage> {
       padding: const EdgeInsets.all(20),
       children: [
         Text(
-          'Select a game',
+          context.l10n.selectGame,
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: 8),
-        const Text('Play together without internet.'),
+        Text(context.l10n.playOffline),
         const SizedBox(height: 16),
         if (room.isHosting)
           Card(
             child: ListTile(
               leading: const Icon(Icons.wifi),
-              title: const Text('Server running'),
-              subtitle: const Text('Your room remains open'),
+              title: Text(context.l10n.serverRunning),
+              subtitle: Text(context.l10n.roomOpen),
               trailing: TextButton(
                 onPressed: busy ? null : _stopServer,
-                child: const Text('Stop Server'),
+                child: Text(context.l10n.stopServer),
               ),
             ),
           ),
@@ -100,8 +102,9 @@ class _SelectGamePageState extends State<SelectGamePage> {
               ),
               title: Text(game.name),
               subtitle: Text(
-                '${game.description} · ${game.playerRange}'
-                '${game.supportsBots ? ' (including bots)' : ''}',
+                '${game.localizedDescription(context.l10n)} · '
+                '${game.localizedPlayerRange(context.l10n)}'
+                '${game.supportsBots ? ' ${context.l10n.includingBots}' : ''}',
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: busy ? null : () => _openGame(game),

@@ -70,9 +70,14 @@ class _GameArtworkPainter extends CustomPainter {
     }
     switch (type) {
       case GameType.freePlay:
-        _card(canvas, -26, 4, -.30, ivory, '♣', ink);
-        _card(canvas, 26, 4, .30, ivory, '♥', const Color(0xffb64e52));
-        _card(canvas, 0, -6, 0, details.accent, '♠', ink);
+        // Four classic suits in a symmetric card fan.
+        canvas.save();
+        canvas.scale(.95);
+        _card(canvas, -67.5, 5, -.27, ivory, '♣', ink);
+        _card(canvas, 67.5, 5, .27, ivory, '♥', const Color(0xffb64e52));
+        _card(canvas, -22.5, -5, -.09, ivory, '♦', const Color(0xffb64e52));
+        _card(canvas, 22.5, -5, .09, ivory, '♠', ink);
+        canvas.restore();
         break;
       case GameType.president:
         // A pair of twos: the highest pair in our President rules.
@@ -176,9 +181,20 @@ class _GameArtworkPainter extends CustomPainter {
       const Rect.fromLTWH(-26, -39, 52, 78),
       const Radius.circular(9),
     );
+    // Soft ambient shadow
     c.drawRRect(
-      card.shift(const Offset(2, 4)),
-      Paint()..color = Colors.black26,
+      card.shift(const Offset(1, 4)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: .25)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+
+    // Contact shadow
+    c.drawRRect(
+      card.shift(const Offset(1, 1.5)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: .20)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
     );
     c.drawRRect(card, Paint()..color = bg);
     c.drawRRect(
@@ -221,9 +237,10 @@ class _GameArtworkPainter extends CustomPainter {
     const red = Color(0xffd72e36);
     const yellow = Color(0xffffd641);
     const black = Color(0xff202126);
-    _card(c, -39, 3, -.35, const Color(0xff31965c), '3', ivory);
-    _card(c, 39, 3, .35, const Color(0xff307fc2), '5', ivory);
-    _card(c, 0, -3, 0, yellow, '1', black);
+    _card(c, -54, 6, -.36, const Color(0xff31965c), '', ivory);
+    _card(c, 54, 6, .36, const Color(0xff307fc2), '', ivory);
+    _card(c, -18, -5, -.12, yellow, '', black);
+    _card(c, 18, -5, .12, red, '', ivory);
     c.save();
     c.rotate(-.27);
     final oval = Rect.fromCenter(center: Offset.zero, width: 148, height: 67);
@@ -483,7 +500,8 @@ class _GameArtworkPainter extends CustomPainter {
     for (final point in [
       const Offset(-10, -10),
       const Offset(10, -10),
-      Offset.zero,
+      const Offset(-10, 0),
+      const Offset(10, 0),
       const Offset(-10, 10),
       const Offset(10, 10),
     ]) {

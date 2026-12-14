@@ -342,4 +342,19 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get you => 'ти';
+
+  @override
+  String get galleryBots => 'Ботови';
+
+  @override
+  String get galleryAddBot => 'Додај бота';
+
+  @override
+  String get galleryRemoveBot => 'Уклони бота';
+
+  @override
+  String get galleryHumanPlayers => 'Људски играчи';
+
+  @override
+  String get galleryOtherNames => 'Познато и као';
 }

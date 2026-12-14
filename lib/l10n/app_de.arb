@@ -100,5 +100,10 @@
   "waitingPlayers": "Warte auf andere Spieler …",
   "cardsCount": "{count} Karten",
   "cardsSelected": "{count} Karte(n) ausgewählt",
-  "you": "du"
+  "you": "du",
+  "galleryBots": "Bots",
+  "galleryAddBot": "Bot hinzufügen",
+  "galleryRemoveBot": "Bot entfernen",
+  "galleryHumanPlayers": "Menschliche Spieler",
+  "galleryOtherNames": "Auch bekannt als"
 }

@@ -345,4 +345,19 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get you => 'sinä';
+
+  @override
+  String get galleryBots => 'Botit';
+
+  @override
+  String get galleryAddBot => 'Lisää botti';
+
+  @override
+  String get galleryRemoveBot => 'Poista botti';
+
+  @override
+  String get galleryHumanPlayers => 'Ihmispelaajat';
+
+  @override
+  String get galleryOtherNames => 'Tunnetaan myös nimellä';
 }

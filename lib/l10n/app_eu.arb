@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "zu"
+  "you": "zu",
+  "galleryBots": "Botak",
+  "galleryAddBot": "Gehitu bota",
+  "galleryRemoveBot": "Kendu bota",
+  "galleryHumanPlayers": "Giza jokalariak",
+  "galleryOtherNames": "Beste izenak"
 }

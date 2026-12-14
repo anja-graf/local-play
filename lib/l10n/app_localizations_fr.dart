@@ -351,4 +351,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get you => 'vous';
+
+  @override
+  String get galleryBots => 'Bots';
+
+  @override
+  String get galleryAddBot => 'Ajouter un bot';
+
+  @override
+  String get galleryRemoveBot => 'Retirer un bot';
+
+  @override
+  String get galleryHumanPlayers => 'Joueurs humains';
+
+  @override
+  String get galleryOtherNames => 'Aussi connu sous le nom de';
 }

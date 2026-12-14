@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "vous"
+  "you": "vous",
+  "galleryBots": "Bots",
+  "galleryAddBot": "Ajouter un bot",
+  "galleryRemoveBot": "Retirer un bot",
+  "galleryHumanPlayers": "Joueurs humains",
+  "galleryOtherNames": "Aussi connu sous le nom de"
 }

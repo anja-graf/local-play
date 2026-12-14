@@ -100,5 +100,10 @@
   "waitingPlayers": "Väntar på andra spelare …",
   "cardsCount": "{count} kort",
   "cardsSelected": "{count} kort valda",
-  "you": "du"
+  "you": "du",
+  "galleryBots": "Botar",
+  "galleryAddBot": "Lägg till bot",
+  "galleryRemoveBot": "Ta bort bot",
+  "galleryHumanPlayers": "Mänskliga spelare",
+  "galleryOtherNames": "Även känt som"
 }

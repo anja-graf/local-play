@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "εσείς"
+  "you": "εσείς",
+  "galleryBots": "Μποτ",
+  "galleryAddBot": "Προσθήκη μποτ",
+  "galleryRemoveBot": "Αφαίρεση μποτ",
+  "galleryHumanPlayers": "Ανθρώπινοι παίκτες",
+  "galleryOtherNames": "Γνωστό και ως"
 }

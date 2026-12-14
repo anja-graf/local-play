@@ -348,4 +348,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get you => 'вы';
+
+  @override
+  String get galleryBots => 'Боты';
+
+  @override
+  String get galleryAddBot => 'Добавить бота';
+
+  @override
+  String get galleryRemoveBot => 'Удалить бота';
+
+  @override
+  String get galleryHumanPlayers => 'Игроки-люди';
+
+  @override
+  String get galleryOtherNames => 'Другие названия';
 }

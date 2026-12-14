@@ -9,9 +9,57 @@ class GameSession {
   GameDefinition get definition => _definition;
   GameType get type => definition.type;
 
-  int get botsNeeded => definition.supportsBots
-      ? max(0, definition.minPlayers - _humans.length)
+  // No explicit choice means the previous automatic minimum-player fill.
+  // Once configured, the host may also choose zero bots. Humans have priority.
+  final Map<GameType, int> _botPreferences = {};
+
+  int maxBotsFor(GameDefinition game) => game.supportsBots
+      ? max(0, game.maxPlayers - _humans.length)
       : 0;
+
+  int botsFor(GameDefinition game) => min(
+    maxBotsFor(game),
+    _botPreferences[game.type] ?? max(0, game.minPlayers - _humans.length),
+  );
+
+  /// A new hosting lobby starts with no bots. Keep explicit choices when the
+  /// host returns to the same game within this room. Programmatic sessions
+  /// retain the automatic minimum fill unless manual mode is requested.
+  void prepareManualBots() {
+    if (_closed || started || !definition.supportsBots ||
+        _botPreferences.containsKey(type)) {
+      return;
+    }
+    setBotCount(definition, 0);
+  }
+
+  // Compatibility with existing code/tests; now includes manually added bots.
+  int get botsNeeded => botsFor(definition);
+  int get maxInitialHandSize =>
+      definition.initialHandLimit(humans.length + botsNeeded) ?? 0;
+
+  void setBotCount(GameDefinition game, int count) {
+    require(!_closed && !started, 'End the current game first');
+    require(count >= 0 && count <= maxBotsFor(game), 'Invalid bot count');
+    _botPreferences[game.type] = count;
+    if (game.type == type) {
+      _notify();
+    } else {
+      _changes.add(null);
+    }
+  }
+
+  List<TablePlayer> get lobbyBots {
+    final usedNames = _humans.values.map((p) => p.name.toLowerCase()).toSet();
+    var nextName = 1;
+    return List.generate(botsNeeded, (i) {
+      String name;
+      do {
+        name = 'Bot ${nextName++}';
+      } while (!usedNames.add(name.toLowerCase()));
+      return TablePlayer('bot${i + 1}', name, bot: true);
+    }, growable: false);
+  }
 
   /// Switching games preserves existing players, even if the new game is full.
   /// The host can remove excess players before starting.
@@ -103,12 +151,8 @@ class GameSession {
   void start({int initialHandSize = 5}) {
     final blocker = startBlockReason;
     require(blocker == null, blocker ?? 'Cannot start game');
-    final players = humans.toList();
-    final missing = botsNeeded;
-    for (var i = 1; i <= missing; i++) {
-      players.add(TablePlayer('bot$i', 'Bot $i', bot: true));
-    }
-    final handMax = definition.maxInitialHandSize;
+    final players = [...humans, ...lobbyBots];
+    final handMax = definition.initialHandLimit(players.length);
     if (handMax != null) {
       require(initialHandSize >= 0 && initialHandSize <= handMax,
           'Choose between 0 and $handMax starting cards');
@@ -158,8 +202,10 @@ class GameSession {
     return GameViewState(gameType: type, phase: GamePhase.lobby,
       title: definition.name, status: startBlockReason ?? 'Waiting for the host to start the game',
       you: id, version: _version,
-      info: '${definition.playerRange} · ${definition.lobbyInfo}',
-      players: [for (final p in humans) PlayerView.fromPlayer(p)]);
+      // The selected bots are previews; they join the actual game at start.
+      info: '${humans.length + botsNeeded} players · $botsNeeded bots',
+      players: [for (final p in [...humans, ...lobbyBots]) PlayerView.fromPlayer(p)],
+      gameData: {'botCount': botsNeeded, 'humanCount': humans.length});
   }
 
   // Compatibility adapter: GameMessageHandler can keep its existing calls.

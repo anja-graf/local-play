@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "chi"
+  "you": "chi",
+  "galleryBots": "Botiau",
+  "galleryAddBot": "Ychwanegu bot",
+  "galleryRemoveBot": "Tynnu bot",
+  "galleryHumanPlayers": "Chwaraewyr dynol",
+  "galleryOtherNames": "Enwau eraill"
 }

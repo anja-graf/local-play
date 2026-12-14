@@ -345,4 +345,19 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get you => 'sina';
+
+  @override
+  String get galleryBots => 'Botid';
+
+  @override
+  String get galleryAddBot => 'Lisa bot';
+
+  @override
+  String get galleryRemoveBot => 'Eemalda bot';
+
+  @override
+  String get galleryHumanPlayers => 'Inimmängijad';
+
+  @override
+  String get galleryOtherNames => 'Tuntud ka nime all';
 }

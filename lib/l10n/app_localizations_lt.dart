@@ -346,4 +346,19 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get you => 'tu';
+
+  @override
+  String get galleryBots => 'Botai';
+
+  @override
+  String get galleryAddBot => 'Pridėti botą';
+
+  @override
+  String get galleryRemoveBot => 'Pašalinti botą';
+
+  @override
+  String get galleryHumanPlayers => 'Žaidėjai žmonės';
+
+  @override
+  String get galleryOtherNames => 'Kiti pavadinimai';
 }

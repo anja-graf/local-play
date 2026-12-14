@@ -338,4 +338,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get you => '나';
+
+  @override
+  String get galleryBots => '봇';
+
+  @override
+  String get galleryAddBot => '봇 추가';
+
+  @override
+  String get galleryRemoveBot => '봇 제거';
+
+  @override
+  String get galleryHumanPlayers => '사람 플레이어';
+
+  @override
+  String get galleryOtherNames => '다른 이름';
 }

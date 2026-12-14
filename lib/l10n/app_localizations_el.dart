@@ -348,4 +348,19 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get you => 'εσείς';
+
+  @override
+  String get galleryBots => 'Μποτ';
+
+  @override
+  String get galleryAddBot => 'Προσθήκη μποτ';
+
+  @override
+  String get galleryRemoveBot => 'Αφαίρεση μποτ';
+
+  @override
+  String get galleryHumanPlayers => 'Ανθρώπινοι παίκτες';
+
+  @override
+  String get galleryOtherNames => 'Γνωστό και ως';
 }

@@ -343,4 +343,19 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get you => 'dig';
+
+  @override
+  String get galleryBots => 'Bots';
+
+  @override
+  String get galleryAddBot => 'Tilføj bot';
+
+  @override
+  String get galleryRemoveBot => 'Fjern bot';
+
+  @override
+  String get galleryHumanPlayers => 'Menneskelige spillere';
+
+  @override
+  String get galleryOtherNames => 'Også kendt som';
 }

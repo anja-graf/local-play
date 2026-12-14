@@ -348,4 +348,19 @@ class AppLocalizationsGa extends AppLocalizations {
 
   @override
   String get you => 'tú';
+
+  @override
+  String get galleryBots => 'Botaí';
+
+  @override
+  String get galleryAddBot => 'Cuir bot leis';
+
+  @override
+  String get galleryRemoveBot => 'Bain bot';
+
+  @override
+  String get galleryHumanPlayers => 'Imreoirí daonna';
+
+  @override
+  String get galleryOtherNames => 'Ar a dtugtar freisin';
 }

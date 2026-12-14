@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "ви"
+  "you": "ви",
+  "galleryBots": "Боти",
+  "galleryAddBot": "Додати бота",
+  "galleryRemoveBot": "Видалити бота",
+  "galleryHumanPlayers": "Гравці-люди",
+  "galleryOtherNames": "Інші назви"
 }

@@ -338,4 +338,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get you => 'あなた';
+
+  @override
+  String get galleryBots => 'ボット';
+
+  @override
+  String get galleryAddBot => 'ボットを追加';
+
+  @override
+  String get galleryRemoveBot => 'ボットを削除';
+
+  @override
+  String get galleryHumanPlayers => '人間のプレイヤー';
+
+  @override
+  String get galleryOtherNames => '別名';
 }

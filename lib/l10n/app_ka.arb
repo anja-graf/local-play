@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "თქვენ"
+  "you": "თქვენ",
+  "galleryBots": "ბოტები",
+  "galleryAddBot": "ბოტის დამატება",
+  "galleryRemoveBot": "ბოტის წაშლა",
+  "galleryHumanPlayers": "ადამიანი მოთამაშეები",
+  "galleryOtherNames": "სხვა სახელები"
 }

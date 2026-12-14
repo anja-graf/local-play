@@ -4,7 +4,7 @@ import '../../../../core/game/game_model.dart';
 class President extends StandardCardGame {
   static const gameName = 'President';
   static const minPlayers = 3;
-  static const maxPlayers = 6;
+  static const maxPlayers = 10;
   static const _order = ['three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king', 'ace', 'two'];
   final List<String> _placements = [];
   final Set<String> _passed = {};

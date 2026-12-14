@@ -344,4 +344,19 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get you => 'tu';
+
+  @override
+  String get galleryBots => 'Boți';
+
+  @override
+  String get galleryAddBot => 'Adaugă bot';
+
+  @override
+  String get galleryRemoveBot => 'Elimină bot';
+
+  @override
+  String get galleryHumanPlayers => 'Jucători umani';
+
+  @override
+  String get galleryOtherNames => 'Cunoscut și ca';
 }

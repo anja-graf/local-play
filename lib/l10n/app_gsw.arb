@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "du"
+  "you": "du",
+  "galleryBots": "Bots",
+  "galleryAddBot": "Bot dezuefüege",
+  "galleryRemoveBot": "Bot entferne",
+  "galleryHumanPlayers": "Mänschlichi Spieler",
+  "galleryOtherNames": "Au bekannt als"
 }

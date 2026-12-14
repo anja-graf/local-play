@@ -344,4 +344,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get you => 'ви';
+
+  @override
+  String get galleryBots => 'Боти';
+
+  @override
+  String get galleryAddBot => 'Додати бота';
+
+  @override
+  String get galleryRemoveBot => 'Видалити бота';
+
+  @override
+  String get galleryHumanPlayers => 'Гравці-люди';
+
+  @override
+  String get galleryOtherNames => 'Інші назви';
 }

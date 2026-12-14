@@ -14,5 +14,7 @@ class FreePlayDefinition extends GameDefinition {
   @override int get maxPlayers => FreePlay.maxPlayers;
   
   @override int get maxInitialHandSize => 8;
+  @override int initialHandLimit(int playerCount) =>
+      min(maxInitialHandSize, suits.length * ranks.length ~/ max(1, playerCount));
   @override TableGame createGame(List<TablePlayer> players, Random random, {int initialHandSize = 5}) => FreePlay(players, random, initialHandSize);
 }

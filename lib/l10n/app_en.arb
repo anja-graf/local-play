@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "you"
+  "you": "you",
+  "galleryBots": "Bots",
+  "galleryAddBot": "Add bot",
+  "galleryRemoveBot": "Remove bot",
+  "galleryHumanPlayers": "Human players",
+  "galleryOtherNames": "Also known as"
 }

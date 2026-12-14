@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "вы"
+  "you": "вы",
+  "galleryBots": "Боты",
+  "galleryAddBot": "Дадаць бота",
+  "galleryRemoveBot": "Выдаліць бота",
+  "galleryHumanPlayers": "Гульцы-людзі",
+  "galleryOtherNames": "Іншыя назвы"
 }

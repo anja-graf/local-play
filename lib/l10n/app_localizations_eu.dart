@@ -347,4 +347,19 @@ class AppLocalizationsEu extends AppLocalizations {
 
   @override
   String get you => 'zu';
+
+  @override
+  String get galleryBots => 'Botak';
+
+  @override
+  String get galleryAddBot => 'Gehitu bota';
+
+  @override
+  String get galleryRemoveBot => 'Kendu bota';
+
+  @override
+  String get galleryHumanPlayers => 'Giza jokalariak';
+
+  @override
+  String get galleryOtherNames => 'Beste izenak';
 }

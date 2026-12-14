@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "вы"
+  "you": "вы",
+  "galleryBots": "Боты",
+  "galleryAddBot": "Добавить бота",
+  "galleryRemoveBot": "Удалить бота",
+  "galleryHumanPlayers": "Игроки-люди",
+  "galleryOtherNames": "Другие названия"
 }

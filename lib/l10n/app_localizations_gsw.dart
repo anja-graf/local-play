@@ -345,4 +345,19 @@ class AppLocalizationsGsw extends AppLocalizations {
 
   @override
   String get you => 'du';
+
+  @override
+  String get galleryBots => 'Bots';
+
+  @override
+  String get galleryAddBot => 'Bot dezuefüege';
+
+  @override
+  String get galleryRemoveBot => 'Bot entferne';
+
+  @override
+  String get galleryHumanPlayers => 'Mänschlichi Spieler';
+
+  @override
+  String get galleryOtherNames => 'Au bekannt als';
 }

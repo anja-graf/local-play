@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "sinä"
+  "you": "sinä",
+  "galleryBots": "Botit",
+  "galleryAddBot": "Lisää botti",
+  "galleryRemoveBot": "Poista botti",
+  "galleryHumanPlayers": "Ihmispelaajat",
+  "galleryOtherNames": "Tunnetaan myös nimellä"
 }

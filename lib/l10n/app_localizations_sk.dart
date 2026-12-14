@@ -344,4 +344,19 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get you => 'vy';
+
+  @override
+  String get galleryBots => 'Boti';
+
+  @override
+  String get galleryAddBot => 'Pridať bota';
+
+  @override
+  String get galleryRemoveBot => 'Odobrať bota';
+
+  @override
+  String get galleryHumanPlayers => 'Ľudskí hráči';
+
+  @override
+  String get galleryOtherNames => 'Známe aj ako';
 }

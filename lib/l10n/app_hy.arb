@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "դուք"
+  "you": "դուք",
+  "galleryBots": "Բոտեր",
+  "galleryAddBot": "Ավելացնել բոտ",
+  "galleryRemoveBot": "Հեռացնել բոտ",
+  "galleryHumanPlayers": "Մարդ խաղացողներ",
+  "galleryOtherNames": "Հայտնի է նաև որպես"
 }

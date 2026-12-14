@@ -338,4 +338,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get you => '你';
+
+  @override
+  String get galleryBots => '机器人';
+
+  @override
+  String get galleryAddBot => '添加机器人';
+
+  @override
+  String get galleryRemoveBot => '移除机器人';
+
+  @override
+  String get galleryHumanPlayers => '真人玩家';
+
+  @override
+  String get galleryOtherNames => '又称';
 }

@@ -10,7 +10,7 @@ class _TableCard {
 class FreePlay extends StandardCardGame {
   static const gameName = 'Classic Cards · Free Play';
   static const minPlayers = 1;
-  static const maxPlayers = 6;
+  static const maxPlayers = 12;
   final List<_TableCard> _pile = [];
   String _status = 'Free play: agree on your own rules.';
   FreePlay(List<TablePlayer> players, Random random, int initialHandSize) : super(players, random) {

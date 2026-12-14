@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "ti"
+  "you": "ti",
+  "galleryBots": "Bots",
+  "galleryAddBot": "Engadir bot",
+  "galleryRemoveBot": "Retirar bot",
+  "galleryHumanPlayers": "Xogadores humanos",
+  "galleryOtherNames": "Tamén coñecido como"
 }

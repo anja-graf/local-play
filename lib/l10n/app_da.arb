@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "dig"
+  "you": "dig",
+  "galleryBots": "Bots",
+  "galleryAddBot": "Tilføj bot",
+  "galleryRemoveBot": "Fjern bot",
+  "galleryHumanPlayers": "Menneskelige spillere",
+  "galleryOtherNames": "Også kendt som"
 }

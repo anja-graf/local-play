@@ -22,7 +22,7 @@ enum _Phase { night, day, ended }
 class Werewolf extends TableGame {
   static const gameName = 'Werewolf';
   static const minPlayers = 5;
-  static const maxPlayers = 6;
+  static const maxPlayers = 12;
   @override GameType get type => GameType.werewolf;
   @override bool get allowsConcurrentActions => true;
   int _actionEpoch = 0;

@@ -346,4 +346,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get you => 'tú';
+
+  @override
+  String get galleryBots => 'Bots';
+
+  @override
+  String get galleryAddBot => 'Añadir bot';
+
+  @override
+  String get galleryRemoveBot => 'Quitar bot';
+
+  @override
+  String get galleryHumanPlayers => 'Jugadores humanos';
+
+  @override
+  String get galleryOtherNames => 'También conocido como';
 }

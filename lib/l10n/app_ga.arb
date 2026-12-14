@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "tú"
+  "you": "tú",
+  "galleryBots": "Botaí",
+  "galleryAddBot": "Cuir bot leis",
+  "galleryRemoveBot": "Bain bot",
+  "galleryHumanPlayers": "Imreoirí daonna",
+  "galleryOtherNames": "Ar a dtugtar freisin"
 }

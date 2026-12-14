@@ -343,4 +343,19 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get you => 'vy';
+
+  @override
+  String get galleryBots => 'Boti';
+
+  @override
+  String get galleryAddBot => 'Přidat bota';
+
+  @override
+  String get galleryRemoveBot => 'Odebrat bota';
+
+  @override
+  String get galleryHumanPlayers => 'Lidští hráči';
+
+  @override
+  String get galleryOtherNames => 'Také známé jako';
 }

@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "Anda"
+  "you": "Anda",
+  "galleryBots": "Bot",
+  "galleryAddBot": "Tambah bot",
+  "galleryRemoveBot": "Hapus bot",
+  "galleryHumanPlayers": "Pemain manusia",
+  "galleryOtherNames": "Juga dikenal sebagai"
 }

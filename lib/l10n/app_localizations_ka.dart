@@ -347,4 +347,19 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get you => 'თქვენ';
+
+  @override
+  String get galleryBots => 'ბოტები';
+
+  @override
+  String get galleryAddBot => 'ბოტის დამატება';
+
+  @override
+  String get galleryRemoveBot => 'ბოტის წაშლა';
+
+  @override
+  String get galleryHumanPlayers => 'ადამიანი მოთამაშეები';
+
+  @override
+  String get galleryOtherNames => 'სხვა სახელები';
 }

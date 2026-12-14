@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "ти"
+  "you": "ти",
+  "galleryBots": "Ботови",
+  "galleryAddBot": "Додај бот",
+  "galleryRemoveBot": "Отстрани бот",
+  "galleryHumanPlayers": "Човечки играчи",
+  "galleryOtherNames": "Познато и како"
 }

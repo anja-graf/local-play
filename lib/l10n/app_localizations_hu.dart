@@ -344,4 +344,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get you => 'te';
+
+  @override
+  String get galleryBots => 'Botok';
+
+  @override
+  String get galleryAddBot => 'Bot hozzáadása';
+
+  @override
+  String get galleryRemoveBot => 'Bot eltávolítása';
+
+  @override
+  String get galleryHumanPlayers => 'Emberi játékosok';
+
+  @override
+  String get galleryOtherNames => 'Más néven';
 }

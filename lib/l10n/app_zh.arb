@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "你"
+  "you": "你",
+  "galleryBots": "机器人",
+  "galleryAddBot": "添加机器人",
+  "galleryRemoveBot": "移除机器人",
+  "galleryHumanPlayers": "真人玩家",
+  "galleryOtherNames": "又称"
 }

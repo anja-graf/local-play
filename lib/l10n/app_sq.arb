@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "ti"
+  "you": "ti",
+  "galleryBots": "Botët",
+  "galleryAddBot": "Shto bot",
+  "galleryRemoveBot": "Hiq botin",
+  "galleryHumanPlayers": "Lojtarë njerëzorë",
+  "galleryOtherNames": "Njihet edhe si"
 }

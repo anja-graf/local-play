@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "siz"
+  "you": "siz",
+  "galleryBots": "Botlar",
+  "galleryAddBot": "Bot əlavə et",
+  "galleryRemoveBot": "Botu sil",
+  "galleryHumanPlayers": "İnsan oyunçular",
+  "galleryOtherNames": "Digər adlar"
 }

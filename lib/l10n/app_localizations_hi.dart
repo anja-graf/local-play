@@ -344,4 +344,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get you => 'आप';
+
+  @override
+  String get galleryBots => 'बॉट';
+
+  @override
+  String get galleryAddBot => 'बॉट जोड़ें';
+
+  @override
+  String get galleryRemoveBot => 'बॉट हटाएँ';
+
+  @override
+  String get galleryHumanPlayers => 'मानव खिलाड़ी';
+
+  @override
+  String get galleryOtherNames => 'अन्य नाम';
 }

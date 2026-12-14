@@ -343,4 +343,19 @@ class AppLocalizationsGl extends AppLocalizations {
 
   @override
   String get you => 'ti';
+
+  @override
+  String get galleryBots => 'Bots';
+
+  @override
+  String get galleryAddBot => 'Engadir bot';
+
+  @override
+  String get galleryRemoveBot => 'Retirar bot';
+
+  @override
+  String get galleryHumanPlayers => 'Xogadores humanos';
+
+  @override
+  String get galleryOtherNames => 'Tamén coñecido como';
 }

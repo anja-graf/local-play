@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "þú"
+  "you": "þú",
+  "galleryBots": "Vélspilarar",
+  "galleryAddBot": "Bæta við vélspilara",
+  "galleryRemoveBot": "Fjarlægja vélspilara",
+  "galleryHumanPlayers": "Mannlegir leikmenn",
+  "galleryOtherNames": "Einnig þekkt sem"
 }

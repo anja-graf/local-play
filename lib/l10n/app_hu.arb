@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "te"
+  "you": "te",
+  "galleryBots": "Botok",
+  "galleryAddBot": "Bot hozzáadása",
+  "galleryRemoveBot": "Bot eltávolítása",
+  "galleryHumanPlayers": "Emberi játékosok",
+  "galleryOtherNames": "Más néven"
 }

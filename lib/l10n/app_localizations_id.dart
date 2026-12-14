@@ -344,4 +344,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get you => 'Anda';
+
+  @override
+  String get galleryBots => 'Bot';
+
+  @override
+  String get galleryAddBot => 'Tambah bot';
+
+  @override
+  String get galleryRemoveBot => 'Hapus bot';
+
+  @override
+  String get galleryHumanPlayers => 'Pemain manusia';
+
+  @override
+  String get galleryOtherNames => 'Juga dikenal sebagai';
 }

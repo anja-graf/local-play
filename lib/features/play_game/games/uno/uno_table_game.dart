@@ -6,6 +6,8 @@ import 'uno.dart';
 /// Adapter between the original UNO rules and LocalPlay's host-owned session.
 class UnoTableGame extends TableGame {
   static const gameName = 'UNO';
+  static const minPlayers = 2;
+  static const maxPlayers = 10;
   static const _colors = [
     UnoColor.red, UnoColor.yellow, UnoColor.green, UnoColor.blue,
   ];
@@ -19,7 +21,8 @@ class UnoTableGame extends TableGame {
 
   UnoTableGame(List<TablePlayer> players, Random random)
       : super(players, random) {
-    require(players.length >= 2 && players.length <= 4, 'UNO requires 2–4 players');
+    require(players.length >= minPlayers && players.length <= maxPlayers,
+        'UNO requires $minPlayers–$maxPlayers players');
     require(players.any((p) => !p.bot), 'At least one human is required');
     require(players.map((p) => p.id).toSet().length == players.length, 'Duplicate player IDs');
     _game = UnoGame(

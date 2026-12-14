@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "jij"
+  "you": "jij",
+  "galleryBots": "Bots",
+  "galleryAddBot": "Bot toevoegen",
+  "galleryRemoveBot": "Bot verwijderen",
+  "galleryHumanPlayers": "Menselijke spelers",
+  "galleryOtherNames": "Ook bekend als"
 }

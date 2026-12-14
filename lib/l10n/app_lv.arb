@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "tu"
+  "you": "tu",
+  "galleryBots": "Boti",
+  "galleryAddBot": "Pievienot botu",
+  "galleryRemoveBot": "Noņemt botu",
+  "galleryHumanPlayers": "Spēlētāji cilvēki",
+  "galleryOtherNames": "Citi nosaukumi"
 }

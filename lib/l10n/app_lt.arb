@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "tu"
+  "you": "tu",
+  "galleryBots": "Botai",
+  "galleryAddBot": "Pridėti botą",
+  "galleryRemoveBot": "Pašalinti botą",
+  "galleryHumanPlayers": "Žaidėjai žmonės",
+  "galleryOtherNames": "Kiti pavadinimai"
 }

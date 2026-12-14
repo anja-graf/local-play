@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "вие"
+  "you": "вие",
+  "galleryBots": "Ботове",
+  "galleryAddBot": "Добавяне на бот",
+  "galleryRemoveBot": "Премахване на бот",
+  "galleryHumanPlayers": "Играчи хора",
+  "galleryOtherNames": "Известна и като"
 }

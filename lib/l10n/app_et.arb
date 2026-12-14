@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "sina"
+  "you": "sina",
+  "galleryBots": "Botid",
+  "galleryAddBot": "Lisa bot",
+  "galleryRemoveBot": "Eemalda bot",
+  "galleryHumanPlayers": "Inimmängijad",
+  "galleryOtherNames": "Tuntud ka nime all"
 }

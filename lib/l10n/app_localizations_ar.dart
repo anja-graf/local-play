@@ -341,4 +341,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get you => 'أنت';
+
+  @override
+  String get galleryBots => 'الروبوتات';
+
+  @override
+  String get galleryAddBot => 'إضافة روبوت';
+
+  @override
+  String get galleryRemoveBot => 'إزالة روبوت';
+
+  @override
+  String get galleryHumanPlayers => 'لاعبون حقيقيون';
+
+  @override
+  String get galleryOtherNames => 'يُعرف أيضًا باسم';
 }

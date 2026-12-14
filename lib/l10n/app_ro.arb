@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "tu"
+  "you": "tu",
+  "galleryBots": "Boți",
+  "galleryAddBot": "Adaugă bot",
+  "galleryRemoveBot": "Elimină bot",
+  "galleryHumanPlayers": "Jucători umani",
+  "galleryOtherNames": "Cunoscut și ca"
 }

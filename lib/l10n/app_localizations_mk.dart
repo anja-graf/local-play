@@ -344,4 +344,19 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get you => 'ти';
+
+  @override
+  String get galleryBots => 'Ботови';
+
+  @override
+  String get galleryAddBot => 'Додај бот';
+
+  @override
+  String get galleryRemoveBot => 'Отстрани бот';
+
+  @override
+  String get galleryHumanPlayers => 'Човечки играчи';
+
+  @override
+  String get galleryOtherNames => 'Познато и како';
 }

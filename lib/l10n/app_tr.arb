@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "siz"
+  "you": "siz",
+  "galleryBots": "Botlar",
+  "galleryAddBot": "Bot ekle",
+  "galleryRemoveBot": "Bot kaldır",
+  "galleryHumanPlayers": "İnsan oyuncular",
+  "galleryOtherNames": "Diğer adları"
 }

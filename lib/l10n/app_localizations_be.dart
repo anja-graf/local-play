@@ -346,4 +346,19 @@ class AppLocalizationsBe extends AppLocalizations {
 
   @override
   String get you => 'вы';
+
+  @override
+  String get galleryBots => 'Боты';
+
+  @override
+  String get galleryAddBot => 'Дадаць бота';
+
+  @override
+  String get galleryRemoveBot => 'Выдаліць бота';
+
+  @override
+  String get galleryHumanPlayers => 'Гульцы-людзі';
+
+  @override
+  String get galleryOtherNames => 'Іншыя назвы';
 }

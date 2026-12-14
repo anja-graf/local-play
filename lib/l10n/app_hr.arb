@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "ti"
+  "you": "ti",
+  "galleryBots": "Botovi",
+  "galleryAddBot": "Dodaj bota",
+  "galleryRemoveBot": "Ukloni bota",
+  "galleryHumanPlayers": "Ljudski igrači",
+  "galleryOtherNames": "Poznato i kao"
 }

@@ -795,6 +795,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'you'**
   String get you;
+
+  /// No description provided for @galleryBots.
+  ///
+  /// In en, this message translates to:
+  /// **'Bots'**
+  String get galleryBots;
+
+  /// No description provided for @galleryAddBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bot'**
+  String get galleryAddBot;
+
+  /// No description provided for @galleryRemoveBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bot'**
+  String get galleryRemoveBot;
+
+  /// No description provided for @galleryHumanPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Human players'**
+  String get galleryHumanPlayers;
+
+  /// No description provided for @galleryOtherNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Also known as'**
+  String get galleryOtherNames;
 }
 
 class _AppLocalizationsDelegate

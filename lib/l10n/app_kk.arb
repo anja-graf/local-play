@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "сіз"
+  "you": "сіз",
+  "galleryBots": "Боттар",
+  "galleryAddBot": "Бот қосу",
+  "galleryRemoveBot": "Ботты жою",
+  "galleryHumanPlayers": "Адам ойыншылар",
+  "galleryOtherNames": "Басқа атаулары"
 }

@@ -342,4 +342,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get you => 'du';
+
+  @override
+  String get galleryBots => 'Botar';
+
+  @override
+  String get galleryAddBot => 'Lägg till bot';
+
+  @override
+  String get galleryRemoveBot => 'Ta bort bot';
+
+  @override
+  String get galleryHumanPlayers => 'Mänskliga spelare';
+
+  @override
+  String get galleryOtherNames => 'Även känt som';
 }

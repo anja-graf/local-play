@@ -345,4 +345,19 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get you => 'դուք';
+
+  @override
+  String get galleryBots => 'Բոտեր';
+
+  @override
+  String get galleryAddBot => 'Ավելացնել բոտ';
+
+  @override
+  String get galleryRemoveBot => 'Հեռացնել բոտ';
+
+  @override
+  String get galleryHumanPlayers => 'Մարդ խաղացողներ';
+
+  @override
+  String get galleryOtherNames => 'Հայտնի է նաև որպես';
 }

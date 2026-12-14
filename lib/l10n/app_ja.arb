@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "あなた"
+  "you": "あなた",
+  "galleryBots": "ボット",
+  "galleryAddBot": "ボットを追加",
+  "galleryRemoveBot": "ボットを削除",
+  "galleryHumanPlayers": "人間のプレイヤー",
+  "galleryOtherNames": "別名"
 }

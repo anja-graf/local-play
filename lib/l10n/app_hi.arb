@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "आप"
+  "you": "आप",
+  "galleryBots": "बॉट",
+  "galleryAddBot": "बॉट जोड़ें",
+  "galleryRemoveBot": "बॉट हटाएँ",
+  "galleryHumanPlayers": "मानव खिलाड़ी",
+  "galleryOtherNames": "अन्य नाम"
 }

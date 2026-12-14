@@ -24,10 +24,10 @@ class UnoDefinition extends GameDefinition {
   String get symbol => '▣';
 
   @override
-  int get minPlayers => 2;
+  int get minPlayers => UnoTableGame.minPlayers;
 
   @override
-  int get maxPlayers => 4;
+  int get maxPlayers => UnoTableGame.maxPlayers;
 
   @override
   bool get supportsBots => true;

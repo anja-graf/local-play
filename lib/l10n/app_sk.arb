@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "vy"
+  "you": "vy",
+  "galleryBots": "Boti",
+  "galleryAddBot": "Pridať bota",
+  "galleryRemoveBot": "Odobrať bota",
+  "galleryHumanPlayers": "Ľudskí hráči",
+  "galleryOtherNames": "Známe aj ako"
 }

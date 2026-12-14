@@ -344,4 +344,19 @@ class AppLocalizationsIs extends AppLocalizations {
 
   @override
   String get you => 'þú';
+
+  @override
+  String get galleryBots => 'Vélspilarar';
+
+  @override
+  String get galleryAddBot => 'Bæta við vélspilara';
+
+  @override
+  String get galleryRemoveBot => 'Fjarlægja vélspilara';
+
+  @override
+  String get galleryHumanPlayers => 'Mannlegir leikmenn';
+
+  @override
+  String get galleryOtherNames => 'Einnig þekkt sem';
 }

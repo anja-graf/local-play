@@ -12,6 +12,7 @@ class BlackjackDefinition extends GameDefinition {
   @override String get symbol => '♣';
   @override int get minPlayers => Blackjack.minPlayers;
   @override int get maxPlayers => Blackjack.maxPlayers;
+  @override bool get supportsBots => true;
   
   
   @override TableGame createGame(List<TablePlayer> players, Random random, {int initialHandSize = 5}) => Blackjack(players, random);

@@ -344,4 +344,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get you => 'siz';
+
+  @override
+  String get galleryBots => 'Botlar';
+
+  @override
+  String get galleryAddBot => 'Bot ekle';
+
+  @override
+  String get galleryRemoveBot => 'Bot kaldır';
+
+  @override
+  String get galleryHumanPlayers => 'İnsan oyuncular';
+
+  @override
+  String get galleryOtherNames => 'Diğer adları';
 }

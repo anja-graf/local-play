@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "vy"
+  "you": "vy",
+  "galleryBots": "Boti",
+  "galleryAddBot": "Přidat bota",
+  "galleryRemoveBot": "Odebrat bota",
+  "galleryHumanPlayers": "Lidští hráči",
+  "galleryOtherNames": "Také známé jako"
 }

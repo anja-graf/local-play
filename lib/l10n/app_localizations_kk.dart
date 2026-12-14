@@ -346,4 +346,19 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get you => 'сіз';
+
+  @override
+  String get galleryBots => 'Боттар';
+
+  @override
+  String get galleryAddBot => 'Бот қосу';
+
+  @override
+  String get galleryRemoveBot => 'Ботты жою';
+
+  @override
+  String get galleryHumanPlayers => 'Адам ойыншылар';
+
+  @override
+  String get galleryOtherNames => 'Басқа атаулары';
 }

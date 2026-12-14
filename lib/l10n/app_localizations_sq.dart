@@ -345,4 +345,19 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get you => 'ti';
+
+  @override
+  String get galleryBots => 'Botët';
+
+  @override
+  String get galleryAddBot => 'Shto bot';
+
+  @override
+  String get galleryRemoveBot => 'Hiq botin';
+
+  @override
+  String get galleryHumanPlayers => 'Lojtarë njerëzorë';
+
+  @override
+  String get galleryOtherNames => 'Njihet edhe si';
 }

@@ -345,4 +345,19 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get you => 'jij';
+
+  @override
+  String get galleryBots => 'Bots';
+
+  @override
+  String get galleryAddBot => 'Bot toevoegen';
+
+  @override
+  String get galleryRemoveBot => 'Bot verwijderen';
+
+  @override
+  String get galleryHumanPlayers => 'Menselijke spelers';
+
+  @override
+  String get galleryOtherNames => 'Ook bekend als';
 }

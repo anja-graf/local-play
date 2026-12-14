@@ -21,6 +21,9 @@ abstract class GameDefinition {
   int? get maxInitialHandSize => null;
   bool get configurableHandSize => maxInitialHandSize != null;
 
+  /// Some decks have a group-size-dependent initial hand capacity.
+  int? initialHandLimit(int playerCount) => maxInitialHandSize;
+
   String get playerRange => minPlayers == maxPlayers
   ? '$minPlayers players'
   : '$minPlayers–$maxPlayers players';

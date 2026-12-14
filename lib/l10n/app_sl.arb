@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "ti"
+  "you": "ti",
+  "galleryBots": "Boti",
+  "galleryAddBot": "Dodaj bota",
+  "galleryRemoveBot": "Odstrani bota",
+  "galleryHumanPlayers": "Človeški igralci",
+  "galleryOtherNames": "Znano tudi kot"
 }

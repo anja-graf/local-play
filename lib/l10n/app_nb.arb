@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "deg"
+  "you": "deg",
+  "galleryBots": "Boter",
+  "galleryAddBot": "Legg til bot",
+  "galleryRemoveBot": "Fjern bot",
+  "galleryHumanPlayers": "Menneskelige spillere",
+  "galleryOtherNames": "Også kjent som"
 }

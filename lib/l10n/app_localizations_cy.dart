@@ -348,4 +348,19 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get you => 'chi';
+
+  @override
+  String get galleryBots => 'Botiau';
+
+  @override
+  String get galleryAddBot => 'Ychwanegu bot';
+
+  @override
+  String get galleryRemoveBot => 'Tynnu bot';
+
+  @override
+  String get galleryHumanPlayers => 'Chwaraewyr dynol';
+
+  @override
+  String get galleryOtherNames => 'Enwau eraill';
 }

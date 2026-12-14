@@ -197,5 +197,10 @@
       }
     }
   },
-  "you": "أنت"
+  "you": "أنت",
+  "galleryBots": "الروبوتات",
+  "galleryAddBot": "إضافة روبوت",
+  "galleryRemoveBot": "إزالة روبوت",
+  "galleryHumanPlayers": "لاعبون حقيقيون",
+  "galleryOtherNames": "يُعرف أيضًا باسم"
 }

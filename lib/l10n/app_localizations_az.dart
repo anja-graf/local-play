@@ -345,4 +345,19 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get you => 'siz';
+
+  @override
+  String get galleryBots => 'Botlar';
+
+  @override
+  String get galleryAddBot => 'Bot əlavə et';
+
+  @override
+  String get galleryRemoveBot => 'Botu sil';
+
+  @override
+  String get galleryHumanPlayers => 'İnsan oyunçular';
+
+  @override
+  String get galleryOtherNames => 'Digər adlar';
 }

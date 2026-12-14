@@ -343,4 +343,19 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get you => 'deg';
+
+  @override
+  String get galleryBots => 'Boter';
+
+  @override
+  String get galleryAddBot => 'Legg til bot';
+
+  @override
+  String get galleryRemoveBot => 'Fjern bot';
+
+  @override
+  String get galleryHumanPlayers => 'Menneskelige spillere';
+
+  @override
+  String get galleryOtherNames => 'Også kjent som';
 }

@@ -345,4 +345,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get you => 'du';
+
+  @override
+  String get galleryBots => 'Bots';
+
+  @override
+  String get galleryAddBot => 'Bot hinzufügen';
+
+  @override
+  String get galleryRemoveBot => 'Bot entfernen';
+
+  @override
+  String get galleryHumanPlayers => 'Menschliche Spieler';
+
+  @override
+  String get galleryOtherNames => 'Auch bekannt als';
 }

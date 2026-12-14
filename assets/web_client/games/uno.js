@@ -1,3 +1,4 @@
+import { t } from '../settings.js';
 import { renderPrivate, renderPlayers, renderCards, renderActions, text, show, $ } from '../widgets.js';
 
 // Keep the full card ID for actions; only the image uses the face name.
@@ -46,7 +47,7 @@ function renderDifficulty(state, { busy, onAction }) {
   const group = document.createElement('fieldset');
   group.style.flexBasis = '100%';
   const legend = document.createElement('legend');
-  legend.textContent = 'Bot difficulty';
+  legend.textContent = t('botDifficulty');
   group.append(legend);
   for (const action of actions) {
     const button = document.createElement('button');

@@ -150,3 +150,120 @@ footer {
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+
+/* Client-local preferences. No game state is stored here. */
+:root {
+  font-size: var(--text-scale, 100%);
+  --page: #f8f0e2;
+  --surface: #fffdf8;
+  --ink: #26332e;
+  --border: #68786d;
+  --accent: #165f99;
+  --error: #a71b24;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #202d29;
+  --surface: #2d3b35;
+  --ink: #f8f0e2;
+  --border: #a2b3aa;
+  --accent: #9cceff;
+  --error: #ff9a9a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+    --page: #202d29;
+    --surface: #2d3b35;
+    --ink: #f8f0e2;
+    --border: #a2b3aa;
+    --accent: #9cceff;
+    --error: #ff9a9a;
+  }
+}
+:root[data-high-contrast="true"] {
+  --border: var(--ink);
+}
+body { color: var(--ink); background: var(--page); overflow-wrap: anywhere; }
+button, input, select { font: inherit; color: inherit; }
+button:not(.card):not(.ludo-piece), input, select { background: var(--surface); border-color: var(--border); }
+select { padding: .5em; border: 1px solid var(--border); border-radius: 9px; max-width: 100%; }
+.chip, #privateSection { border-color: var(--border); }
+#error { color: var(--error); }
+.card.selected { border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+:root[data-high-contrast="true"] #connection { opacity: 1; }
+:root[data-high-contrast="true"] .card.selected { outline: 3px solid var(--ink); }
+:root[data-high-contrast="true"] button:disabled { opacity: .7; }
+/* Match the app's plain Material settings icon. Keep the title in place. */
+.header-row { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.header-row h1 { margin: 0; min-width: 0; }
+.web-settings { position: relative; flex: 0 0 auto; }
+.web-settings summary {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.web-settings summary::-webkit-details-marker { display: none; }
+.web-settings summary:hover, .web-settings[open] summary {
+  background: var(--surface);
+}
+.settings-panel {
+  position: absolute;
+  z-index: 20;
+  inset-inline-end: 0;
+  width: min(320px, calc(100vw - 32px));
+  box-sizing: border-box;
+  max-height: 75vh;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .5rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-block-start: .5rem;
+  padding: .85rem;
+  background: var(--surface);
+  box-shadow: 0 6px 24px #0002;
+}
+.text-size-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.text-size-heading output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#settingsTextSize {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.settings-panel label { font-weight: 500; }
+.settings-panel select { width: 100%; }
+.settings-section-heading { margin: .6rem 0 0; }
+.contrast-setting { display: flex; align-items: center; gap: .5rem; }
+.contrast-setting input { width: 1.15em; height: 1.15em; margin: 0; accent-color: var(--accent); }
+/* Grid positions are host-provided coordinates, not language-dependent. */
+.ludo-board { direction: ltr; }
+:root[data-high-contrast="true"][data-theme="light"],
+:root[data-high-contrast="true"][data-theme="system"] {
+  --page: #ffffff; --surface: #ffffff; --ink: #111111; --accent: #004a95;
+}
+:root[data-high-contrast="true"][data-theme="dark"] {
+  --page: #101010; --surface: #191919; --ink: #ffffff; --accent: #b6deff;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-high-contrast="true"][data-theme="system"] {
+    --page: #101010; --surface: #191919; --ink: #ffffff; --accent: #b6deff;
+  }
+}

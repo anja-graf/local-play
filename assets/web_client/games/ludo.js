@@ -1,3 +1,4 @@
+import { t } from '../settings.js';
 import { $, renderPrivate, renderPlayers, renderActions, show } from '../widgets.js';
 
 const color = value => `#${(Number(value) >>> 0).toString(16).padStart(8, '0').slice(-6)}`;
@@ -47,7 +48,7 @@ export function createLudoView() {
         }
       }
       const dice = document.createElement('p');
-      dice.className = 'ludo-dice'; dice.textContent = `Dice: ${data.dice ?? '–'}`;
+      dice.className = 'ludo-dice'; dice.textContent = `${t('dice')}: ${data.dice ?? '–'}`;
       boardSection.append(board, dice);
       renderActions(state, { busy, onAction });
     },

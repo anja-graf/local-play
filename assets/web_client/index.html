@@ -4,37 +4,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>LocalPlay</title>
+  <title>Local Play</title>
   <link rel="stylesheet" href="/web/style.css">
 </head>
 
 <body>
   <header>
-    <h1>LocalPlay</h1>
+    <div class="header-row">
+      <h1>Local Play</h1>
+      <details id="webSettings" class="web-settings">
+        <summary data-i18n-aria-label="settings" data-i18n-title="settings" aria-label="Settings" title="Settings">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+            <path fill-rule="evenodd" d="M8.90 4.52 L10.11 4.12 L10.19 1.76 L13.81 1.76 L13.89 4.12 L15.10 4.52 L15.10 4.52 L16.23 5.09 L17.97 3.48 L20.52 6.03 L18.91 7.77 L19.48 8.90 L19.48 8.90 L19.88 10.11 L22.24 10.19 L22.24 13.81 L19.88 13.89 L19.48 15.10 L19.48 15.10 L18.91 16.23 L20.52 17.97 L17.97 20.52 L16.23 18.91 L15.10 19.48 L15.10 19.48 L13.89 19.88 L13.81 22.24 L10.19 22.24 L10.11 19.88 L8.90 19.48 L8.90 19.48 L7.77 18.91 L6.03 20.52 L3.48 17.97 L5.09 16.23 L4.52 15.10 L4.52 15.10 L4.12 13.89 L1.76 13.81 L1.76 10.19 L4.12 10.11 L4.52 8.90 L4.52 8.90 L5.09 7.77 L3.48 6.03 L6.03 3.48 L7.77 5.09 L8.90 4.52 Z M12 8.5 A3.5 3.5 0 1 0 12 15.5 A3.5 3.5 0 1 0 12 8.5 Z"/>
+          </svg>
+        </summary>
+        <div class="settings-panel">
+          <label for="settingsLanguage" data-i18n="language">Language</label>
+          <select id="settingsLanguage"><option value="system" data-i18n="systemDefault">System default</option></select>
+          <label for="settingsTheme" data-i18n="appearance">Appearance</label>
+          <select id="settingsTheme">
+            <option value="system" data-i18n="systemDefault">System default</option>
+            <option value="light" data-i18n="light">Light</option>
+            <option value="dark" data-i18n="dark">Dark</option>
+          </select>
+          <h2 class="settings-section-heading" data-i18n="accessibility">Accessibility</h2>
+          <div class="text-size-heading">
+            <label for="settingsTextSize" data-i18n="textSize">Text size</label>
+            <output id="settingsTextSizeValue" for="settingsTextSize">100%</output>
+          </div>
+          <input type="range" id="settingsTextSize" min="80" max="150" step="5" value="100" aria-valuetext="100%">
+          <label class="contrast-setting"><input type="checkbox" id="settingsHighContrast"> <span data-i18n="highContrast">High contrast</span></label>
+        </div>
+      </details>
+    </div>
     <div id="connection" role="status">Offline multiplayer</div>
   </header>
   <section id="joinSection">
-    <h2>Join the lobby</h2>
-    <form id="joinForm"><input id="name" required maxlength="24" placeholder="Your name" autocomplete="nickname"><button
-        type="submit">Join</button></form>
+    <h2 data-i18n="joinLocalPlay">Join Local Play</h2>
+    <form id="joinForm"><input id="name" required maxlength="24" placeholder="Your name" data-i18n-placeholder="enterName" data-i18n-aria-label="playerName" autocomplete="nickname"><button
+        type="submit" data-i18n="join">Join</button></form>
   </section>
   <section id="gameSection" hidden>
     <h2 id="title"></h2>
     <p id="status" role="status"></p>
     <p id="info"></p>
     <div id="privateSection" hidden>
-      <img id="privateCard" alt="Your private card" hidden>
+      <img id="privateCard" alt="Your private card" data-i18n-alt="privateCard" hidden>
       <p id="privateText" hidden></p>
     </div>
     <div id="players"></div>
     <section id="cardSection" hidden>
       <h2 id="tableLabel">Table</h2>
       <div id="table" class="cards"></div>
-      <h2>Your hand</h2>
+      <h2 data-i18n="yourHand">Your hand</h2>
       <div id="hand" class="cards"></div>
     </section>
     <div id="actions"></div>
-    <footer><button id="leave" hidden>Leave lobby</button></footer>
+    <footer><button id="leave" hidden data-i18n="leaveLobby">Leave lobby</button></footer>
   </section>
   <p id="error" role="alert"></p>
   <script type="module" src="/web/app.js"></script>

@@ -1,3 +1,4 @@
+import { t } from './settings.js';
 // Reusable DOM widgets. Insert player-controlled strings as text, never HTML.
 export const $ = id => document.getElementById(id);
 export const text = (id, value) => { $(id).textContent = value ?? ''; };
@@ -25,8 +26,8 @@ export function renderPlayers(players, you) {
     const el = document.createElement('span');
     el.className = 'chip';
     el.textContent = (p.turn ? '▶ ' : '') + p.name +
-      (p.id === you ? ' (you)' : '') + (p.bot ? ' 🤖' : '') +
-      (p.count != null ? ' · ' + p.count + ' cards' : '') +
+      (p.id === you ? ` (${t('you')})` : '') + (p.bot ? ' 🤖' : '') +
+      (p.count != null ? ' · ' + t('cardsCount', { count: p.count }) : '') +
       (p.note ? ' · ' + p.note : '');
     box.append(el);
   }
@@ -35,7 +36,7 @@ export function renderPlayers(players, you) {
 export function renderCards(id, values, { selected = new Set(), onToggle, assetResolver, labelResolver } = {}) {
   const box = $(id);
   box.replaceChildren();
-  if (!values.length) { box.textContent = id === 'hand' ? 'No cards' : 'Empty'; return; }
+  if (!values.length) { box.textContent = t(id === 'hand' ? 'noCards' : 'emptyPile'); return; }
   for (const value of values) {
     const selectable = typeof onToggle === 'function';
     const el = document.createElement(selectable ? 'button' : 'span');
@@ -78,7 +79,7 @@ export function renderActions(state, { busy, selected = new Set(), onAction }) {
     box.append(b);
   }
   if (!state.actions.length && state.phase === 'playing') {
-    box.textContent = 'Waiting for other players…';
+    box.textContent = t('waitingPlayers');
   }
 }
 

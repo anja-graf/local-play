@@ -5,6 +5,8 @@ const Map<String, String> webClientAssets = {
   '/web/app.js': 'assets/web_client/app.js',
   '/web/networking.js': 'assets/web_client/networking.js',
   '/web/widgets.js': 'assets/web_client/widgets.js',
+  '/web/settings.js': 'assets/web_client/settings.js',
+  '/web/localizations.js': 'assets/web_client/localizations.js',
 
   '/web/games/default_game.js': 'assets/web_client/games/default_game.js',
 

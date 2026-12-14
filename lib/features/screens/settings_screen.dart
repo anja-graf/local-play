@@ -278,37 +278,6 @@ Future<void> editPlayerName(BuildContext context) async {
                 ],
               ),
 
-              // PRIVACY
-              sectionTitle(context, context.l10n.privacy),
-              settingCard(
-                context: context,
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.camera_alt_outlined),
-                    title: Text(context.l10n.camera),
-                    subtitle: Text(
-                      context.l10n.cameraAccess,
-                    ),
-                    trailing: const Icon(Icons.info_outline),
-                    onTap: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: Text(context.l10n.camera),
-                          content: Text(context.l10n.cameraInfo),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: Text(context.l10n.ok),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-
               // ABOUT
               sectionTitle(context, context.l10n.about),
               settingCard(
@@ -316,20 +285,8 @@ Future<void> editPlayerName(BuildContext context) async {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.style),
-                    title: const Text('LocalPlay'),
+                    title: const Text('Local Play'),
                     subtitle: Text(context.l10n.version),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.description_outlined),
-                    title: Text(context.l10n.licenses),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      showLicensePage(
-                        context: context,
-                        applicationName: 'LocalPlay',
-                        applicationVersion: '1.0.0',
-                      );
-                    },
                   ),
                   ListTile(
                     leading: const Icon(Icons.info_outline),
@@ -337,7 +294,7 @@ Future<void> editPlayerName(BuildContext context) async {
                     onTap: () {
                       showAboutDialog(
                         context: context,
-                        applicationName: 'LocalPlay',
+                        applicationName: 'Local Play',
                         applicationVersion: '1.0.0',
                         applicationLegalese: context.l10n.appDescription,
                       );
@@ -350,7 +307,7 @@ Future<void> editPlayerName(BuildContext context) async {
 
               Center(
                 child: Text(
-                  'LocalPlay ♥',
+                  'Local Play ♥',
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: colors.onSurfaceVariant),
                 ),

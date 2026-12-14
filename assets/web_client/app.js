@@ -1,3 +1,4 @@
+import { initSettings, t } from './settings.js';
 import { ClientApi, Poller } from './networking.js';
 import { $, text, show, clearGameWidgets, renderPlayers } from './widgets.js';
 import { createDefaultView } from './games/default_game.js';
@@ -21,6 +22,12 @@ let busy = false;
 let operation = 0;
 let activeView = null;
 let activeType = null;
+let connectionKey = 'playOffline';
+
+function setConnection(key) {
+  connectionKey = key;
+  text('connection', t(key));
+}
 
 function fail(message) { text('error', message); }
 function isExpired(error) {
@@ -36,7 +43,7 @@ function reset() {
   activeType = null;
   clearGameWidgets();
   for (const id of ['title', 'status', 'info']) text(id, '');
-  text('connection', 'Offline multiplayer');
+  setConnection('playOffline');
   render();
 }
 
@@ -80,11 +87,11 @@ async function poll() {
     const next = await api.send('state', {}, requestToken);
     if (requestToken !== api.token || requestOperation !== operation || busy) return;
     if (!state || next.version > state.version) { acceptState(next); render(); }
-    text('connection', 'Connected to local host');
+    setConnection('connected');
   } catch (error) {
     if (requestToken !== api.token || requestOperation !== operation || busy) return;
     if (isExpired(error)) { reset(); fail(error.message); }
-    else text('connection', 'Connection lost — retrying…');
+    else setConnection('reconnecting');
   }
 }
 
@@ -97,7 +104,7 @@ async function perform(action, version) {
   try {
     acceptState(await api.send('action', { ...action, version }));
     activeView?.reset();
-    text('connection', 'Connected to local host');
+    setConnection('connected');
   } catch (error) {
     fail(error.message);
     if (isExpired(error)) reset();
@@ -107,7 +114,7 @@ async function perform(action, version) {
       try { acceptState(await api.send('state')); }
       catch (refreshError) {
         if (isExpired(refreshError)) reset();
-        else text('connection', 'Connection lost — retrying…');
+        else setConnection('reconnecting');
       }
     }
   } finally { busy = false; render(); }
@@ -124,7 +131,7 @@ $('joinForm').onsubmit = async event => {
     const data = await api.send('join', { name: $('name').value }, '');
     api.setToken(data.token);
     acceptState(await api.send('state'));
-    text('connection', 'Connected to local host');
+    setConnection('connected');
   } catch (error) {
     fail(error.message);
     if (isExpired(error)) reset();
@@ -141,6 +148,8 @@ $('leave').onclick = async () => {
   finally { busy = false; render(); }
 };
 
+initSettings(() => { setConnection(connectionKey); render(); });
+setConnection(connectionKey);
 render();
 const poller = new Poller(poll);
 poller.start();

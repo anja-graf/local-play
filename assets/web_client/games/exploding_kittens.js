@@ -47,6 +47,7 @@ export function createExplodingKittensView() {
       text('tableLabel', state.tableLabel);
       renderCards('table', state.table, cardOptions);
       renderCards('hand', state.hand, {
+        state, busy, onAction,
         ...cardOptions,
         selected,
         onToggle: selection && !busy ? id => {

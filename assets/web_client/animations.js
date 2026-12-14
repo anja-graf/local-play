@@ -1,0 +1,204 @@
+// Presentation only: never advance the game or infer hidden cards.
+const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const $ = id => document.getElementById(id);
+const cardGames = new Set(['freePlay', 'president', 'blackjack', 'uno', 'explodingKittens']);
+const actionById = (state, id) => state.actions.find(a => a.id === id);
+
+export function swipePlan(state, card, selected = new Set()) {
+  if (state.phase !== 'playing' || !cardGames.has(state.gameType) || !state.hand.includes(card)) return null;
+  if (state.gameType === 'uno' && /^(WC|W4)_/.test(card)) {
+    const choices = state.actions.filter(a => a.selection && /^play_(red|blue|green|yellow)$/.test(a.id));
+    return choices.length ? { choices, cards: [card] } : null;
+  }
+  if (state.gameType === 'explodingKittens') {
+    if (/^exploding_kitten_\d+$/.test(card)) return null;
+    if (/^nope_\d+$/.test(card) && actionById(state, 'nope')) return { id: 'nope', cards: [] };
+  }
+  const action = actionById(state, 'play') ?? (state.gameType === 'explodingKittens' ? actionById(state, 'give') : null);
+  if (!action?.selection) return null;
+  const cards = action.id === 'play' && state.gameType !== 'uno' && selected.has(card)
+    ? [...selected].filter(id => state.hand.includes(id)) : [card];
+  return { id: action.id, cards };
+}
+
+export function addedCards(before, after) {
+  const counts = new Map();
+  for (const id of before) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return after.map(id => {
+    const n = counts.get(id) ?? 0;
+    if (n) counts.set(id, n - 1);
+    return n === 0;
+  });
+}
+
+// Pointer gestures preserve the existing tap and keyboard actions. A rerender
+// removes the old node, so a gesture cannot accidentally use a newer version.
+export function bindSwipe(el, play) {
+  el.classList.add('swipe-card');
+  let drag = null, suppressClick = false;
+  const reset = () => { drag = null; el.style.translate = ''; el.style.opacity = ''; };
+  el.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    suppressClick = false;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: performance.now() };
+    el.setPointerCapture?.(e.pointerId);
+  });
+  el.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    const dy = Math.min(0, e.clientY - drag.y);
+    if (!reduced() && dy < -8) {
+      el.style.translate = `0 ${Math.max(-180, dy)}px`;
+      el.style.opacity = String(1 - Math.min(.3, -dy / 240));
+    }
+  });
+  el.addEventListener('pointerup', e => {
+    if (drag?.id !== e.pointerId) return;
+    const dy = drag.y - e.clientY, dx = Math.abs(e.clientX - drag.x);
+    const elapsed = Math.max(1, performance.now() - drag.time);
+    const swiped = dy > dx && (dy >= 70 || (dy > 20 && dy / elapsed > .7));
+    suppressClick = swiped || Math.abs(dy) > 15 || dx > 15;
+    reset();
+    if (swiped && el.isConnected) play();
+  });
+  el.addEventListener('pointercancel', reset);
+  el.addEventListener('lostpointercapture', reset);
+  el.addEventListener('click', e => {
+    if (suppressClick && e.detail !== 0) { e.preventDefault(); e.stopImmediatePropagation(); }
+    suppressClick = false;
+  }, true);
+}
+
+// The controls are regenerated from the current host state; never choose a
+// colour automatically. A new render closes any obsolete colour dialog.
+export function chooseColour(choices, cards, onAction, t) {
+  const dialog = $('swipeColour');
+  closeColour();
+  const content = $('swipeColourOptions');
+  content.replaceChildren();
+  $('swipeColourTitle').textContent = t('chooseColour');
+  $('swipeColourClose').textContent = t('close');
+  for (const choice of choices) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = choice.label;
+    button.dataset.colour = choice.id.slice(5);
+    button.onclick = () => { closeColour(); onAction({ id: choice.id, cards }); };
+    content.append(button);
+  }
+  $('swipeColourClose').onclick = () => closeColour();
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+}
+export function closeColour() {
+  const dialog = $('swipeColour');
+  if (dialog.open) { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
+}
+
+export function renderDeck(state, busy, onAction, t) {
+  const box = $('drawSection'), button = $('drawDeck');
+  const drawId = state?.gameType === 'blackjack' ? 'hit' : 'draw';
+  const action = state?.phase === 'playing' ? actionById(state, drawId) : null;
+  const show = state && cardGames.has(state.gameType) && state.phase !== 'lobby' && (action || ['uno', 'explodingKittens'].includes(state.gameType));
+  box.hidden = !show;
+  if (!show) return;
+  const label = t(drawId === 'hit' ? 'drawPileHit' : 'drawPile');
+  $('drawLabel').textContent = label;
+  button.setAttribute('aria-label', action?.label ?? label);
+  button.disabled = busy || !action;
+  const img = $('drawBack'), fallback = $('drawBackLabel');
+  const src = state.gameType === 'explodingKittens' ? '/cards/exploding_kittens/Back1.png' : state.gameType === 'uno' ? null : '/cards/back.svg';
+  img.onerror = () => { img.hidden = true; fallback.hidden = false; fallback.textContent = '🂠'; };
+  if (src && img.getAttribute('src') !== src) { img.src = src; img.hidden = false; }
+  if (!src) { img.removeAttribute('src'); img.hidden = true; }
+  fallback.hidden = !img.hidden;
+  fallback.textContent = state.gameType === 'uno' ? 'UNO' : '🂠';
+  button.onclick = action && !busy ? () => onAction({ id: action.id, cards: [] }) : null;
+  $('drawCount').textContent = Number.isInteger(state.gameData?.drawCount) ? t('cardsCount', { count: state.gameData.drawCount }) : '';
+}
+
+function animate(el, frames, options) {
+  if (!reduced() && el?.animate) el.animate(frames, options);
+}
+function snapshotNode(el) {
+  if (!el || el.closest('[hidden]')) return null;
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const copy = document.createElement('div');
+  copy.className = 'flight-card';
+  const img = el.querySelector('img:not([hidden])');
+  if (img) { const image = img.cloneNode(false); image.removeAttribute('id'); image.alt = ''; copy.append(image); }
+  else copy.textContent = el.textContent.trim();
+  copy.setAttribute('aria-hidden', 'true');
+  return { copy, rect };
+}
+export function captureAction(action) {
+  if (reduced()) return [];
+  if (['draw', 'hit'].includes(action.id)) return [snapshotNode($('drawDeck'))].filter(Boolean).map(s => ({ ...s, draw: true }));
+  if (!(action.id === 'play' || action.id.startsWith('play_') || action.id === 'playHidden' || action.id === 'nope' || action.id === 'give' || action.id.startsWith('give:'))) return [];
+  // Never animate the face of a card deliberately played face down.
+  if (action.id === 'playHidden') return [];
+  const ids = new Set(action.cards ?? []);
+  if (action.id === 'nope') {
+    const nope = [...$('hand').children].find(el => /^nope_\d+$/.test(el.dataset.cardId ?? ''));
+    if (nope) ids.add(nope.dataset.cardId);
+  }
+  return [...$('hand').children].filter(el => ids.has(el.dataset.cardId)).map(snapshotNode).filter(Boolean);
+}
+export function flyAccepted(snapshots) {
+  if (reduced()) return;
+  for (const { copy, rect, draw } of snapshots) {
+    Object.assign(copy.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+    document.body.append(copy);
+    animate(copy, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${draw ? 150 : -240}px) scale(.75)`, opacity: 0 }], { duration: draw ? 450 : 200, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => copy.remove(), 480);
+  }
+}
+
+export function createGameAnimations() {
+  let previous = null;
+  let celebrated = false;
+  let confettiTimer;
+  const clear = () => {
+    clearTimeout(confettiTimer);
+    $('confetti').replaceChildren(); $('gameResult').hidden = true;
+    for (const el of document.querySelectorAll('.flight-card')) el.remove();
+    previous = null; celebrated = false;
+    closeColour();
+  };
+  function update(state) {
+    if (!state || state.phase === 'lobby') { clear(); return; }
+    if (previous && (previous.you !== state.you || previous.gameType !== state.gameType || (previous.phase === 'finished' && state.phase === 'playing'))) clear();
+    const changed = !previous || previous.version !== state.version;
+    if (changed && cardGames.has(state.gameType)) {
+      const flags = addedCards(previous?.hand ?? [], state.hand);
+      [...$('hand').children].forEach((el, i) => {
+        if (el.dataset.cardId && flags[i]) animate(el, [{ opacity: 0, transform: 'translateY(24px) scale(.88)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i * 35, 175), easing: 'ease-out', fill: 'backwards' });
+      });
+      if (previous && ['uno', 'explodingKittens'].includes(state.gameType) && previous.table.at(-1) !== state.table.at(-1)) {
+        animate($('table').lastElementChild, [{ opacity: .25, transform: 'scale(.72)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+      }
+    }
+    if (state.phase === 'finished' && !celebrated) {
+      celebrated = true;
+      const won = Array.isArray(state.gameData?.winnerIds) && state.gameData.winnerIds.includes(state.you);
+      $('resultEmoji').textContent = won ? '🏆' : '🏁';
+      $('resultMessage').textContent = state.status;
+      $('gameResult').hidden = false;
+      animate($('gameResult'), [{ transform: 'scale(.75)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700, easing: 'ease-out' });
+      if (won && !reduced()) {
+        const layer = $('confetti');
+        for (let i = 0; i < 72; i++) {
+          const p = document.createElement('i');
+          p.style.setProperty('--x', `${Math.random() * 100}%`);
+          p.style.setProperty('--drift', `${Math.random() * 180 - 90}px`);
+          p.style.setProperty('--delay', `${Math.random() * 650}ms`);
+          p.style.background = ['#e5b654', '#30443c', '#ec9caf', '#62b8e3', '#f8f0e2'][i % 5];
+          layer.append(p);
+        }
+        confettiTimer = setTimeout(() => layer.replaceChildren(), 4000);
+      }
+    }
+    previous = state;
+  }
+  $('dismissResult').onclick = () => { $('gameResult').hidden = true; };
+  return { update, clear };
+}

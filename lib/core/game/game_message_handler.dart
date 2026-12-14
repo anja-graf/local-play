@@ -32,7 +32,7 @@ class GameMessageHandler {
     '/cards/uno/W4.svg': 'assets/cards/uno/W4.svg',
     '/cards/uno/WC.svg': 'assets/cards/uno/WC.svg',
     '/cards/uno/BLANK.svg': 'assets/cards/uno/BLANK.svg',
-    for (final file in explodingKittensCardFiles.values.toSet())
+    for (final file in {...explodingKittensCardFiles.values, 'Back1.png'})
       '/cards/exploding_kittens/$file': '$explodingKittensAssetDirectory/$file',
   };
 

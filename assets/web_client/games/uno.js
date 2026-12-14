@@ -21,6 +21,7 @@ export function createUnoView() {
       renderCards('table', state.table, { assetResolver: unoAsset });
       const canSelect = !busy && state.actions.some(a => a.selection);
       renderCards('hand', state.hand, {
+        state, busy, onAction,
         selected, assetResolver: unoAsset,
         onToggle: canSelect ? id => {
           const wasSelected = selected.has(id);

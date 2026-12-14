@@ -60,6 +60,12 @@
   <section id="gameSection" hidden>
     <h2 id="title"></h2>
     <p id="status" role="status"></p>
+    <div id="botSpinner" class="bot-spinner" aria-hidden="true" hidden></div>
+    <div id="gameResult" class="game-result" hidden>
+      <span id="resultEmoji" aria-hidden="true"></span>
+      <strong id="resultMessage"></strong>
+      <button id="dismissResult" type="button" data-i18n="close">Close</button>
+    </div>
     <p id="info"></p>
     <div id="privateSection" hidden>
       <img id="privateCard" alt="Your private card" data-i18n-alt="privateCard" hidden>
@@ -67,15 +73,34 @@
     </div>
     <div id="players"></div>
     <section id="cardSection" hidden>
-      <h2 id="tableLabel">Table</h2>
-      <div id="table" class="cards"></div>
+      <div class="game-piles">
+        <div id="drawSection" class="draw-section" hidden>
+          <h2 id="drawLabel" data-i18n="drawPile">Draw pile</h2>
+          <button type="button" id="drawDeck" class="deck-card">
+            <img id="drawBack" alt="" hidden>
+            <span id="drawBackLabel" aria-hidden="true">🂠</span>
+          </button>
+          <div id="drawCount"></div>
+        </div>
+        <div class="table-section">
+          <h2 id="tableLabel">Table</h2>
+          <div id="table" class="cards"></div>
+        </div>
+      </div>
       <h2 data-i18n="yourHand">Your hand</h2>
       <div id="hand" class="cards"></div>
+      <p id="swipeHint" class="swipe-hint" data-i18n="swipeCard" hidden>Swipe a card up to play</p>
     </section>
     <div id="actions"></div>
     <footer><button id="leave" hidden data-i18n="leaveLobby">Leave lobby</button></footer>
   </section>
   <p id="error" role="alert"></p>
+  <dialog id="swipeColour" aria-labelledby="swipeColourTitle">
+    <h2 id="swipeColourTitle" data-i18n="chooseColour">Choose a colour</h2>
+    <div id="swipeColourOptions"></div>
+    <button id="swipeColourClose" type="button" data-i18n="close">Close</button>
+  </dialog>
+  <div id="confetti" aria-hidden="true"></div>
   <script type="module" src="/web/app.js"></script>
 </body>
 

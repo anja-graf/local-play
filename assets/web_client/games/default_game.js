@@ -14,7 +14,8 @@ export function createDefaultView() {
       text('tableLabel', state.tableLabel);
       renderCards('table', state.table);
       const canSelect = !busy && state.actions.some(a => a.selection);
-      renderCards('hand', state.hand, { selected, onToggle: canSelect ? id => {
+      renderCards('hand', state.hand, {
+        state, busy, onAction, selected, onToggle: canSelect ? id => {
         if (selected.has(id)) selected.delete(id); else selected.add(id);
         rerender();
       } : undefined });

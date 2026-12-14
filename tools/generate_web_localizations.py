@@ -15,7 +15,8 @@ OUT = ROOT / 'assets/web_client/localizations.js'
 # Web UI only. Host-supplied game messages are not translated here.
 KEYS = ('settings language systemDefault appearance light dark accessibility '
         'textSize highContrast profile avatar playerName enterName joinLocalPlay playOffline '
-        'yourHand noCards emptyPile waitingPlayers cardsCount you botDifficulty').split()
+        'yourHand noCards emptyPile waitingPlayers cardsCount you botDifficulty '
+        'drawPile drawPileHit swipeCard chooseColour close').split()
 
 names = dict(re.findall(r"^\s*'([a-z]+)':\s*'([^']+)',", (L10N / 'localization.dart').read_text(encoding='utf-8'), re.M))
 with (ROOT / 'tools/web_labels.tsv').open(encoding='utf-8', newline='') as source:

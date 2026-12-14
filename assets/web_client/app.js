@@ -1,5 +1,6 @@
 import { initSettings, t } from './settings.js';
 import { initProfile } from './profile.js';
+import { createGameAnimations, renderDeck, closeColour, captureAction, flyAccepted } from './animations.js';
 import { ClientApi, Poller } from './networking.js';
 import { $, text, show, clearGameWidgets, renderPlayers } from './widgets.js';
 import { createDefaultView } from './games/default_game.js';
@@ -10,6 +11,7 @@ import { createExplodingKittensView } from './games/exploding_kittens.js';
 
 const api = new ClientApi();
 const profile = initProfile();
+const animations = createGameAnimations();
 const gameViews = {
   freePlay: createDefaultView,
   president: createDefaultView,
@@ -40,6 +42,7 @@ function reset() {
   operation++;
   api.setToken('');
   state = null;
+  animations.clear();
   activeView?.reset();
   activeView = null;
   activeType = null;
@@ -50,25 +53,36 @@ function reset() {
 }
 
 function acceptState(next) {
-  if (!state || next.version >= state.version) state = next;
+  if (!state || next.version >= state.version) {
+    if (!state || next.version !== state.version) closeColour();
+    state = next;
+  }
 }
 
 function render() {
   $('joinForm').querySelector('button').disabled = busy;
   show('joinSection', !state && !api.token);
   show('gameSection', !!state);
-  if (!state) return;
+  if (!state) {
+    animations.update(null);
+    renderDeck(null, busy, () => {}, t);
+    show('botSpinner', false);
+    return;
+  }
   show('leave', state.phase === 'lobby');
   $('leave').disabled = busy;
   text('title', state.title);
   text('status', state.status);
   text('info', state.info);
+  show('botSpinner', state.phase === 'playing' && state.gameData?.botThinking === true);
   if (state.phase === 'lobby') {
     activeView?.reset();
     activeView = null;
     activeType = null;
     clearGameWidgets();
     renderPlayers(state.players, state.you);
+    animations.update(state);
+    renderDeck(state, busy, () => {}, t);
     return;
   }
   if (activeType !== state.gameType || !activeView) {
@@ -77,8 +91,11 @@ function render() {
     activeView = (gameViews[activeType] ?? createDefaultView)();
   }
   const displayedVersion = state.version;
-  activeView.render(state, { busy, rerender: render,
-    onAction: action => perform(action, displayedVersion) });
+  const onAction = action => perform(action, displayedVersion);
+  activeView.render(state, { busy, rerender: render, onAction });
+  renderDeck(state, busy, onAction, t);
+  if (!$('drawSection').hidden) show('cardSection', true);
+  animations.update(state);
 }
 
 async function poll() {
@@ -98,13 +115,16 @@ async function poll() {
 }
 
 async function perform(action, version) {
-  if (busy || !state) return;
+  if (busy || !state || state.version !== version) return;
+  const flight = captureAction(action);
+  let accepted = false;
   busy = true;
   operation++;
   render();
   fail('');
   try {
     acceptState(await api.send('action', { ...action, version }));
+    accepted = true;
     activeView?.reset();
     setConnection('connected');
   } catch (error) {
@@ -119,7 +139,7 @@ async function perform(action, version) {
         else setConnection('reconnecting');
       }
     }
-  } finally { busy = false; render(); }
+  } finally { busy = false; render(); if (accepted) flyAccepted(flight); }
 }
 
 $('joinForm').onsubmit = async event => {

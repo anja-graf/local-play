@@ -1,4 +1,5 @@
 import { t } from './settings.js';
+import { bindSwipe, swipePlan, chooseColour } from './animations.js';
 import { avatarSymbol } from './profile.js';
 // Reusable DOM widgets. Insert player-controlled strings as text, never HTML.
 export const $ = id => document.getElementById(id);
@@ -40,19 +41,23 @@ export function renderPlayers(players, you) {
   }
 }
 
-export function renderCards(id, values, { selected = new Set(), onToggle, assetResolver, labelResolver } = {}) {
+export function renderCards(id, values, { selected = new Set(), onToggle, assetResolver, labelResolver, state, busy = false, onAction } = {}) {
   const box = $(id);
   box.replaceChildren();
+  if (id === 'hand') show('swipeHint', false);
   if (!values.length) { box.textContent = t(id === 'hand' ? 'noCards' : 'emptyPile'); return; }
   for (const value of values) {
+    const plan = id === 'hand' && state && !busy && onAction ? swipePlan(state, value, selected) : null;
     const selectable = typeof onToggle === 'function';
-    const el = document.createElement(selectable ? 'button' : 'span');
+    const el = document.createElement(selectable || plan ? 'button' : 'span');
+    el.dataset.cardId = value;
     el.className = 'card' + (selectable && selected.has(value) ? ' selected' : '');
     const label = labelResolver ? labelResolver(value) : value.replaceAll('_', ' ');
     const src = assetResolver ? assetResolver(value) : '/cards/' + encodeURIComponent(value) + '.svg';
     if (src) {
       const img = document.createElement('img');
       img.alt = label;
+      img.draggable = false;
       if (labelResolver) img.addEventListener('error', () => img.remove());
       img.src = src;
       el.append(img);
@@ -68,6 +73,13 @@ export function renderCards(id, values, { selected = new Set(), onToggle, assetR
       el.type = 'button';
       el.setAttribute('aria-pressed', String(selected.has(value)));
       el.onclick = () => onToggle(value);
+    }
+    if (plan) {
+      el.type = 'button';
+      const play = () => plan.choices ? chooseColour(plan.choices, plan.cards, onAction, t) : onAction(plan);
+      if (!selectable) el.onclick = play;
+      bindSwipe(el, play);
+      show('swipeHint', true);
     }
     box.append(el);
   }
@@ -94,4 +106,6 @@ export function clearGameWidgets() {
   renderPrivate(null);
   for (const id of ['players', 'hand', 'table', 'actions']) $(id).replaceChildren();
   show('cardSection', false);
+  show('drawSection', false);
+  show('swipeHint', false);
 }

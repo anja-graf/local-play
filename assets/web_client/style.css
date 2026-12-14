@@ -276,3 +276,40 @@ select { padding: .5em; border: 1px solid var(--border); border-radius: 9px; max
 #joinAvatar, #profileAvatar { min-height: 2.5rem; }
 .chip { display: inline-flex; align-items: center; gap: .35em; }
 .player-avatar { flex: 0 0 auto; font-size: 1.1em; }
+
+/* Shared game animations; all actions still go through the authoritative host. */
+.game-piles { display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:center; align-items:flex-start; }
+.draw-section, .table-section { min-width:0; text-align:center; }
+.table-section { flex: 1 1 10rem; }
+.table-section .cards { justify-content:center; }
+.deck-card { position:relative; display:inline-grid; place-items:center; box-sizing:border-box; width:72px; height:102px; padding:3px; border:2px solid #fff9; border-radius:8px; background:#202d29 !important; color:white; box-shadow:0 3px 6px #0004; font-weight:bold; }
+.deck-card img { width:100%; height:100%; object-fit:contain; }
+.deck-card span { font-size:1.4rem; }
+.deck-card:not(:disabled) { animation:deck-pulse 900ms ease-in-out infinite alternate; }
+.deck-card:disabled { opacity:.72; }
+#drawCount { font-size:.8rem; margin-top:.3rem; }
+@keyframes deck-pulse { from { box-shadow:0 2px 6px #0004; } to { box-shadow:0 0 0 4px var(--accent),0 4px 12px #0003; } }
+.swipe-card { touch-action:pan-x pinch-zoom; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; }
+.swipe-hint { font-size:.85rem; text-align:center; }
+.flight-card { position:fixed; z-index:40; pointer-events:none; display:grid; place-items:center; color:white; font-weight:bold; border-radius:8px; background:#202d29; }
+.flight-card img { width:100%; height:100%; object-fit:contain; }
+.bot-spinner { margin:.6rem auto; width:20px; height:20px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:bot-spin 850ms linear infinite; }
+@keyframes bot-spin { to { transform:rotate(360deg); } }
+.game-result { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:.4rem; padding:1rem; text-align:center; background:var(--surface); border:2px solid #c49734; border-radius:16px; }
+#resultEmoji { font-size:2rem; }
+#confetti { position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden; }
+#confetti i { position:absolute; left:var(--x); top:-16px; width:8px; height:13px; animation:confetti-fall 3.3s var(--delay) ease-in forwards; }
+@keyframes confetti-fall { from { transform:translate(0,-16px) rotate(0); } to { transform:translate(var(--drift),105vh) rotate(700deg); opacity:.15; } }
+#swipeColour { color:var(--ink); background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1rem; max-width:min(90vw,360px); }
+#swipeColour::backdrop { background:#0007; }
+#swipeColourOptions { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+#swipeColourOptions button { border-inline-start:6px solid var(--choice, var(--border)); }
+#swipeColourOptions [data-colour="red"] { --choice:#cf3434; }
+#swipeColourOptions [data-colour="blue"] { --choice:#3183d0; }
+#swipeColourOptions [data-colour="green"] { --choice:#258b56; }
+#swipeColourOptions [data-colour="yellow"] { --choice:#d8aa19; }
+@media (prefers-reduced-motion: reduce) {
+  .deck-card:not(:disabled), .bot-spinner, #confetti i { animation:none; }
+  #confetti { display:none; }
+  .deck-card:not(:disabled) { outline:2px solid var(--accent); }
+}

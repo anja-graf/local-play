@@ -269,11 +269,10 @@ select { padding: .5em; border: 1px solid var(--border); border-radius: 9px; max
 }
 
 /* The browser profile is editable in settings and directly before joining. */
-.settings-panel #profileName { width: 100%; min-width: 0; }
 #joinForm { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; }
 .join-profile { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .4rem .65rem; width: min(100%, 28rem); align-items: center; }
 .join-profile input { width: 100%; min-width: 0; }
-#joinAvatar, #profileAvatar { min-height: 2.5rem; }
+#joinAvatar { min-height: 2.5rem; }
 .chip { display: inline-flex; align-items: center; gap: .35em; }
 .player-avatar { flex: 0 0 auto; font-size: 1.1em; }
 

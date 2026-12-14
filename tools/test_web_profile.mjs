@@ -17,16 +17,16 @@ function setup(initial = null, blocked = false) {
       edit(value, event) { this.value = value; this.listeners[event](); },
     };
   }
-  const elements = Object.fromEntries(['name', 'profileName', 'joinAvatar', 'profileAvatar'].map(id => [id, element()]));
+  const elements = Object.fromEntries(['name', 'joinAvatar'].map(id => [id, element()]));
   globalThis.document = { getElementById: id => elements[id], createElement: element };
   return { elements, profile: initProfile(), saved: () => saved };
 }
 
-test('profile edits sync to the join form and persist on reload', () => {
+test('join form works without duplicate settings fields and persists on reload', () => {
   const { elements: e, saved } = setup();
   assert.equal(e.joinAvatar.options.length, avatars.length);
-  e.profileName.edit('Anja', 'input');
-  e.profileAvatar.edit('🦊', 'change');
+  e.name.edit('Anja', 'input');
+  e.joinAvatar.edit('🦊', 'change');
   assert.equal(e.name.value, 'Anja');
   assert.equal(e.joinAvatar.value, '🦊');
   const { elements: next } = setup(saved());
@@ -38,8 +38,7 @@ test('join edits and autofill are reflected in the saved profile and payload', (
   const { elements: e, profile, saved } = setup();
   e.name.edit('Guest', 'input');
   e.joinAvatar.edit('🐱', 'change');
-  assert.equal(e.profileName.value, 'Guest');
-  assert.equal(e.profileAvatar.value, '🐱');
+  assert.deepEqual(JSON.parse(saved()), { name: 'Guest', avatar: '🐱' });
   e.name.value = '  New name  ';
   assert.deepEqual(profile.joinPayload(), { name: 'New name', avatar: '🐱' });
   assert.deepEqual(JSON.parse(saved()), { name: 'New name', avatar: '🐱' });
@@ -52,4 +51,15 @@ test('malformed storage and unsupported avatars fall back safely', () => {
   const { profile, elements } = setup(null, true);
   elements.name.edit('Guest', 'input');
   assert.deepEqual(profile.joinPayload(), {name: 'Guest', avatar: 'person'});
+});
+
+
+test('a saved profile is editable and updates the next join payload', () => {
+  const { elements: e, profile, saved } = setup(JSON.stringify({name: 'Old name', avatar: '🦊'}));
+  e.name.edit('New name', 'input');
+  e.joinAvatar.edit('😎', 'change');
+  assert.deepEqual(profile.joinPayload(), {name: 'New name', avatar: '😎'});
+  const { elements: next } = setup(saved());
+  assert.equal(next.name.value, 'New name');
+  assert.equal(next.joinAvatar.value, '😎');
 });

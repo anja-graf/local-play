@@ -17,38 +17,35 @@ function readProfile() {
 
 export function initProfile() {
   let profile = readProfile();
-  const names = ['name', 'profileName'].map(id => document.getElementById(id));
-  const selectors = ['joinAvatar', 'profileAvatar'].map(id => document.getElementById(id));
-  const update = (patch, source) => {
+  const name = document.getElementById('name');
+  const selector = document.getElementById('joinAvatar');
+  const update = patch => {
     profile = { ...profile, ...patch };
-    for (const input of names) if (input !== source) input.value = profile.name;
-    for (const select of selectors) if (select !== source) select.value = profile.avatar;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); }
     catch { /* Still usable when browser storage is unavailable. */ }
   };
-  for (const input of names) {
-    input.value = profile.name;
-    input.addEventListener('input', () => update({ name: normalizeName(input.value) }, input));
-    input.addEventListener('change', () => update({ name: normalizeName(input.value) }, input));
+  name.value = profile.name;
+  const saveName = () => update({ name: normalizeName(name.value) });
+  name.addEventListener('input', saveName);
+  name.addEventListener('change', saveName);
+  for (const avatar of avatars) {
+    const option = document.createElement('option');
+    option.value = avatar;
+    option.textContent = avatarSymbol(avatar);
+    selector.append(option);
   }
-  for (const select of selectors) {
-    for (const avatar of avatars) {
-      const option = document.createElement('option');
-      option.value = avatar;
-      option.textContent = avatarSymbol(avatar);
-      select.append(option);
-    }
-    select.value = profile.avatar;
-    select.addEventListener('change', () => update({ avatar: normalizeAvatar(select.value) }, select));
-  }
+  selector.value = profile.avatar;
+  selector.addEventListener('change', () => update({ avatar: normalizeAvatar(selector.value) }));
   return {
     joinPayload() {
       // Read the actual join form (including browser autofill) at submission.
       const payload = {
-        name: normalizeName(names[0].value).trim(),
-        avatar: normalizeAvatar(selectors[0].value),
+        name: normalizeName(name.value).trim(),
+        avatar: normalizeAvatar(selector.value),
       };
       update(payload);
+      name.value = payload.name;
+      selector.value = payload.avatar;
       return payload;
     },
   };

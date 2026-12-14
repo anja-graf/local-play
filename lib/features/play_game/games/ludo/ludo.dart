@@ -37,10 +37,12 @@ class LudoGame extends TableGame {
   List<ActionView> _actions(int i) {
     if (finished || i != _turn || players[i].bot) return [];
     if (_canRoll) return [const ActionView('roll', 'Roll dice')];
-    if (_canMove) return [
+    if (_canMove) {
+      return [
       for (final move in _state.legalMoves)
         ActionView('move_${move.pieceId}', 'Move piece ${move.pieceId % 4 + 1}'),
     ];
+    }
     return [];
   }
 

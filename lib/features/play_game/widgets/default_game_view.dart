@@ -72,7 +72,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
 
   void _toggle(String id) {
     if (!_canSelect || !view.hand.contains(id) ||
-        !(widget.canSelectCard?.call(id) ?? true)) return;
+        !(widget.canSelectCard?.call(id) ?? true)) {
+      return;
+    }
     setState(() {
       if (selected.remove(id)) return;
       if (widget.singleSelection) selected.clear();
@@ -84,7 +86,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     if (!_playing || view.actionById(action.id) == null) return false;
     final selection = cards ?? selected;
     if (action.selection && (selection.isEmpty ||
-        selection.any((id) => !view.hand.contains(id)))) return false;
+        selection.any((id) => !view.hand.contains(id)))) {
+      return false;
+    }
     final ok = widget.onAction(action.toAction(selection));
     if (ok && mounted && !action.id.startsWith('difficulty_')) {
       setState(selected.clear);
@@ -137,7 +141,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     if (view.version != version || !_canSwipe(card)) return false;
     final action = _isWild(card) ? await _chooseColour() : _swipeAction(card);
     if (!mounted || view.version != version || action == null ||
-        !_canSwipe(card)) return false;
+        !_canSwipe(card)) {
+      return false;
+    }
     final cards = action.selection
         ? (action.id == 'play' && selected.contains(card)
             ? selected.toList() : [card])

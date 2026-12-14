@@ -1,0 +1,201 @@
+{
+  "@@locale": "ca",
+  "settings": "Configuració",
+  "language": "Idioma",
+  "systemDefault": "Per defecte del sistema",
+  "appearance": "Aparença",
+  "light": "Clar",
+  "dark": "Fosc",
+  "system": "Sistema",
+  "soundVibration": "So i vibració",
+  "sound": "So",
+  "vibration": "Vibració",
+  "profile": "Perfil",
+  "playerName": "Nom del jugador",
+  "avatar": "Avatar",
+  "gamePreferences": "Preferències de joc",
+  "cardBack": "Revers de les cartes",
+  "classic": "Clàssic",
+  "blue": "Blau",
+  "red": "Vermell",
+  "green": "Verd",
+  "accessibility": "Accessibilitat",
+  "textSize": "Mida del text",
+  "highContrast": "Contrast alt",
+  "privacy": "Privadesa",
+  "camera": "Càmera",
+  "cameraAccess": "Es demana accés a la càmera en escanejar codis QR.",
+  "cameraInfo": "Informació de la càmera",
+  "ok": "D’acord",
+  "about": "Quant a",
+  "version": "Versió 1.0.0",
+  "licenses": "Llicències",
+  "aboutApp": "Quant a l’aplicació",
+  "appDescription": "Una experiència de joc multijugador local.",
+  "enterName": "Introdueix el teu nom",
+  "cancel": "Cancel·la",
+  "save": "Desa",
+  "hostGame": "Crea una partida",
+  "selectGame": "Tria un joc",
+  "playOffline": "Jugueu junts sense internet.",
+  "serverRunning": "Servidor en funcionament",
+  "roomOpen": "La teva sala continua oberta",
+  "stopServer": "Atura el servidor",
+  "includingBots": "(bots inclosos)",
+  "keepServerQuestion": "Vols mantenir el servidor actiu?",
+  "keepServerInfo": "Els jugadors connectats poden unir-se a la partida següent sense tornar-se a connectar.",
+  "keepServer": "Mantén el servidor",
+  "joinLocalPlay": "Uneix-te a LocalPlay",
+  "pleaseWait": "Espera, si us plau...",
+  "startServer": "Inicia el servidor",
+  "scanWifi": "1. Escaneja per connectar-te al Wi-Fi",
+  "openBrowser": "2. Obre el joc al navegador",
+  "websiteQr": "Codi QR del web",
+  "mdnsError": "No s’ha pogut iniciar mDNS. Fes servir l’adreça IP.",
+  "noInternet": "L’avís de manca de connexió a internet és normal.",
+  "youHost": "Ets l’amfitrió",
+  "removePlayer": "Elimina el jugador",
+  "startGame": "Inicia la partida",
+  "endGame": "Acabar la partida?",
+  "endGameInfo": "Això acaba la ronda actual per a tothom.",
+  "endRound": "Acaba la ronda",
+  "backSelection": "Torna a la selecció de jocs",
+  "freePlayDescription": "Sense regles de joc obligatòries",
+  "freePlayLobby": "El joc lliure no té cap adversari automàtic. Pots experimentar tot sol.",
+  "presidentDescription": "Cartes clàssiques · desfés-te de les cartes",
+  "blackjackDescription": "Demana carta o planta’t contra el crupier",
+  "blackjackLobby": "El crupier és automàtic. Pots jugar tot sol.",
+  "werewolfDescription": "Rols secrets i deducció social",
+  "unoDescription": "Combina colors i números.",
+  "unoLobby": "Els bots completen la taula fins a dos jugadors.",
+  "ludoDescription": "Tira el dau i corre fins a la meta.",
+  "ludoLobby": "Els bots completen el tauler fins a dos jugadors.",
+  "kittensDescription": "Evita el gatet explosiu i sigues l’últim jugador viu.",
+  "kittensLobby": "S’afegiran bots automàticament si cal.",
+  "errorMessage": "Error: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Xarxa: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Contrasenya: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Adreça IP alternativa: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Jugadors ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} jugadors",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} jugadors",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "En començar s’afegiran {count} bots.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Cartes inicials per jugador: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Els bots completen la taula fins a {count} jugadors.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Els bots completen el poble fins a {count} jugadors.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Tria un color",
+  "close": "Tanca",
+  "deselect": "Desselecciona",
+  "selectCard": "Selecciona",
+  "howToPlay": "Com es juga",
+  "howToPlayTooltip": "Com es juga",
+  "gotIt": "Entesos!",
+  "botDifficulty": "Dificultat dels bots",
+  "emptyPile": "Buit",
+  "noCards": "Sense cartes",
+  "drawPileHit": "Pila de robatori · Roba",
+  "drawPile": "Pila de robatori",
+  "yourHand": "La teva mà",
+  "swipeCard": "Fes lliscar una carta cap amunt per jugar-la",
+  "waitingPlayers": "Esperant els altres jugadors…",
+  "cardsCount": "{count} cartes",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} cartes seleccionades",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "tu"
+}

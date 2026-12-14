@@ -1,0 +1,201 @@
+{
+  "@@locale": "uk",
+  "settings": "Налаштування",
+  "language": "Мова",
+  "systemDefault": "За замовчуванням системи",
+  "appearance": "Оформлення",
+  "light": "Світле",
+  "dark": "Темне",
+  "system": "Система",
+  "soundVibration": "Звук і вібрація",
+  "sound": "Звук",
+  "vibration": "Вібрація",
+  "profile": "Профіль",
+  "playerName": "Ім’я гравця",
+  "avatar": "Аватар",
+  "gamePreferences": "Налаштування гри",
+  "cardBack": "Сорочка карт",
+  "classic": "Класична",
+  "blue": "Синя",
+  "red": "Червона",
+  "green": "Зелена",
+  "accessibility": "Доступність",
+  "textSize": "Розмір тексту",
+  "highContrast": "Висока контрастність",
+  "privacy": "Конфіденційність",
+  "camera": "Камера",
+  "cameraAccess": "Доступ до камери запитується під час сканування QR-кодів.",
+  "cameraInfo": "Інформація про камеру",
+  "ok": "ОК",
+  "about": "Відомості",
+  "version": "Версія 1.0.0",
+  "licenses": "Ліцензії",
+  "aboutApp": "Про застосунок",
+  "appDescription": "Локальна багатокористувацька гра.",
+  "enterName": "Введіть своє ім’я",
+  "cancel": "Скасувати",
+  "save": "Зберегти",
+  "hostGame": "Створити гру",
+  "selectGame": "Виберіть гру",
+  "playOffline": "Грайте разом без інтернету.",
+  "serverRunning": "Сервер працює",
+  "roomOpen": "Ваша кімната залишається відкритою",
+  "stopServer": "Зупинити сервер",
+  "includingBots": "(включно з ботами)",
+  "keepServerQuestion": "Залишити сервер увімкненим?",
+  "keepServerInfo": "Підключені гравці можуть приєднатися до наступної гри без повторного підключення.",
+  "keepServer": "Залишити сервер",
+  "joinLocalPlay": "Приєднатися до LocalPlay",
+  "pleaseWait": "Зачекайте...",
+  "startServer": "Запустити сервер",
+  "scanWifi": "1. Відскануйте код, щоб підключитися до Wi-Fi",
+  "openBrowser": "2. Відкрийте гру в браузері",
+  "websiteQr": "QR-код сайту",
+  "mdnsError": "Не вдалося запустити mDNS. Використайте IP-адресу.",
+  "noInternet": "Попередження про відсутність інтернету є нормальним.",
+  "youHost": "Ви — організатор",
+  "removePlayer": "Видалити гравця",
+  "startGame": "Почати гру",
+  "endGame": "Завершити гру?",
+  "endGameInfo": "Це завершить поточний раунд для всіх.",
+  "endRound": "Завершити раунд",
+  "backSelection": "Повернутися до вибору гри",
+  "freePlayDescription": "Без обов’язкових правил гри",
+  "freePlayLobby": "У вільній грі немає автоматичних суперників. Можна експериментувати наодинці.",
+  "presidentDescription": "Класичні карти · позбудьтеся своїх карт",
+  "blackjackDescription": "Візьміть карту або зупиніться у грі проти дилера",
+  "blackjackLobby": "Дилер діє автоматично. Можна грати наодинці.",
+  "werewolfDescription": "Таємні ролі та соціальна дедукція",
+  "unoDescription": "Поєднуйте кольори й числа.",
+  "unoLobby": "Боти доповнюють стіл до двох гравців.",
+  "ludoDescription": "Кидайте кубик і змагайтеся до фінішу.",
+  "ludoLobby": "Боти доповнюють поле до двох гравців.",
+  "kittensDescription": "Уникайте вибухового кошеняти та залишіться останнім у грі.",
+  "kittensLobby": "За потреби боти додаються автоматично.",
+  "errorMessage": "Помилка: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Мережа: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Пароль: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Запасна IP-адреса: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Гравці ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Гравців: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Гравців: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "На початку буде додано ботів: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Початкових карт на гравця: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Боти доповнюють стіл до {count} гравців.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Боти доповнюють село до {count} гравців.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Виберіть колір",
+  "close": "Закрити",
+  "deselect": "Скасувати вибір",
+  "selectCard": "Вибрати",
+  "howToPlay": "Правила гри",
+  "howToPlayTooltip": "Правила гри",
+  "gotIt": "Зрозуміло!",
+  "botDifficulty": "Складність ботів",
+  "emptyPile": "Порожньо",
+  "noCards": "Немає карт",
+  "drawPileHit": "Колода · Взяти карту",
+  "drawPile": "Колода для добору",
+  "yourHand": "Ваші карти",
+  "swipeCard": "Проведіть картою вгору, щоб зіграти її",
+  "waitingPlayers": "Очікування інших гравців…",
+  "cardsCount": "Карт: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Вибрано карт: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "ви"
+}

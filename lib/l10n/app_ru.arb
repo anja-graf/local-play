@@ -1,0 +1,201 @@
+{
+  "@@locale": "ru",
+  "settings": "Настройки",
+  "language": "Язык",
+  "systemDefault": "По умолчанию в системе",
+  "appearance": "Оформление",
+  "light": "Светлое",
+  "dark": "Тёмное",
+  "system": "Система",
+  "soundVibration": "Звук и вибрация",
+  "sound": "Звук",
+  "vibration": "Вибрация",
+  "profile": "Профиль",
+  "playerName": "Имя игрока",
+  "avatar": "Аватар",
+  "gamePreferences": "Настройки игры",
+  "cardBack": "Рубашка карт",
+  "classic": "Классическая",
+  "blue": "Синяя",
+  "red": "Красная",
+  "green": "Зелёная",
+  "accessibility": "Специальные возможности",
+  "textSize": "Размер текста",
+  "highContrast": "Высокая контрастность",
+  "privacy": "Конфиденциальность",
+  "camera": "Камера",
+  "cameraAccess": "Доступ к камере запрашивается при сканировании QR-кодов.",
+  "cameraInfo": "Информация о камере",
+  "ok": "ОК",
+  "about": "Информация",
+  "version": "Версия 1.0.0",
+  "licenses": "Лицензии",
+  "aboutApp": "О приложении",
+  "appDescription": "Локальная многопользовательская игра.",
+  "enterName": "Введите своё имя",
+  "cancel": "Отмена",
+  "save": "Сохранить",
+  "hostGame": "Создать игру",
+  "selectGame": "Выберите игру",
+  "playOffline": "Играйте вместе без интернета.",
+  "serverRunning": "Сервер работает",
+  "roomOpen": "Ваша комната остаётся открытой",
+  "stopServer": "Остановить сервер",
+  "includingBots": "(включая ботов)",
+  "keepServerQuestion": "Оставить сервер включённым?",
+  "keepServerInfo": "Подключённые игроки могут присоединиться к следующей игре без повторного подключения.",
+  "keepServer": "Оставить сервер",
+  "joinLocalPlay": "Присоединиться к LocalPlay",
+  "pleaseWait": "Подождите...",
+  "startServer": "Запустить сервер",
+  "scanWifi": "1. Отсканируйте код для подключения к Wi-Fi",
+  "openBrowser": "2. Откройте игру в браузере",
+  "websiteQr": "QR-код сайта",
+  "mdnsError": "Не удалось запустить mDNS. Используйте IP-адрес.",
+  "noInternet": "Предупреждение об отсутствии интернета — это нормально.",
+  "youHost": "Вы — организатор",
+  "removePlayer": "Удалить игрока",
+  "startGame": "Начать игру",
+  "endGame": "Завершить игру?",
+  "endGameInfo": "Текущий раунд завершится для всех.",
+  "endRound": "Завершить раунд",
+  "backSelection": "Вернуться к выбору игры",
+  "freePlayDescription": "Без обязательных правил игры",
+  "freePlayLobby": "В свободной игре нет автоматического соперника. Можно экспериментировать в одиночку.",
+  "presidentDescription": "Классические карты · избавьтесь от своих карт",
+  "blackjackDescription": "Возьмите карту или остановитесь в игре против дилера",
+  "blackjackLobby": "Дилер действует автоматически. Можно играть в одиночку.",
+  "werewolfDescription": "Тайные роли и социальная дедукция",
+  "unoDescription": "Сопоставляйте цвета и числа.",
+  "unoLobby": "Боты дополняют стол до двух игроков.",
+  "ludoDescription": "Бросайте кубик и наперегонки двигайтесь к финишу.",
+  "ludoLobby": "Боты дополняют поле до двух игроков.",
+  "kittensDescription": "Избегайте взрывного котёнка и останьтесь последним игроком в живых.",
+  "kittensLobby": "При необходимости боты добавляются автоматически.",
+  "errorMessage": "Ошибка: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Сеть: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Пароль: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Запасной IP-адрес: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Игроки ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Игроков: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Игроков: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "При запуске будет добавлено ботов: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Начальных карт на игрока: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Боты дополняют стол до {count} игроков.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Боты дополняют деревню до {count} игроков.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Выберите цвет",
+  "close": "Закрыть",
+  "deselect": "Отменить выбор",
+  "selectCard": "Выбрать",
+  "howToPlay": "Как играть",
+  "howToPlayTooltip": "Как играть",
+  "gotIt": "Понятно!",
+  "botDifficulty": "Сложность ботов",
+  "emptyPile": "Пусто",
+  "noCards": "Нет карт",
+  "drawPileHit": "Колода · Взять карту",
+  "drawPile": "Колода для добора",
+  "yourHand": "Ваши карты",
+  "swipeCard": "Смахните карту вверх, чтобы сыграть её",
+  "waitingPlayers": "Ожидание других игроков…",
+  "cardsCount": "Карт: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Выбрано карт: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "вы"
+}

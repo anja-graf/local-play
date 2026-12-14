@@ -8,9 +8,68 @@ const languageChoices = <String, String>{
   'en': 'English',
   'de': 'Deutsch',
   'sv': 'Svenska',
+  'fr': 'Français',
+  'es': 'Español',
+  'nl': 'Nederlands',
+  'tr': 'Türkçe',
+  'ar': 'العربية',
+
+  // Nordic languages.
+  'da': 'Dansk',
+  'nb': 'Norsk (bokmål)',
+  'fi': 'Suomi',
+  'is': 'Íslenska',
+
+  // Western and Southern Europe.
+  'pt': 'Português',
+  'it': 'Italiano',
+  'ca': 'Català',
+  'gl': 'Galego',
+  'eu': 'Euskara',
+  'ga': 'Gaeilge',
+  'cy': 'Cymraeg',
+  'gsw': 'Schwiizerdütsch',
+  'el': 'Ελληνικά',
+
+  // Central and Eastern Europe.
+  'pl': 'Polski',
+  'cs': 'Čeština',
+  'sk': 'Slovenčina',
+  'hu': 'Magyar',
+  'ro': 'Română',
+  'bg': 'Български',
+  'uk': 'Українська',
+  'ru': 'Русский',
+  'be': 'Беларуская',
+
+  // Baltic languages.
+  'et': 'Eesti',
+  'lv': 'Latviešu',
+  'lt': 'Lietuvių',
+
+  // Southeastern Europe.
+  'sl': 'Slovenščina',
+  'hr': 'Hrvatski',
+  'bs': 'Bosanski',
+  'sr': 'Српски',
+  'mk': 'Македонски',
+  'sq': 'Shqip',
+
+  // Caucasus and Kazakhstan.
+  'hy': 'Հայերեն',
+  'ka': 'ქართული',
+  'az': 'Azərbaycanca',
+  'kk': 'Қазақша',
+
+  // Other international languages.
+  'zh': '简体中文',
+  'hi': 'हिन्दी',
+  'ja': '日本語',
+  'ko': '한국어',
+  'id': 'Bahasa Indonesia',
 };
 
-/// Older versions displayed additional, not yet implemented languages.
+/// Unknown or obsolete preferences fall back to English.
 String supportedLanguage(String value) =>
     value == 'system' || languageChoices.containsKey(value) ? value : 'en';
 

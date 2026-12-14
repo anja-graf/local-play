@@ -1,0 +1,201 @@
+{
+  "@@locale": "ro",
+  "settings": "Setări",
+  "language": "Limbă",
+  "systemDefault": "Implicită a sistemului",
+  "appearance": "Aspect",
+  "light": "Luminos",
+  "dark": "Întunecat",
+  "system": "Sistem",
+  "soundVibration": "Sunet și vibrații",
+  "sound": "Sunet",
+  "vibration": "Vibrații",
+  "profile": "Profil",
+  "playerName": "Numele jucătorului",
+  "avatar": "Avatar",
+  "gamePreferences": "Preferințe de joc",
+  "cardBack": "Spatele cărților",
+  "classic": "Clasic",
+  "blue": "Albastru",
+  "red": "Roșu",
+  "green": "Verde",
+  "accessibility": "Accesibilitate",
+  "textSize": "Dimensiunea textului",
+  "highContrast": "Contrast ridicat",
+  "privacy": "Confidențialitate",
+  "camera": "Cameră",
+  "cameraAccess": "Accesul la cameră este solicitat la scanarea codurilor QR.",
+  "cameraInfo": "Informații despre cameră",
+  "ok": "OK",
+  "about": "Despre",
+  "version": "Versiunea 1.0.0",
+  "licenses": "Licențe",
+  "aboutApp": "Despre aplicație",
+  "appDescription": "O experiență de joc multiplayer local.",
+  "enterName": "Introdu numele tău",
+  "cancel": "Anulează",
+  "save": "Salvează",
+  "hostGame": "Găzduiește un joc",
+  "selectGame": "Alege un joc",
+  "playOffline": "Jucați împreună fără internet.",
+  "serverRunning": "Serverul funcționează",
+  "roomOpen": "Camera ta rămâne deschisă",
+  "stopServer": "Oprește serverul",
+  "includingBots": "(inclusiv boții)",
+  "keepServerQuestion": "Menții serverul pornit?",
+  "keepServerInfo": "Jucătorii conectați pot intra în următorul joc fără reconectare.",
+  "keepServer": "Menține serverul",
+  "joinLocalPlay": "Intră în LocalPlay",
+  "pleaseWait": "Te rugăm să aștepți...",
+  "startServer": "Pornește serverul",
+  "scanWifi": "1. Scanează pentru a te conecta la Wi-Fi",
+  "openBrowser": "2. Deschide jocul în browser",
+  "websiteQr": "Cod QR al site-ului",
+  "mdnsError": "mDNS nu a putut porni. Folosește adresa IP.",
+  "noInternet": "Avertismentul privind lipsa internetului este normal.",
+  "youHost": "Ești gazda",
+  "removePlayer": "Elimină jucătorul",
+  "startGame": "Începe jocul",
+  "endGame": "Închei jocul?",
+  "endGameInfo": "Aceasta încheie runda curentă pentru toți.",
+  "endRound": "Încheie runda",
+  "backSelection": "Înapoi la alegerea jocului",
+  "freePlayDescription": "Fără reguli de joc impuse",
+  "freePlayLobby": "Jocul liber nu are adversari automați. Poți experimenta singur.",
+  "presidentDescription": "Cărți clasice · scapă de cărțile tale",
+  "blackjackDescription": "Trage o carte sau oprește-te împotriva dealerului",
+  "blackjackLobby": "Dealerul este automat. Poți juca singur.",
+  "werewolfDescription": "Roluri secrete și deducție socială",
+  "unoDescription": "Potrivește culorile și numerele.",
+  "unoLobby": "Boții completează masa până la doi jucători.",
+  "ludoDescription": "Aruncă zarul și aleargă spre final.",
+  "ludoLobby": "Boții completează tabla până la doi jucători.",
+  "kittensDescription": "Evită pisoiul exploziv și fii ultimul jucător rămas în viață.",
+  "kittensLobby": "Boții vor fi adăugați automat dacă este necesar.",
+  "errorMessage": "Eroare: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Rețea: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Parolă: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Adresă IP alternativă: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Jucători ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Număr de jucători: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} jucători",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "La pornire se vor adăuga boți: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Cărți inițiale per jucător: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Boții completează masa până la {count} jucători.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Boții completează satul până la {count} jucători.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Alege o culoare",
+  "close": "Închide",
+  "deselect": "Deselectează",
+  "selectCard": "Selectează",
+  "howToPlay": "Cum se joacă",
+  "howToPlayTooltip": "Cum se joacă",
+  "gotIt": "Am înțeles!",
+  "botDifficulty": "Dificultatea boților",
+  "emptyPile": "Gol",
+  "noCards": "Nicio carte",
+  "drawPileHit": "Teanc de tras · Trage",
+  "drawPile": "Teanc de tras",
+  "yourHand": "Cărțile tale",
+  "swipeCard": "Glisează o carte în sus pentru a o juca",
+  "waitingPlayers": "Se așteaptă ceilalți jucători…",
+  "cardsCount": "Număr de cărți: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Cărți selectate: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "tu"
+}

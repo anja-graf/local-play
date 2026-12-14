@@ -1,0 +1,201 @@
+{
+  "@@locale": "ar",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "systemDefault": "لغة النظام",
+  "appearance": "المظهر",
+  "light": "فاتح",
+  "dark": "داكن",
+  "system": "النظام",
+  "soundVibration": "الصوت والاهتزاز",
+  "sound": "الصوت",
+  "vibration": "الاهتزاز",
+  "profile": "الملف الشخصي",
+  "playerName": "اسم اللاعب",
+  "avatar": "الصورة الرمزية",
+  "gamePreferences": "تفضيلات اللعب",
+  "cardBack": "ظهر البطاقة",
+  "classic": "كلاسيكي",
+  "blue": "أزرق",
+  "red": "أحمر",
+  "green": "أخضر",
+  "accessibility": "إمكانية الوصول",
+  "textSize": "حجم النص",
+  "highContrast": "تباين عالٍ",
+  "privacy": "الخصوصية",
+  "camera": "الكاميرا",
+  "cameraAccess": "يُطلب إذن الوصول إلى الكاميرا عند مسح رموز QR.",
+  "cameraInfo": "معلومات الكاميرا",
+  "ok": "حسنًا",
+  "about": "حول",
+  "version": "الإصدار 1.0.0",
+  "licenses": "التراخيص",
+  "aboutApp": "حول التطبيق",
+  "appDescription": "تجربة ألعاب جماعية محلية.",
+  "enterName": "أدخل اسمك",
+  "cancel": "إلغاء",
+  "save": "حفظ",
+  "hostGame": "استضافة لعبة",
+  "selectGame": "اختر لعبة",
+  "playOffline": "العبوا معًا دون إنترنت.",
+  "serverRunning": "الخادم يعمل",
+  "roomOpen": "تظل غرفتك مفتوحة",
+  "stopServer": "إيقاف الخادم",
+  "includingBots": "(بما في ذلك اللاعبون الآليون)",
+  "keepServerQuestion": "هل تريد إبقاء الخادم قيد التشغيل؟",
+  "keepServerInfo": "يمكن للاعبين المتصلين الانضمام إلى لعبتك التالية دون إعادة الاتصال.",
+  "keepServer": "إبقاء الخادم",
+  "joinLocalPlay": "الانضمام إلى LocalPlay",
+  "pleaseWait": "يرجى الانتظار…",
+  "startServer": "تشغيل الخادم",
+  "scanWifi": "1. امسح الرمز للانضمام إلى شبكة Wi-Fi",
+  "openBrowser": "2. افتح اللعبة في متصفحك",
+  "websiteQr": "رمز QR للموقع",
+  "mdnsError": "تعذّر تشغيل mDNS؛ استخدم عنوان IP.",
+  "noInternet": "ظهور تنبيه «لا يوجد اتصال بالإنترنت» أمر طبيعي.",
+  "youHost": "أنت المضيف",
+  "removePlayer": "إزالة اللاعب",
+  "startGame": "بدء اللعبة",
+  "endGame": "هل تريد إنهاء اللعبة؟",
+  "endGameInfo": "سيؤدي هذا إلى إنهاء الجولة الحالية للجميع.",
+  "endRound": "إنهاء الجولة",
+  "backSelection": "العودة إلى اختيار اللعبة",
+  "freePlayDescription": "دون قواعد لعب إلزامية",
+  "freePlayLobby": "لا يوجد خصم آلي في اللعب الحر. يمكنك التجربة بمفردك.",
+  "presidentDescription": "بطاقات كلاسيكية · تخلّص من بطاقاتك",
+  "blackjackDescription": "اسحب بطاقة أو توقف عن السحب أمام الموزّع",
+  "blackjackLobby": "الموزّع آلي. يمكنك اللعب بمفردك.",
+  "werewolfDescription": "أدوار سرية واستنتاج اجتماعي",
+  "unoDescription": "طابق الألوان والأرقام.",
+  "unoLobby": "يُضاف لاعبون آليون حتى يصبح عدد اللاعبين اثنين.",
+  "ludoDescription": "ارمِ النرد وتسابق إلى خط النهاية.",
+  "ludoLobby": "يُضاف لاعبون آليون حتى يصبح عدد اللاعبين اثنين.",
+  "kittensDescription": "تجنّب القطة المتفجرة وكن آخر لاعب على قيد الحياة.",
+  "kittensLobby": "سيُضاف لاعبون آليون تلقائيًا عند الحاجة.",
+  "errorMessage": "خطأ: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "الشبكة: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "كلمة المرور: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "عنوان IP البديل: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "اللاعبون ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "عدد اللاعبين: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "عدد اللاعبين: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "عدد اللاعبين الآليين الذين سيُضافون عند البدء: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "بطاقات البداية لكل لاعب: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "يُضاف لاعبون آليون إلى الطاولة حتى يبلغ عدد اللاعبين {count}.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "يُضاف لاعبون آليون إلى القرية حتى يبلغ عدد اللاعبين {count}.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "اختر لونًا",
+  "close": "إغلاق",
+  "deselect": "إلغاء التحديد",
+  "selectCard": "تحديد",
+  "howToPlay": "طريقة اللعب",
+  "howToPlayTooltip": "طريقة اللعب",
+  "gotIt": "فهمت!",
+  "botDifficulty": "مستوى صعوبة اللاعبين الآليين",
+  "emptyPile": "فارغ",
+  "noCards": "لا توجد بطاقات",
+  "drawPileHit": "كومة السحب · اسحب بطاقة",
+  "drawPile": "كومة السحب",
+  "yourHand": "بطاقاتك",
+  "swipeCard": "اسحب بطاقة إلى الأعلى للعبها",
+  "waitingPlayers": "في انتظار اللاعبين الآخرين…",
+  "cardsCount": "عدد البطاقات: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "البطاقات المحددة: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "أنت"
+}

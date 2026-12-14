@@ -1,0 +1,201 @@
+{
+  "@@locale": "hy",
+  "settings": "Կարգավորումներ",
+  "language": "Լեզու",
+  "systemDefault": "Համակարգի լռելյայն",
+  "appearance": "Տեսք",
+  "light": "Բաց",
+  "dark": "Մուգ",
+  "system": "Համակարգ",
+  "soundVibration": "Ձայն և թրթռում",
+  "sound": "Ձայն",
+  "vibration": "Թրթռում",
+  "profile": "Պրոֆիլ",
+  "playerName": "Խաղացողի անուն",
+  "avatar": "Ավատար",
+  "gamePreferences": "Խաղի նախընտրություններ",
+  "cardBack": "Քարտերի հետևի կողմը",
+  "classic": "Դասական",
+  "blue": "Կապույտ",
+  "red": "Կարմիր",
+  "green": "Կանաչ",
+  "accessibility": "Մատչելիություն",
+  "textSize": "Տեքստի չափ",
+  "highContrast": "Բարձր հակադրություն",
+  "privacy": "Գաղտնիություն",
+  "camera": "Տեսախցիկ",
+  "cameraAccess": "QR կոդերը սկանավորելիս պահանջվում է տեսախցիկի հասանելիություն։",
+  "cameraInfo": "Տեսախցիկի տեղեկություն",
+  "ok": "Լավ",
+  "about": "Մասին",
+  "version": "Տարբերակ 1.0.0",
+  "licenses": "Լիցենզիաներ",
+  "aboutApp": "Հավելվածի մասին",
+  "appDescription": "Տեղական բազմախաղացող խաղի փորձառություն։",
+  "enterName": "Մուտքագրեք ձեր անունը",
+  "cancel": "Չեղարկել",
+  "save": "Պահպանել",
+  "hostGame": "Ստեղծել խաղ",
+  "selectGame": "Ընտրեք խաղ",
+  "playOffline": "Խաղացեք միասին առանց համացանցի։",
+  "serverRunning": "Սերվերն աշխատում է",
+  "roomOpen": "Ձեր սենյակը բաց է մնում",
+  "stopServer": "Կանգնեցնել սերվերը",
+  "includingBots": "(ներառյալ բոտերը)",
+  "keepServerQuestion": "Սերվերը թողնե՞լ աշխատող։",
+  "keepServerInfo": "Միացված խաղացողները կարող են միանալ հաջորդ խաղին առանց կրկին միանալու։",
+  "keepServer": "Պահել սերվերը",
+  "joinLocalPlay": "Միանալ LocalPlay-ին",
+  "pleaseWait": "Խնդրում ենք սպասել...",
+  "startServer": "Գործարկել սերվերը",
+  "scanWifi": "1. Սկանավորեք Wi-Fi-ին միանալու համար",
+  "openBrowser": "2. Բացեք խաղը դիտարկիչում",
+  "websiteQr": "Կայքի QR կոդ",
+  "mdnsError": "Չհաջողվեց գործարկել mDNS-ը։ Օգտագործեք IP հասցեն։",
+  "noInternet": "Համացանցի բացակայության մասին զգուշացումը բնականոն է։",
+  "youHost": "Դուք խաղի կազմակերպիչն եք",
+  "removePlayer": "Հեռացնել խաղացողին",
+  "startGame": "Սկսել խաղը",
+  "endGame": "Ավարտե՞լ խաղը։",
+  "endGameInfo": "Ընթացիկ փուլը կավարտվի բոլորի համար։",
+  "endRound": "Ավարտել փուլը",
+  "backSelection": "Վերադառնալ խաղի ընտրությանը",
+  "freePlayDescription": "Առանց պարտադիր խաղի կանոնների",
+  "freePlayLobby": "Ազատ խաղում ավտոմատ մրցակից չկա։ Կարող եք փորձարկել միայնակ։",
+  "presidentDescription": "Դասական քարտեր · ազատվեք ձեր քարտերից",
+  "blackjackDescription": "Վերցրեք քարտ կամ կանգ առեք դիլերի դեմ խաղում",
+  "blackjackLobby": "Դիլերն ավտոմատ է։ Կարող եք խաղալ միայնակ։",
+  "werewolfDescription": "Գաղտնի դերեր և սոցիալական տրամաբանություն",
+  "unoDescription": "Համապատասխանեցրեք գույներն ու թվերը։",
+  "unoLobby": "Բոտերը սեղանը լրացնում են մինչև երկու խաղացող։",
+  "ludoDescription": "Գցեք զառը և մրցեք մինչև վերջնակետ։",
+  "ludoLobby": "Բոտերը խաղատախտակը լրացնում են մինչև երկու խաղացող։",
+  "kittensDescription": "Խուսափեք պայթող կատվիկից և մնացեք վերջին ողջ խաղացողը։",
+  "kittensLobby": "Անհրաժեշտության դեպքում բոտերն ավելացվում են ինքնաբերաբար։",
+  "errorMessage": "Սխալ՝ {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Ցանց՝ {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Գաղտնաբառ՝ {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Պահուստային IP հասցե՝ {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Խաղացողներ ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Խաղացողներ՝ {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Խաղացողներ՝ {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Սկզբում կավելացվի {count} բոտ։",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Սկզբնական քարտեր մեկ խաղացողի համար՝ {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Բոտերը սեղանը լրացնում են մինչև {count} խաղացող։",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Բոտերը գյուղը լրացնում են մինչև {count} խաղացող։",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Ընտրեք գույն",
+  "close": "Փակել",
+  "deselect": "Ապընտրել",
+  "selectCard": "Ընտրել",
+  "howToPlay": "Ինչպես խաղալ",
+  "howToPlayTooltip": "Ինչպես խաղալ",
+  "gotIt": "Հասկացա։",
+  "botDifficulty": "Բոտերի դժվարություն",
+  "emptyPile": "Դատարկ",
+  "noCards": "Քարտեր չկան",
+  "drawPileHit": "Քարտերի կույտ · Քարտ վերցնել",
+  "drawPile": "Քարտերի կույտ",
+  "yourHand": "Ձեր քարտերը",
+  "swipeCard": "Սահեցրեք քարտը վեր՝ խաղարկելու համար",
+  "waitingPlayers": "Սպասում ենք մյուս խաղացողներին…",
+  "cardsCount": "Քարտեր՝ {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Ընտրված քարտեր՝ {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "դուք"
+}

@@ -1,0 +1,201 @@
+{
+  "@@locale": "sq",
+  "settings": "Cilësimet",
+  "language": "Gjuha",
+  "systemDefault": "Parazgjedhja e sistemit",
+  "appearance": "Pamja",
+  "light": "E çelët",
+  "dark": "E errët",
+  "system": "Sistemi",
+  "soundVibration": "Zëri dhe dridhjet",
+  "sound": "Zëri",
+  "vibration": "Dridhjet",
+  "profile": "Profili",
+  "playerName": "Emri i lojtarit",
+  "avatar": "Avatari",
+  "gamePreferences": "Preferencat e lojës",
+  "cardBack": "Pjesa e pasme e letrave",
+  "classic": "Klasike",
+  "blue": "Blu",
+  "red": "E kuqe",
+  "green": "E gjelbër",
+  "accessibility": "Qasshmëria",
+  "textSize": "Madhësia e tekstit",
+  "highContrast": "Kontrast i lartë",
+  "privacy": "Privatësia",
+  "camera": "Kamera",
+  "cameraAccess": "Qasja në kamerë kërkohet gjatë skanimit të kodeve QR.",
+  "cameraInfo": "Informacion për kamerën",
+  "ok": "OK",
+  "about": "Rreth",
+  "version": "Versioni 1.0.0",
+  "licenses": "Licencat",
+  "aboutApp": "Rreth aplikacionit",
+  "appDescription": "Një përvojë lokale loje me shumë lojtarë.",
+  "enterName": "Shkruaj emrin tënd",
+  "cancel": "Anulo",
+  "save": "Ruaj",
+  "hostGame": "Krijo lojë",
+  "selectGame": "Zgjidh një lojë",
+  "playOffline": "Luani së bashku pa internet.",
+  "serverRunning": "Serveri po punon",
+  "roomOpen": "Dhoma jote mbetet e hapur",
+  "stopServer": "Ndalo serverin",
+  "includingBots": "(duke përfshirë botët)",
+  "keepServerQuestion": "Ta mbajmë serverin aktiv?",
+  "keepServerInfo": "Lojtarët e lidhur mund të hyjnë në lojën tjetër pa u rilidhur.",
+  "keepServer": "Mbaje serverin",
+  "joinLocalPlay": "Bashkohu me LocalPlay",
+  "pleaseWait": "Të lutem prit...",
+  "startServer": "Nis serverin",
+  "scanWifi": "1. Skano për t’u lidhur me Wi-Fi",
+  "openBrowser": "2. Hape lojën në shfletues",
+  "websiteQr": "Kodi QR i faqes",
+  "mdnsError": "mDNS nuk mund të nisej. Përdor adresën IP.",
+  "noInternet": "Paralajmërimi për mungesën e internetit është normal.",
+  "youHost": "Ti je organizatori",
+  "removePlayer": "Hiq lojtarin",
+  "startGame": "Nis lojën",
+  "endGame": "Ta përfundojmë lojën?",
+  "endGameInfo": "Kjo përfundon raundin aktual për të gjithë.",
+  "endRound": "Përfundo raundin",
+  "backSelection": "Kthehu te zgjedhja e lojës",
+  "freePlayDescription": "Pa rregulla të detyrueshme",
+  "freePlayLobby": "Loja e lirë nuk ka kundërshtar automatik. Mund të eksperimentosh vetëm.",
+  "presidentDescription": "Letra klasike · hiq qafe letrat e tua",
+  "blackjackDescription": "Tërhiq një letër ose ndalo kundër ndarësit",
+  "blackjackLobby": "Ndarësi vepron automatikisht. Mund të luash vetëm.",
+  "werewolfDescription": "Role sekrete dhe deduksion social",
+  "unoDescription": "Përputh ngjyrat dhe numrat.",
+  "unoLobby": "Botët plotësojnë tryezën deri në dy lojtarë.",
+  "ludoDescription": "Hidh zarin dhe garo deri në fund.",
+  "ludoLobby": "Botët plotësojnë tabelën deri në dy lojtarë.",
+  "kittensDescription": "Shmang kotelen shpërthyese dhe mbetu lojtari i fundit gjallë.",
+  "kittensLobby": "Botët shtohen automatikisht sipas nevojës.",
+  "errorMessage": "Gabim: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Rrjeti: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Fjalëkalimi: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Adresë IP rezervë: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Lojtarët ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} lojtarë",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} lojtarë",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Në fillim do të shtohen {count} botë.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Letrat fillestare për lojtar: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Botët plotësojnë tryezën deri në {count} lojtarë.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Botët plotësojnë fshatin deri në {count} lojtarë.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Zgjidh një ngjyrë",
+  "close": "Mbyll",
+  "deselect": "Hiq përzgjedhjen",
+  "selectCard": "Përzgjidh",
+  "howToPlay": "Si të luash",
+  "howToPlayTooltip": "Si të luash",
+  "gotIt": "E kuptova!",
+  "botDifficulty": "Vështirësia e botëve",
+  "emptyPile": "Bosh",
+  "noCards": "Pa letra",
+  "drawPileHit": "Grumbulli i tërheqjes · Tërhiq",
+  "drawPile": "Grumbulli i tërheqjes",
+  "yourHand": "Letrat e tua",
+  "swipeCard": "Rrëshqit një letër lart për ta luajtur",
+  "waitingPlayers": "Duke pritur lojtarët e tjerë…",
+  "cardsCount": "{count} letra",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} letra të përzgjedhura",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "ti"
+}

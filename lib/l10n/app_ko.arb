@@ -1,0 +1,201 @@
+{
+  "@@locale": "ko",
+  "settings": "설정",
+  "language": "언어",
+  "systemDefault": "시스템 기본값",
+  "appearance": "화면 모드",
+  "light": "라이트",
+  "dark": "다크",
+  "system": "시스템",
+  "soundVibration": "소리 및 진동",
+  "sound": "소리",
+  "vibration": "진동",
+  "profile": "프로필",
+  "playerName": "플레이어 이름",
+  "avatar": "아바타",
+  "gamePreferences": "게임 환경설정",
+  "cardBack": "카드 뒷면",
+  "classic": "클래식",
+  "blue": "파란색",
+  "red": "빨간색",
+  "green": "초록색",
+  "accessibility": "접근성",
+  "textSize": "글자 크기",
+  "highContrast": "고대비",
+  "privacy": "개인정보 보호",
+  "camera": "카메라",
+  "cameraAccess": "QR 코드를 스캔할 때 카메라 접근 권한을 요청합니다.",
+  "cameraInfo": "카메라 정보",
+  "ok": "확인",
+  "about": "정보",
+  "version": "버전 1.0.0",
+  "licenses": "라이선스",
+  "aboutApp": "앱 정보",
+  "appDescription": "로컬 멀티플레이 게임을 즐겨 보세요.",
+  "enterName": "이름을 입력하세요",
+  "cancel": "취소",
+  "save": "저장",
+  "hostGame": "게임 만들기",
+  "selectGame": "게임 선택",
+  "playOffline": "인터넷 없이 함께 플레이하세요.",
+  "serverRunning": "서버 실행 중",
+  "roomOpen": "내 방이 열린 상태로 유지됩니다",
+  "stopServer": "서버 중지",
+  "includingBots": "(봇 포함)",
+  "keepServerQuestion": "서버를 계속 실행할까요?",
+  "keepServerInfo": "연결된 플레이어는 다시 연결하지 않아도 다음 게임에 참여할 수 있습니다.",
+  "keepServer": "서버 유지",
+  "joinLocalPlay": "LocalPlay 참가",
+  "pleaseWait": "잠시만 기다려 주세요…",
+  "startServer": "서버 시작",
+  "scanWifi": "1. 스캔하여 Wi-Fi에 연결",
+  "openBrowser": "2. 브라우저에서 게임 열기",
+  "websiteQr": "웹사이트 QR 코드",
+  "mdnsError": "mDNS를 시작하지 못했습니다. IP 주소를 사용하세요.",
+  "noInternet": "인터넷 연결 없음 경고는 정상입니다.",
+  "youHost": "내가 호스트입니다",
+  "removePlayer": "플레이어 제거",
+  "startGame": "게임 시작",
+  "endGame": "게임을 종료할까요?",
+  "endGameInfo": "모든 플레이어의 현재 라운드가 종료됩니다.",
+  "endRound": "라운드 종료",
+  "backSelection": "게임 선택으로 돌아가기",
+  "freePlayDescription": "강제되는 게임 규칙 없음",
+  "freePlayLobby": "자유 플레이에는 자동 상대가 없습니다. 혼자 시험해 볼 수 있습니다.",
+  "presidentDescription": "클래식 카드 · 손에 든 카드를 모두 없애세요",
+  "blackjackDescription": "딜러를 상대로 카드 받기 또는 멈추기",
+  "blackjackLobby": "딜러는 자동으로 진행됩니다. 혼자 플레이할 수 있습니다.",
+  "werewolfDescription": "비밀 역할과 사회적 추리",
+  "unoDescription": "색과 숫자를 맞추세요.",
+  "unoLobby": "봇을 추가하여 플레이어 2명을 채웁니다.",
+  "ludoDescription": "주사위를 굴려 결승점까지 경주하세요.",
+  "ludoLobby": "봇을 추가하여 플레이어 2명을 채웁니다.",
+  "kittensDescription": "폭발하는 고양이를 피하고 마지막까지 살아남으세요.",
+  "kittensLobby": "필요한 경우 봇이 자동으로 추가됩니다.",
+  "errorMessage": "오류: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "네트워크: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "비밀번호: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "대체 IP 주소: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "플레이어 ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "플레이어 {count}명",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "플레이어 {min}–{max}명",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "시작할 때 봇 {count}명이 추가됩니다.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "플레이어당 시작 카드: {count}장",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "봇을 추가하여 테이블에 {count}명을 채웁니다.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "봇을 추가하여 마을에 {count}명을 채웁니다.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "색 선택",
+  "close": "닫기",
+  "deselect": "선택 해제",
+  "selectCard": "선택",
+  "howToPlay": "게임 방법",
+  "howToPlayTooltip": "게임 방법",
+  "gotIt": "알겠습니다!",
+  "botDifficulty": "봇 난이도",
+  "emptyPile": "비어 있음",
+  "noCards": "카드 없음",
+  "drawPileHit": "뽑기 더미 · 뽑기",
+  "drawPile": "뽑기 더미",
+  "yourHand": "내 카드",
+  "swipeCard": "카드를 위로 밀어 내세요",
+  "waitingPlayers": "다른 플레이어를 기다리는 중…",
+  "cardsCount": "카드 {count}장",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "카드 {count}장 선택됨",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "나"
+}

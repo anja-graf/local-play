@@ -1,0 +1,201 @@
+{
+  "@@locale": "az",
+  "settings": "Parametrlər",
+  "language": "Dil",
+  "systemDefault": "Sistemin standartı",
+  "appearance": "Görünüş",
+  "light": "İşıqlı",
+  "dark": "Qaranlıq",
+  "system": "Sistem",
+  "soundVibration": "Səs və vibrasiya",
+  "sound": "Səs",
+  "vibration": "Vibrasiya",
+  "profile": "Profil",
+  "playerName": "Oyunçu adı",
+  "avatar": "Avatar",
+  "gamePreferences": "Oyun seçimləri",
+  "cardBack": "Kartların arxası",
+  "classic": "Klassik",
+  "blue": "Mavi",
+  "red": "Qırmızı",
+  "green": "Yaşıl",
+  "accessibility": "Əlçatanlıq",
+  "textSize": "Mətn ölçüsü",
+  "highContrast": "Yüksək kontrast",
+  "privacy": "Məxfilik",
+  "camera": "Kamera",
+  "cameraAccess": "QR kodları skan edilərkən kameraya giriş icazəsi istənilir.",
+  "cameraInfo": "Kamera məlumatı",
+  "ok": "OK",
+  "about": "Haqqında",
+  "version": "Versiya 1.0.0",
+  "licenses": "Lisenziyalar",
+  "aboutApp": "Tətbiq haqqında",
+  "appDescription": "Yerli çoxoyunçulu oyun təcrübəsi.",
+  "enterName": "Adınızı daxil edin",
+  "cancel": "Ləğv et",
+  "save": "Yadda saxla",
+  "hostGame": "Oyun yarat",
+  "selectGame": "Oyun seçin",
+  "playOffline": "İnternet olmadan birlikdə oynayın.",
+  "serverRunning": "Server işləyir",
+  "roomOpen": "Otağınız açıq qalır",
+  "stopServer": "Serveri dayandır",
+  "includingBots": "(botlar daxil olmaqla)",
+  "keepServerQuestion": "Server işləməyə davam etsin?",
+  "keepServerInfo": "Qoşulmuş oyunçular yenidən qoşulmadan növbəti oyuna qoşula bilərlər.",
+  "keepServer": "Serveri saxla",
+  "joinLocalPlay": "LocalPlay-ə qoşul",
+  "pleaseWait": "Zəhmət olmasa gözləyin...",
+  "startServer": "Serveri başlat",
+  "scanWifi": "1. Wi-Fi şəbəkəsinə qoşulmaq üçün skan edin",
+  "openBrowser": "2. Oyunu brauzerdə açın",
+  "websiteQr": "Saytın QR kodu",
+  "mdnsError": "mDNS başlatmaq mümkün olmadı. IP ünvanından istifadə edin.",
+  "noInternet": "İnternet bağlantısının olmaması barədə xəbərdarlıq normaldır.",
+  "youHost": "Siz ev sahibisiniz",
+  "removePlayer": "Oyunçunu sil",
+  "startGame": "Oyunu başlat",
+  "endGame": "Oyunu bitirək?",
+  "endGameInfo": "Bu, hamı üçün cari raundu bitirəcək.",
+  "endRound": "Raundu bitir",
+  "backSelection": "Oyun seçiminə qayıt",
+  "freePlayDescription": "Məcburi oyun qaydaları yoxdur",
+  "freePlayLobby": "Sərbəst oyunda avtomatik rəqib yoxdur. Tək sınaqdan keçirə bilərsiniz.",
+  "presidentDescription": "Klassik kartlar · kartlarınızdan qurtulun",
+  "blackjackDescription": "Kart götürün və ya dilerə qarşı dayanın",
+  "blackjackLobby": "Diler avtomatikdir. Tək oynaya bilərsiniz.",
+  "werewolfDescription": "Gizli rollar və sosial məntiqi nəticə",
+  "unoDescription": "Rəngləri və rəqəmləri uyğunlaşdırın.",
+  "unoLobby": "Botlar masanı iki oyunçuya qədər tamamlayır.",
+  "ludoDescription": "Zəri atın və finişə yarışın.",
+  "ludoLobby": "Botlar lövhəni iki oyunçuya qədər tamamlayır.",
+  "kittensDescription": "Partlayan pişik balasından qaçın və sağ qalan son oyunçu olun.",
+  "kittensLobby": "Lazım olduqda botlar avtomatik əlavə ediləcək.",
+  "errorMessage": "Xəta: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Şəbəkə: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Şifrə: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Alternativ IP ünvanı: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Oyunçular ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} oyunçu",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} oyunçu",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Başlayanda {count} bot əlavə ediləcək.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Hər oyunçu üçün başlanğıc kartları: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Botlar masanı {count} oyunçuya qədər tamamlayır.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Botlar kəndi {count} oyunçuya qədər tamamlayır.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Rəng seçin",
+  "close": "Bağla",
+  "deselect": "Seçimi ləğv et",
+  "selectCard": "Seç",
+  "howToPlay": "Necə oynamaq olar",
+  "howToPlayTooltip": "Necə oynamaq olar",
+  "gotIt": "Aydındır!",
+  "botDifficulty": "Bot çətinliyi",
+  "emptyPile": "Boş",
+  "noCards": "Kart yoxdur",
+  "drawPileHit": "Kart dəsti · Kart götür",
+  "drawPile": "Kart dəsti",
+  "yourHand": "Əlinizdəki kartlar",
+  "swipeCard": "Kartı oynamaq üçün yuxarı sürüşdürün",
+  "waitingPlayers": "Digər oyunçular gözlənilir…",
+  "cardsCount": "{count} kart",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} kart seçilib",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "siz"
+}

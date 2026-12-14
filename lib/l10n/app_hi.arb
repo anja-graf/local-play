@@ -1,0 +1,201 @@
+{
+  "@@locale": "hi",
+  "settings": "सेटिंग्स",
+  "language": "भाषा",
+  "systemDefault": "सिस्टम की डिफ़ॉल्ट सेटिंग",
+  "appearance": "दिखावट",
+  "light": "लाइट",
+  "dark": "डार्क",
+  "system": "सिस्टम",
+  "soundVibration": "ध्वनि और कंपन",
+  "sound": "ध्वनि",
+  "vibration": "कंपन",
+  "profile": "प्रोफ़ाइल",
+  "playerName": "खिलाड़ी का नाम",
+  "avatar": "अवतार",
+  "gamePreferences": "खेल की प्राथमिकताएँ",
+  "cardBack": "पत्तों का पिछला भाग",
+  "classic": "क्लासिक",
+  "blue": "नीला",
+  "red": "लाल",
+  "green": "हरा",
+  "accessibility": "सुलभता",
+  "textSize": "टेक्स्ट का आकार",
+  "highContrast": "उच्च कंट्रास्ट",
+  "privacy": "गोपनीयता",
+  "camera": "कैमरा",
+  "cameraAccess": "QR कोड स्कैन करते समय कैमरे की अनुमति माँगी जाती है।",
+  "cameraInfo": "कैमरे की जानकारी",
+  "ok": "ठीक है",
+  "about": "जानकारी",
+  "version": "संस्करण 1.0.0",
+  "licenses": "लाइसेंस",
+  "aboutApp": "ऐप के बारे में",
+  "appDescription": "स्थानीय मल्टीप्लेयर गेम का अनुभव।",
+  "enterName": "अपना नाम दर्ज करें",
+  "cancel": "रद्द करें",
+  "save": "सहेजें",
+  "hostGame": "खेल होस्ट करें",
+  "selectGame": "खेल चुनें",
+  "playOffline": "इंटरनेट के बिना साथ खेलें।",
+  "serverRunning": "सर्वर चालू है",
+  "roomOpen": "आपका कमरा खुला रहेगा",
+  "stopServer": "सर्वर बंद करें",
+  "includingBots": "(बॉट सहित)",
+  "keepServerQuestion": "सर्वर चालू रखें?",
+  "keepServerInfo": "जुड़े हुए खिलाड़ी दोबारा कनेक्ट किए बिना आपके अगले खेल में शामिल हो सकते हैं।",
+  "keepServer": "सर्वर चालू रखें",
+  "joinLocalPlay": "LocalPlay में शामिल हों",
+  "pleaseWait": "कृपया प्रतीक्षा करें...",
+  "startServer": "सर्वर शुरू करें",
+  "scanWifi": "1. Wi-Fi से जुड़ने के लिए स्कैन करें",
+  "openBrowser": "2. ब्राउज़र में खेल खोलें",
+  "websiteQr": "वेबसाइट का QR कोड",
+  "mdnsError": "mDNS शुरू नहीं हो सका। IP पते का उपयोग करें।",
+  "noInternet": "इंटरनेट कनेक्शन न होने की चेतावनी सामान्य है।",
+  "youHost": "आप होस्ट हैं",
+  "removePlayer": "खिलाड़ी हटाएँ",
+  "startGame": "खेल शुरू करें",
+  "endGame": "खेल समाप्त करें?",
+  "endGameInfo": "इससे सभी का वर्तमान राउंड समाप्त हो जाएगा।",
+  "endRound": "राउंड समाप्त करें",
+  "backSelection": "खेल चयन पर वापस जाएँ",
+  "freePlayDescription": "खेल के कोई अनिवार्य नियम नहीं",
+  "freePlayLobby": "फ़्री प्ले में कोई स्वचालित प्रतिद्वंद्वी नहीं है। आप अकेले प्रयोग कर सकते हैं।",
+  "presidentDescription": "क्लासिक पत्ते · अपने पत्तों से छुटकारा पाएँ",
+  "blackjackDescription": "डीलर के विरुद्ध पत्ता लें या रुकें",
+  "blackjackLobby": "डीलर स्वचालित है। आप अकेले खेल सकते हैं।",
+  "werewolfDescription": "गुप्त भूमिकाएँ और सामाजिक अनुमान",
+  "unoDescription": "रंग और संख्याएँ मिलाएँ।",
+  "unoLobby": "बॉट खिलाड़ियों की संख्या दो तक पूरी करते हैं।",
+  "ludoDescription": "पासा फेंकें और मंज़िल तक दौड़ें।",
+  "ludoLobby": "बॉट बोर्ड पर खिलाड़ियों की संख्या दो तक पूरी करते हैं।",
+  "kittensDescription": "विस्फोटक बिल्ली के बच्चे से बचें और आख़िरी जीवित खिलाड़ी बनें।",
+  "kittensLobby": "ज़रूरत पड़ने पर बॉट अपने आप जोड़े जाएँगे।",
+  "errorMessage": "त्रुटि: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "नेटवर्क: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "पासवर्ड: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "वैकल्पिक IP पता: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "खिलाड़ी ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} खिलाड़ी",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} खिलाड़ी",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "शुरू करते समय {count} बॉट जोड़े जाएँगे।",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "प्रति खिलाड़ी शुरुआती पत्ते: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "बॉट मेज़ पर खिलाड़ियों की संख्या {count} तक पूरी करते हैं।",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "बॉट गाँव में खिलाड़ियों की संख्या {count} तक पूरी करते हैं।",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "रंग चुनें",
+  "close": "बंद करें",
+  "deselect": "चयन हटाएँ",
+  "selectCard": "चुनें",
+  "howToPlay": "कैसे खेलें",
+  "howToPlayTooltip": "कैसे खेलें",
+  "gotIt": "समझ गया!",
+  "botDifficulty": "बॉट का कठिनाई स्तर",
+  "emptyPile": "खाली",
+  "noCards": "कोई पत्ता नहीं",
+  "drawPileHit": "पत्तों की गड्डी · पत्ता लें",
+  "drawPile": "पत्तों की गड्डी",
+  "yourHand": "आपके पत्ते",
+  "swipeCard": "पत्ता खेलने के लिए ऊपर स्वाइप करें",
+  "waitingPlayers": "अन्य खिलाड़ियों की प्रतीक्षा…",
+  "cardsCount": "{count} पत्ते",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} पत्ते चुने गए",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "आप"
+}

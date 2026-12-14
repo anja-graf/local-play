@@ -1,0 +1,201 @@
+{
+  "@@locale": "nb",
+  "settings": "Innstillinger",
+  "language": "Språk",
+  "systemDefault": "Systemstandard",
+  "appearance": "Utseende",
+  "light": "Lys",
+  "dark": "Mørk",
+  "system": "System",
+  "soundVibration": "Lyd og vibrasjon",
+  "sound": "Lyd",
+  "vibration": "Vibrasjon",
+  "profile": "Profil",
+  "playerName": "Spillernavn",
+  "avatar": "Avatar",
+  "gamePreferences": "Spillinnstillinger",
+  "cardBack": "Kortbakside",
+  "classic": "Klassisk",
+  "blue": "Blå",
+  "red": "Rød",
+  "green": "Grønn",
+  "accessibility": "Tilgjengelighet",
+  "textSize": "Tekststørrelse",
+  "highContrast": "Høy kontrast",
+  "privacy": "Personvern",
+  "camera": "Kamera",
+  "cameraAccess": "Kameratilgang etterspørres ved skanning av QR-koder.",
+  "cameraInfo": "Kamerainformasjon",
+  "ok": "OK",
+  "about": "Om",
+  "version": "Versjon 1.0.0",
+  "licenses": "Lisenser",
+  "aboutApp": "Om appen",
+  "appDescription": "En lokal spillopplevelse for flere spillere.",
+  "enterName": "Skriv inn navnet ditt",
+  "cancel": "Avbryt",
+  "save": "Lagre",
+  "hostGame": "Vær vert for et spill",
+  "selectGame": "Velg et spill",
+  "playOffline": "Spill sammen uten internett.",
+  "serverRunning": "Serveren kjører",
+  "roomOpen": "Rommet ditt forblir åpent",
+  "stopServer": "Stopp server",
+  "includingBots": "(inkludert roboter)",
+  "keepServerQuestion": "Skal serveren fortsette å kjøre?",
+  "keepServerInfo": "Tilkoblede spillere kan bli med i neste spill uten å koble til på nytt.",
+  "keepServer": "Behold server",
+  "joinLocalPlay": "Bli med i LocalPlay",
+  "pleaseWait": "Vent litt...",
+  "startServer": "Start server",
+  "scanWifi": "1. Skann for å koble til Wi-Fi",
+  "openBrowser": "2. Åpne spillet i nettleseren",
+  "websiteQr": "QR-kode til nettsiden",
+  "mdnsError": "mDNS kunne ikke startes. Bruk IP-adressen.",
+  "noInternet": "Advarselen om manglende internettforbindelse er normal.",
+  "youHost": "Du er verten",
+  "removePlayer": "Fjern spiller",
+  "startGame": "Start spill",
+  "endGame": "Avslutte spillet?",
+  "endGameInfo": "Dette avslutter den nåværende runden for alle.",
+  "endRound": "Avslutt runde",
+  "backSelection": "Tilbake til spillvalg",
+  "freePlayDescription": "Ingen faste spilleregler",
+  "freePlayLobby": "Fritt spill har ingen automatisk motstander. Du kan eksperimentere alene.",
+  "presidentDescription": "Klassiske kort · bli kvitt kortene dine",
+  "blackjackDescription": "Trekk kort eller stå mot dealeren",
+  "blackjackLobby": "Dealeren er automatisk. Du kan spille alene.",
+  "werewolfDescription": "Hemmelige roller og sosial deduksjon",
+  "unoDescription": "Match farger og tall.",
+  "unoLobby": "Roboter fyller bordet opp til to spillere.",
+  "ludoDescription": "Kast terningen og kom først i mål.",
+  "ludoLobby": "Roboter fyller brettet opp til to spillere.",
+  "kittensDescription": "Unngå den eksploderende kattungen og vær den siste overlevende spilleren.",
+  "kittensLobby": "Roboter legges til automatisk ved behov.",
+  "errorMessage": "Feil: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Nettverk: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Passord: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Alternativ IP-adresse: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Spillere ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} spillere",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} spillere",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "{count} roboter legges til ved start.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Startkort per spiller: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Roboter fyller bordet opp til {count} spillere.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Roboter fyller landsbyen opp til {count} spillere.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Velg en farge",
+  "close": "Lukk",
+  "deselect": "Opphev valg",
+  "selectCard": "Velg",
+  "howToPlay": "Slik spiller du",
+  "howToPlayTooltip": "Slik spiller du",
+  "gotIt": "Skjønner!",
+  "botDifficulty": "Vanskelighetsgrad for roboter",
+  "emptyPile": "Tom",
+  "noCards": "Ingen kort",
+  "drawPileHit": "Trekkbunke · Trekk kort",
+  "drawPile": "Trekkbunke",
+  "yourHand": "Hånden din",
+  "swipeCard": "Sveip et kort opp for å spille det",
+  "waitingPlayers": "Venter på andre spillere…",
+  "cardsCount": "{count} kort",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} kort valgt",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "deg"
+}

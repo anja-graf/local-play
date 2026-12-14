@@ -1,0 +1,201 @@
+{
+  "@@locale": "et",
+  "settings": "Seaded",
+  "language": "Keel",
+  "systemDefault": "Süsteemi vaikeseade",
+  "appearance": "Välimus",
+  "light": "Hele",
+  "dark": "Tume",
+  "system": "Süsteem",
+  "soundVibration": "Heli ja vibratsioon",
+  "sound": "Heli",
+  "vibration": "Vibratsioon",
+  "profile": "Profiil",
+  "playerName": "Mängija nimi",
+  "avatar": "Avatar",
+  "gamePreferences": "Mängueelistused",
+  "cardBack": "Kaardi tagakülg",
+  "classic": "Klassikaline",
+  "blue": "Sinine",
+  "red": "Punane",
+  "green": "Roheline",
+  "accessibility": "Ligipääsetavus",
+  "textSize": "Teksti suurus",
+  "highContrast": "Suur kontrast",
+  "privacy": "Privaatsus",
+  "camera": "Kaamera",
+  "cameraAccess": "QR-koodide skannimisel küsitakse juurdepääsu kaamerale.",
+  "cameraInfo": "Kaamera teave",
+  "ok": "OK",
+  "about": "Teave",
+  "version": "Versioon 1.0.0",
+  "licenses": "Litsentsid",
+  "aboutApp": "Rakenduse teave",
+  "appDescription": "Kohalik mitmikmängukogemus.",
+  "enterName": "Sisesta oma nimi",
+  "cancel": "Tühista",
+  "save": "Salvesta",
+  "hostGame": "Loo mäng",
+  "selectGame": "Vali mäng",
+  "playOffline": "Mängige koos ilma internetita.",
+  "serverRunning": "Server töötab",
+  "roomOpen": "Sinu tuba jääb avatuks",
+  "stopServer": "Peata server",
+  "includingBots": "(sh robotid)",
+  "keepServerQuestion": "Kas jätta server tööle?",
+  "keepServerInfo": "Ühendatud mängijad saavad liituda järgmise mänguga uuesti ühendamata.",
+  "keepServer": "Jäta server tööle",
+  "joinLocalPlay": "Liitu LocalPlayga",
+  "pleaseWait": "Palun oota...",
+  "startServer": "Käivita server",
+  "scanWifi": "1. Skanni Wi-Fi-ga ühendamiseks",
+  "openBrowser": "2. Ava mäng brauseris",
+  "websiteQr": "Veebilehe QR-kood",
+  "mdnsError": "mDNS-i käivitamine ebaõnnestus. Kasuta IP-aadressi.",
+  "noInternet": "Internetiühenduse puudumise hoiatus on normaalne.",
+  "youHost": "Sina oled võõrustaja",
+  "removePlayer": "Eemalda mängija",
+  "startGame": "Alusta mängu",
+  "endGame": "Lõpetada mäng?",
+  "endGameInfo": "See lõpetab praeguse vooru kõigi jaoks.",
+  "endRound": "Lõpeta voor",
+  "backSelection": "Tagasi mängu valimise juurde",
+  "freePlayDescription": "Kohustuslike mängureegliteta",
+  "freePlayLobby": "Vabas mängus pole automaatset vastast. Võid üksi katsetada.",
+  "presidentDescription": "Klassikalised kaardid · vabane oma kaartidest",
+  "blackjackDescription": "Võta kaart või peatu diileri vastu",
+  "blackjackLobby": "Diiler tegutseb automaatselt. Võid mängida üksi.",
+  "werewolfDescription": "Salajased rollid ja sotsiaalne järeldamine",
+  "unoDescription": "Sobita värve ja numbreid.",
+  "unoLobby": "Robotid täidavad laua kahe mängijani.",
+  "ludoDescription": "Veereta täringut ja jõua esimesena finišisse.",
+  "ludoLobby": "Robotid täidavad mängulaua kahe mängijani.",
+  "kittensDescription": "Väldi plahvatavat kassipoega ja jää viimaseks ellujäänuks.",
+  "kittensLobby": "Vajadusel lisatakse robotid automaatselt.",
+  "errorMessage": "Viga: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Võrk: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Parool: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Varu-IP-aadress: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Mängijad ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} mängijat",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} mängijat",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Alustamisel lisatakse {count} robotit.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Algkaarte mängija kohta: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Robotid täidavad laua {count} mängijani.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Robotid täidavad küla {count} mängijani.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Vali värv",
+  "close": "Sulge",
+  "deselect": "Tühista valik",
+  "selectCard": "Vali",
+  "howToPlay": "Mängujuhend",
+  "howToPlayTooltip": "Mängujuhend",
+  "gotIt": "Selge!",
+  "botDifficulty": "Robotite raskusaste",
+  "emptyPile": "Tühi",
+  "noCards": "Kaarte pole",
+  "drawPileHit": "Tõmbepakk · Võta kaart",
+  "drawPile": "Tõmbepakk",
+  "yourHand": "Sinu kaardid",
+  "swipeCard": "Kaardi mängimiseks pühi seda üles",
+  "waitingPlayers": "Teiste mängijate ootel…",
+  "cardsCount": "{count} kaarti",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Valitud kaarte: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "sina"
+}

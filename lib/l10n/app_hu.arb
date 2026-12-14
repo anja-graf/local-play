@@ -1,0 +1,201 @@
+{
+  "@@locale": "hu",
+  "settings": "Beállítások",
+  "language": "Nyelv",
+  "systemDefault": "Rendszer alapértelmezése",
+  "appearance": "Megjelenés",
+  "light": "Világos",
+  "dark": "Sötét",
+  "system": "Rendszer",
+  "soundVibration": "Hang és rezgés",
+  "sound": "Hang",
+  "vibration": "Rezgés",
+  "profile": "Profil",
+  "playerName": "Játékos neve",
+  "avatar": "Avatár",
+  "gamePreferences": "Játékbeállítások",
+  "cardBack": "Kártyahátlap",
+  "classic": "Klasszikus",
+  "blue": "Kék",
+  "red": "Piros",
+  "green": "Zöld",
+  "accessibility": "Akadálymentesítés",
+  "textSize": "Szövegméret",
+  "highContrast": "Nagy kontraszt",
+  "privacy": "Adatvédelem",
+  "camera": "Kamera",
+  "cameraAccess": "A QR-kódok beolvasásakor kamera-hozzáférést kérünk.",
+  "cameraInfo": "Kamerainformáció",
+  "ok": "OK",
+  "about": "Névjegy",
+  "version": "1.0.0 verzió",
+  "licenses": "Licencek",
+  "aboutApp": "Az alkalmazásról",
+  "appDescription": "Helyi többjátékos játékélmény.",
+  "enterName": "Add meg a neved",
+  "cancel": "Mégse",
+  "save": "Mentés",
+  "hostGame": "Játék létrehozása",
+  "selectGame": "Válassz játékot",
+  "playOffline": "Játsszatok együtt internet nélkül.",
+  "serverRunning": "A szerver fut",
+  "roomOpen": "A szobád nyitva marad",
+  "stopServer": "Szerver leállítása",
+  "includingBots": "(botokkal együtt)",
+  "keepServerQuestion": "Fusson tovább a szerver?",
+  "keepServerInfo": "A csatlakozott játékosok újracsatlakozás nélkül beléphetnek a következő játékba.",
+  "keepServer": "Szerver megtartása",
+  "joinLocalPlay": "Csatlakozás a LocalPlayhez",
+  "pleaseWait": "Kérjük, várj...",
+  "startServer": "Szerver indítása",
+  "scanWifi": "1. Olvasd be a kódot a Wi-Fi-csatlakozáshoz",
+  "openBrowser": "2. Nyisd meg a játékot a böngészőben",
+  "websiteQr": "A weboldal QR-kódja",
+  "mdnsError": "Az mDNS nem indítható. Használd az IP-címet.",
+  "noInternet": "Az internetkapcsolat hiányára figyelmeztető üzenet normális.",
+  "youHost": "Te vagy a házigazda",
+  "removePlayer": "Játékos eltávolítása",
+  "startGame": "Játék indítása",
+  "endGame": "Befejezed a játékot?",
+  "endGameInfo": "Ezzel mindenki számára véget ér az aktuális kör.",
+  "endRound": "Kör befejezése",
+  "backSelection": "Vissza a játékválasztáshoz",
+  "freePlayDescription": "Nincsenek kötelező játékszabályok",
+  "freePlayLobby": "A szabad játékban nincs automatikus ellenfél. Egyedül is kísérletezhetsz.",
+  "presidentDescription": "Klasszikus kártyák · szabadulj meg a lapjaidtól",
+  "blackjackDescription": "Húzz lapot vagy állj meg az osztó ellen",
+  "blackjackLobby": "Az osztó automatikus. Egyedül is játszhatsz.",
+  "werewolfDescription": "Titkos szerepek és társas következtetés",
+  "unoDescription": "Párosíts színeket és számokat.",
+  "unoLobby": "A botok két játékosra egészítik ki az asztalt.",
+  "ludoDescription": "Dobj a kockával és érj elsőként célba.",
+  "ludoLobby": "A botok két játékosra egészítik ki a mezőnyt.",
+  "kittensDescription": "Kerüld el a robbanó cicát, és maradj utolsóként életben.",
+  "kittensLobby": "Szükség esetén automatikusan hozzáadunk botokat.",
+  "errorMessage": "Hiba: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Hálózat: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Jelszó: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Tartalék IP-cím: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Játékosok ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} játékos",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} játékos",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Induláskor {count} bot csatlakozik.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Kezdőlapok játékosonként: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "A botok {count} játékosra egészítik ki az asztalt.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "A botok {count} játékosra egészítik ki a falut.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Válassz színt",
+  "close": "Bezárás",
+  "deselect": "Kijelölés törlése",
+  "selectCard": "Kijelölés",
+  "howToPlay": "Játékszabályok",
+  "howToPlayTooltip": "Játékszabályok",
+  "gotIt": "Értem!",
+  "botDifficulty": "Botok nehézségi szintje",
+  "emptyPile": "Üres",
+  "noCards": "Nincs kártya",
+  "drawPileHit": "Húzópakli · Húzás",
+  "drawPile": "Húzópakli",
+  "yourHand": "Lapjaid",
+  "swipeCard": "A kijátszáshoz húzd felfelé a lapot",
+  "waitingPlayers": "Várakozás a többi játékosra…",
+  "cardsCount": "{count} kártya",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} kiválasztott kártya",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "te"
+}

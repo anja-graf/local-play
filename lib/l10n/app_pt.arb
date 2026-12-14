@@ -1,0 +1,201 @@
+{
+  "@@locale": "pt",
+  "settings": "Definições",
+  "language": "Idioma",
+  "systemDefault": "Predefinição do sistema",
+  "appearance": "Aparência",
+  "light": "Claro",
+  "dark": "Escuro",
+  "system": "Sistema",
+  "soundVibration": "Som e vibração",
+  "sound": "Som",
+  "vibration": "Vibração",
+  "profile": "Perfil",
+  "playerName": "Nome do jogador",
+  "avatar": "Avatar",
+  "gamePreferences": "Preferências de jogo",
+  "cardBack": "Verso das cartas",
+  "classic": "Clássico",
+  "blue": "Azul",
+  "red": "Vermelho",
+  "green": "Verde",
+  "accessibility": "Acessibilidade",
+  "textSize": "Tamanho do texto",
+  "highContrast": "Alto contraste",
+  "privacy": "Privacidade",
+  "camera": "Câmara",
+  "cameraAccess": "O acesso à câmara é pedido ao ler códigos QR.",
+  "cameraInfo": "Informações da câmara",
+  "ok": "OK",
+  "about": "Sobre",
+  "version": "Versão 1.0.0",
+  "licenses": "Licenças",
+  "aboutApp": "Sobre a aplicação",
+  "appDescription": "Uma experiência de jogo multijogador local.",
+  "enterName": "Introduza o seu nome",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "hostGame": "Criar partida",
+  "selectGame": "Escolher um jogo",
+  "playOffline": "Joguem juntos sem internet.",
+  "serverRunning": "Servidor em execução",
+  "roomOpen": "A sua sala permanece aberta",
+  "stopServer": "Parar servidor",
+  "includingBots": "(incluindo bots)",
+  "keepServerQuestion": "Manter o servidor em execução?",
+  "keepServerInfo": "Os jogadores ligados podem entrar na próxima partida sem voltar a ligar-se.",
+  "keepServer": "Manter servidor",
+  "joinLocalPlay": "Entrar no LocalPlay",
+  "pleaseWait": "Aguarde...",
+  "startServer": "Iniciar servidor",
+  "scanWifi": "1. Leia o código para ligar ao Wi-Fi",
+  "openBrowser": "2. Abra o jogo no navegador",
+  "websiteQr": "Código QR do site",
+  "mdnsError": "Não foi possível iniciar o mDNS. Use o endereço IP.",
+  "noInternet": "O aviso de falta de ligação à internet é normal.",
+  "youHost": "É o anfitrião",
+  "removePlayer": "Remover jogador",
+  "startGame": "Iniciar partida",
+  "endGame": "Terminar partida?",
+  "endGameInfo": "Isto termina a ronda atual para todos.",
+  "endRound": "Terminar ronda",
+  "backSelection": "Voltar à seleção de jogos",
+  "freePlayDescription": "Sem regras de jogo obrigatórias",
+  "freePlayLobby": "O jogo livre não tem adversários automáticos. Pode experimentar sozinho.",
+  "presidentDescription": "Cartas clássicas · livre-se das suas cartas",
+  "blackjackDescription": "Pedir carta ou parar contra a banca",
+  "blackjackLobby": "A banca é automática. Pode jogar sozinho.",
+  "werewolfDescription": "Papéis secretos e dedução social",
+  "unoDescription": "Combine cores e números.",
+  "unoLobby": "Os bots completam a mesa até dois jogadores.",
+  "ludoDescription": "Lance os dados e corra até à meta.",
+  "ludoLobby": "Os bots completam o tabuleiro até dois jogadores.",
+  "kittensDescription": "Evite o gatinho explosivo e seja o último sobrevivente.",
+  "kittensLobby": "Os bots serão adicionados automaticamente se necessário.",
+  "errorMessage": "Erro: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Rede: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Palavra-passe: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Endereço IP alternativo: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Jogadores ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} jogadores",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} jogadores",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Serão adicionados {count} bots ao iniciar.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Cartas iniciais por jogador: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Os bots completam a mesa até {count} jogadores.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Os bots completam a aldeia até {count} jogadores.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Escolher uma cor",
+  "close": "Fechar",
+  "deselect": "Desmarcar",
+  "selectCard": "Selecionar",
+  "howToPlay": "Como jogar",
+  "howToPlayTooltip": "Como jogar",
+  "gotIt": "Entendido!",
+  "botDifficulty": "Dificuldade dos bots",
+  "emptyPile": "Vazio",
+  "noCards": "Sem cartas",
+  "drawPileHit": "Monte de compra · Pedir carta",
+  "drawPile": "Monte de compra",
+  "yourHand": "A sua mão",
+  "swipeCard": "Deslize uma carta para cima para a jogar",
+  "waitingPlayers": "À espera de outros jogadores…",
+  "cardsCount": "{count} cartas",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} cartas selecionadas",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "você"
+}

@@ -1,0 +1,201 @@
+{
+  "@@locale": "mk",
+  "settings": "Поставки",
+  "language": "Јазик",
+  "systemDefault": "Системски стандард",
+  "appearance": "Изглед",
+  "light": "Светол",
+  "dark": "Темен",
+  "system": "Систем",
+  "soundVibration": "Звук и вибрации",
+  "sound": "Звук",
+  "vibration": "Вибрации",
+  "profile": "Профил",
+  "playerName": "Име на играч",
+  "avatar": "Аватар",
+  "gamePreferences": "Поставки за игра",
+  "cardBack": "Задна страна на картите",
+  "classic": "Класична",
+  "blue": "Сина",
+  "red": "Црвена",
+  "green": "Зелена",
+  "accessibility": "Пристапност",
+  "textSize": "Големина на текст",
+  "highContrast": "Висок контраст",
+  "privacy": "Приватност",
+  "camera": "Камера",
+  "cameraAccess": "Се бара пристап до камерата при скенирање QR-кодови.",
+  "cameraInfo": "Информации за камерата",
+  "ok": "Во ред",
+  "about": "За",
+  "version": "Верзија 1.0.0",
+  "licenses": "Лиценци",
+  "aboutApp": "За апликацијата",
+  "appDescription": "Локална игра за повеќе играчи.",
+  "enterName": "Внеси го твоето име",
+  "cancel": "Откажи",
+  "save": "Зачувај",
+  "hostGame": "Создај игра",
+  "selectGame": "Избери игра",
+  "playOffline": "Играјте заедно без интернет.",
+  "serverRunning": "Серверот работи",
+  "roomOpen": "Твојата соба останува отворена",
+  "stopServer": "Запри го серверот",
+  "includingBots": "(вклучувајќи ботови)",
+  "keepServerQuestion": "Да остане серверот вклучен?",
+  "keepServerInfo": "Поврзаните играчи можат да се приклучат на следната игра без повторно поврзување.",
+  "keepServer": "Задржи го серверот",
+  "joinLocalPlay": "Приклучи се на LocalPlay",
+  "pleaseWait": "Почекај...",
+  "startServer": "Стартувај го серверот",
+  "scanWifi": "1. Скенирај за поврзување со Wi-Fi",
+  "openBrowser": "2. Отвори ја играта во прелистувачот",
+  "websiteQr": "QR-код на веб-страницата",
+  "mdnsError": "mDNS не може да стартува. Користи ја IP-адресата.",
+  "noInternet": "Предупредувањето за немање интернет е нормално.",
+  "youHost": "Ти си домаќинот",
+  "removePlayer": "Отстрани играч",
+  "startGame": "Почни игра",
+  "endGame": "Да заврши играта?",
+  "endGameInfo": "Ова го завршува тековниот круг за сите.",
+  "endRound": "Заврши круг",
+  "backSelection": "Назад кон изборот на игра",
+  "freePlayDescription": "Без задолжителни правила",
+  "freePlayLobby": "Слободната игра нема автоматски противник. Можеш да експериментираш самостојно.",
+  "presidentDescription": "Класични карти · ослободи се од картите",
+  "blackjackDescription": "Повлечи карта или застани против делителот",
+  "blackjackLobby": "Делителот е автоматски. Можеш да играш самостојно.",
+  "werewolfDescription": "Тајни улоги и социјална дедукција",
+  "unoDescription": "Усогласи бои и броеви.",
+  "unoLobby": "Ботовите ја дополнуваат масата до двајца играчи.",
+  "ludoDescription": "Фрли ја коцката и тркај се до целта.",
+  "ludoLobby": "Ботовите ја дополнуваат таблата до двајца играчи.",
+  "kittensDescription": "Избегни го експлозивното маче и остани последниот жив играч.",
+  "kittensLobby": "Ботовите се додаваат автоматски по потреба.",
+  "errorMessage": "Грешка: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Мрежа: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Лозинка: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Резервна IP-адреса: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Играчи ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Број на играчи: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Играчи: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "На почеток ќе се додадат ботови: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Почетни карти по играч: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Ботовите ја дополнуваат масата до {count} играчи.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Ботовите го дополнуваат селото до {count} играчи.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Избери боја",
+  "close": "Затвори",
+  "deselect": "Откажи избор",
+  "selectCard": "Избери",
+  "howToPlay": "Како се игра",
+  "howToPlayTooltip": "Како се игра",
+  "gotIt": "Разбрав!",
+  "botDifficulty": "Тежина на ботовите",
+  "emptyPile": "Празно",
+  "noCards": "Нема карти",
+  "drawPileHit": "Куп за влечење · Повлечи",
+  "drawPile": "Куп за влечење",
+  "yourHand": "Твоите карти",
+  "swipeCard": "Повлечи карта нагоре за да ја одиграш",
+  "waitingPlayers": "Се чекаат другите играчи…",
+  "cardsCount": "Број на карти: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Избрани карти: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "ти"
+}

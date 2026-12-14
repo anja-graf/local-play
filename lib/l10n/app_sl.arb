@@ -1,0 +1,201 @@
+{
+  "@@locale": "sl",
+  "settings": "Nastavitve",
+  "language": "Jezik",
+  "systemDefault": "Privzeto po sistemu",
+  "appearance": "Videz",
+  "light": "Svetlo",
+  "dark": "Temno",
+  "system": "Sistem",
+  "soundVibration": "Zvok in vibriranje",
+  "sound": "Zvok",
+  "vibration": "Vibriranje",
+  "profile": "Profil",
+  "playerName": "Ime igralca",
+  "avatar": "Avatar",
+  "gamePreferences": "Nastavitve igre",
+  "cardBack": "Hrbtna stran kart",
+  "classic": "Klasična",
+  "blue": "Modra",
+  "red": "Rdeča",
+  "green": "Zelena",
+  "accessibility": "Dostopnost",
+  "textSize": "Velikost besedila",
+  "highContrast": "Visok kontrast",
+  "privacy": "Zasebnost",
+  "camera": "Kamera",
+  "cameraAccess": "Pri skeniranju kod QR se zahteva dostop do kamere.",
+  "cameraInfo": "Informacije o kameri",
+  "ok": "V redu",
+  "about": "O aplikaciji",
+  "version": "Različica 1.0.0",
+  "licenses": "Licence",
+  "aboutApp": "O aplikaciji",
+  "appDescription": "Lokalno igranje za več igralcev.",
+  "enterName": "Vnesi svoje ime",
+  "cancel": "Prekliči",
+  "save": "Shrani",
+  "hostGame": "Ustvari igro",
+  "selectGame": "Izberi igro",
+  "playOffline": "Igrajte skupaj brez interneta.",
+  "serverRunning": "Strežnik deluje",
+  "roomOpen": "Tvoja soba ostane odprta",
+  "stopServer": "Ustavi strežnik",
+  "includingBots": "(vključno z boti)",
+  "keepServerQuestion": "Naj strežnik ostane zagnan?",
+  "keepServerInfo": "Povezani igralci se lahko pridružijo naslednji igri brez ponovne povezave.",
+  "keepServer": "Ohrani strežnik",
+  "joinLocalPlay": "Pridruži se LocalPlayu",
+  "pleaseWait": "Počakaj...",
+  "startServer": "Zaženi strežnik",
+  "scanWifi": "1. Skeniraj za povezavo z Wi-Fi",
+  "openBrowser": "2. Odpri igro v brskalniku",
+  "websiteQr": "Koda QR spletne strani",
+  "mdnsError": "mDNS se ni mogel zagnati. Uporabi naslov IP.",
+  "noInternet": "Opozorilo o odsotnosti internetne povezave je normalno.",
+  "youHost": "Ti si gostitelj",
+  "removePlayer": "Odstrani igralca",
+  "startGame": "Začni igro",
+  "endGame": "Končati igro?",
+  "endGameInfo": "To konča trenutni krog za vse.",
+  "endRound": "Končaj krog",
+  "backSelection": "Nazaj na izbiro igre",
+  "freePlayDescription": "Brez obveznih pravil igre",
+  "freePlayLobby": "Prosta igra nima samodejnega nasprotnika. Lahko preizkušaš samostojno.",
+  "presidentDescription": "Klasične karte · znebi se svojih kart",
+  "blackjackDescription": "Povleci karto ali se ustavi proti delivcu",
+  "blackjackLobby": "Delivec je samodejen. Igraš lahko samostojno.",
+  "werewolfDescription": "Skrivne vloge in družbeno sklepanje",
+  "unoDescription": "Ujemaj barve in številke.",
+  "unoLobby": "Boti dopolnijo mizo do dveh igralcev.",
+  "ludoDescription": "Vrzi kocko in tekmuj do cilja.",
+  "ludoLobby": "Boti dopolnijo ploščo do dveh igralcev.",
+  "kittensDescription": "Izogni se eksplozivnemu mucku in ostani zadnji živi igralec.",
+  "kittensLobby": "Boti se po potrebi dodajo samodejno.",
+  "errorMessage": "Napaka: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Omrežje: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Geslo: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Nadomestni naslov IP: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Igralci ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Število igralcev: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Igralci: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Ob začetku bodo dodani boti: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Začetne karte na igralca: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Boti dopolnijo mizo do {count} igralcev.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Boti dopolnijo vas do {count} igralcev.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Izberi barvo",
+  "close": "Zapri",
+  "deselect": "Prekliči izbiro",
+  "selectCard": "Izberi",
+  "howToPlay": "Kako igrati",
+  "howToPlayTooltip": "Kako igrati",
+  "gotIt": "Razumem!",
+  "botDifficulty": "Težavnost botov",
+  "emptyPile": "Prazno",
+  "noCards": "Ni kart",
+  "drawPileHit": "Kup za vlečenje · Vleci",
+  "drawPile": "Kup za vlečenje",
+  "yourHand": "Tvoje karte",
+  "swipeCard": "Za igranje povleci karto navzgor",
+  "waitingPlayers": "Čakanje na druge igralce…",
+  "cardsCount": "Število kart: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Izbrane karte: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "ti"
+}

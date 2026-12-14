@@ -1,0 +1,201 @@
+{
+  "@@locale": "gsw",
+  "settings": "Istellige",
+  "language": "Sprach",
+  "systemDefault": "Systemstandard",
+  "appearance": "Usgseh",
+  "light": "Häll",
+  "dark": "Dunkel",
+  "system": "System",
+  "soundVibration": "Ton und Vibration",
+  "sound": "Ton",
+  "vibration": "Vibration",
+  "profile": "Profil",
+  "playerName": "Spielername",
+  "avatar": "Avatar",
+  "gamePreferences": "Spiliistellige",
+  "cardBack": "Charterugge",
+  "classic": "Klassisch",
+  "blue": "Blau",
+  "red": "Rot",
+  "green": "Grüen",
+  "accessibility": "Barrierefreiheit",
+  "textSize": "Textgrössi",
+  "highContrast": "Hoche Kontrast",
+  "privacy": "Privatsphäre",
+  "camera": "Kamera",
+  "cameraAccess": "Bim Scanne vo QR-Codes wird de Kamerazuegriff aagforderet.",
+  "cameraInfo": "Kamerainfo",
+  "ok": "OK",
+  "about": "Über",
+  "version": "Version 1.0.0",
+  "licenses": "Lizänze",
+  "aboutApp": "Über d App",
+  "appDescription": "Zäme lokal mit mehrere Lüüt spiele.",
+  "enterName": "Gib din Name ii",
+  "cancel": "Abbräche",
+  "save": "Spichere",
+  "hostGame": "Spil hoste",
+  "selectGame": "Wähl es Spil",
+  "playOffline": "Spiled zäme ohni Internet.",
+  "serverRunning": "Server lauft",
+  "roomOpen": "Din Ruum bliibt offe",
+  "stopServer": "Server stoppe",
+  "includingBots": "(mit Bots)",
+  "keepServerQuestion": "Server wiiter laufe lah?",
+  "keepServerInfo": "Verbundeni Spieler chönd bim nächste Spil ohni neui Verbindig mitmache.",
+  "keepServer": "Server laufe lah",
+  "joinLocalPlay": "Bi LocalPlay mitmache",
+  "pleaseWait": "Bitte warte...",
+  "startServer": "Server starte",
+  "scanWifi": "1. Scanne zum Verbinde mit em WLAN",
+  "openBrowser": "2. Mach s Spil im Browser uf",
+  "websiteQr": "QR-Code vo de Website",
+  "mdnsError": "mDNS het nöd chönne starte. Bruuch d IP-Adrässe.",
+  "noInternet": "D Warnig, dass kei Internetverbindig da isch, isch normal.",
+  "youHost": "Du bisch de Host",
+  "removePlayer": "Spieler entferne",
+  "startGame": "Spil starte",
+  "endGame": "Spil beände?",
+  "endGameInfo": "Das beändet die aktuelli Rundi für alli.",
+  "endRound": "Rundi beände",
+  "backSelection": "Zrugg zur Spiluswahl",
+  "freePlayDescription": "Kei verbindlichi Spilregle",
+  "freePlayLobby": "Im freie Spil git s kei automatische Gegner. Du chasch allei usprobiere.",
+  "presidentDescription": "Klassischi Charte · Werd dini Charte los",
+  "blackjackDescription": "Zieh e Charte oder bliib stah gege de Dealer",
+  "blackjackLobby": "De Dealer lauft automatisch. Du chasch allei spiele.",
+  "werewolfDescription": "Geheimi Rolle und sozials Schlussfolgere",
+  "unoDescription": "Pass Farbe und Zahle a.",
+  "unoLobby": "Bots fülled de Tisch uf zwei Spieler uf.",
+  "ludoDescription": "Würfle und renn is Ziel.",
+  "ludoLobby": "Bots fülled s Spilbrätt uf zwei Spieler uf.",
+  "kittensDescription": "Wiich em explodierende Chätzli us und bliib als letschte am Läbe.",
+  "kittensLobby": "Wenn nötig werded Bots automatisch dezuegfüegt.",
+  "errorMessage": "Fähler: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Netzwerk: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Passwort: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Alternativi IP-Adrässe: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Spieler ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} Spieler",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} Spieler",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Bim Start chömed {count} Bots dezue.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Startcharte pro Spieler: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Bots fülled de Tisch uf {count} Spieler uf.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Bots fülled s Dorf uf {count} Spieler uf.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Wähl e Farb",
+  "close": "Schlüsse",
+  "deselect": "Abwähle",
+  "selectCard": "Uswähle",
+  "howToPlay": "Spilregle",
+  "howToPlayTooltip": "Spilregle",
+  "gotIt": "Verstande!",
+  "botDifficulty": "Bot-Schwierigkeitsgrad",
+  "emptyPile": "Leer",
+  "noCards": "Kei Charte",
+  "drawPileHit": "Ziehstapel · Zieh",
+  "drawPile": "Ziehstapel",
+  "yourHand": "Dini Charte",
+  "swipeCard": "Wüsch e Charte ufe zum Usspiele",
+  "waitingPlayers": "Warte uf di andere Spieler…",
+  "cardsCount": "{count} Charte",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} Charte usgwählt",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "du"
+}

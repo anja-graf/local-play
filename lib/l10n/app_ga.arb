@@ -1,0 +1,201 @@
+{
+  "@@locale": "ga",
+  "settings": "Socruithe",
+  "language": "Teanga",
+  "systemDefault": "Réamhshocrú an chórais",
+  "appearance": "Cuma",
+  "light": "Geal",
+  "dark": "Dorcha",
+  "system": "Córas",
+  "soundVibration": "Fuaim agus creathadh",
+  "sound": "Fuaim",
+  "vibration": "Creathadh",
+  "profile": "Próifíl",
+  "playerName": "Ainm imreora",
+  "avatar": "Abhatár",
+  "gamePreferences": "Sainroghanna cluiche",
+  "cardBack": "Cúl na gcártaí",
+  "classic": "Clasaiceach",
+  "blue": "Gorm",
+  "red": "Dearg",
+  "green": "Glas",
+  "accessibility": "Inrochtaineacht",
+  "textSize": "Méid an téacs",
+  "highContrast": "Ardchodarsnacht",
+  "privacy": "Príobháideachas",
+  "camera": "Ceamara",
+  "cameraAccess": "Iarrtar rochtain ar an gceamara agus cóid QR á scanadh.",
+  "cameraInfo": "Eolas faoin gceamara",
+  "ok": "OK",
+  "about": "Maidir le",
+  "version": "Leagan 1.0.0",
+  "licenses": "Ceadúnais",
+  "aboutApp": "Maidir leis an aip",
+  "appDescription": "Eispéireas áitiúil il-imreora.",
+  "enterName": "Cuir isteach d’ainm",
+  "cancel": "Cealaigh",
+  "save": "Sábháil",
+  "hostGame": "Óstáil cluiche",
+  "selectGame": "Roghnaigh cluiche",
+  "playOffline": "Imrígí le chéile gan idirlíon.",
+  "serverRunning": "Freastalaí ar siúl",
+  "roomOpen": "Fanann do sheomra ar oscailt",
+  "stopServer": "Stop an freastalaí",
+  "includingBots": "(róbait san áireamh)",
+  "keepServerQuestion": "An gcoinneofar an freastalaí ar siúl?",
+  "keepServerInfo": "Is féidir le himreoirí nasctha dul isteach sa chéad chluiche eile gan nascadh arís.",
+  "keepServer": "Coinnigh an freastalaí",
+  "joinLocalPlay": "Glac páirt i LocalPlay",
+  "pleaseWait": "Fan, le do thoil...",
+  "startServer": "Tosaigh an freastalaí",
+  "scanWifi": "1. Scan chun nascadh le Wi-Fi",
+  "openBrowser": "2. Oscail an cluiche i do bhrabhsálaí",
+  "websiteQr": "Cód QR an tsuímh",
+  "mdnsError": "Níorbh fhéidir mDNS a thosú. Úsáid an seoladh IP.",
+  "noInternet": "Is gnáthrud é an rabhadh nach bhfuil nasc idirlín ann.",
+  "youHost": "Is tusa an t-óstach",
+  "removePlayer": "Bain imreoir",
+  "startGame": "Tosaigh an cluiche",
+  "endGame": "Deireadh a chur leis an gcluiche?",
+  "endGameInfo": "Cuirfidh sé seo deireadh leis an mbabhta reatha do chách.",
+  "endRound": "Críochnaigh an babhta",
+  "backSelection": "Ar ais chuig roghnú cluiche",
+  "freePlayDescription": "Gan rialacha éigeantacha",
+  "freePlayLobby": "Níl aon chéile comhraic uathoibríoch sa saorimirt. Is féidir triail a bhaint as leat féin.",
+  "presidentDescription": "Cártaí clasaiceacha · fáil réidh le do chártaí",
+  "blackjackDescription": "Tarraing cárta nó seas in aghaidh an dáileora",
+  "blackjackLobby": "Tá an dáileoir uathoibríoch. Is féidir imirt leat féin.",
+  "werewolfDescription": "Róil rúnda agus tátal sóisialta",
+  "unoDescription": "Meaitseáil dathanna agus uimhreacha.",
+  "unoLobby": "Líonann róbait an bord go dtí beirt imreoirí.",
+  "ludoDescription": "Caith an dísle agus rásaigh go dtí an líne chríche.",
+  "ludoLobby": "Líonann róbait an clár go dtí beirt imreoirí.",
+  "kittensDescription": "Seachain an piscín pléascach agus bí ar an imreoir deireanach beo.",
+  "kittensLobby": "Cuirtear róbait leis go huathoibríoch más gá.",
+  "errorMessage": "Earráid: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Líonra: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Pasfhocal: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Seoladh IP malartach: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Imreoirí ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Líon imreoirí: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Imreoirí: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Cuirfear róbait leis ag an tús: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Cártaí tosaigh in aghaidh an imreora: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Líonann róbait an bord go dtí {count} imreoir.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Líonann róbait an sráidbhaile go dtí {count} imreoir.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Roghnaigh dath",
+  "close": "Dún",
+  "deselect": "Díroghnaigh",
+  "selectCard": "Roghnaigh",
+  "howToPlay": "Conas imirt",
+  "howToPlayTooltip": "Conas imirt",
+  "gotIt": "Tuigim!",
+  "botDifficulty": "Deacracht na róbat",
+  "emptyPile": "Folamh",
+  "noCards": "Gan chártaí",
+  "drawPileHit": "Carn tarraingthe · Tarraing",
+  "drawPile": "Carn tarraingthe",
+  "yourHand": "Do chártaí",
+  "swipeCard": "Sleamhnaigh cárta suas chun é a imirt",
+  "waitingPlayers": "Ag fanacht le himreoirí eile…",
+  "cardsCount": "Líon cártaí: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Cártaí roghnaithe: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "tú"
+}

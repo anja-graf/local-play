@@ -1,0 +1,201 @@
+{
+  "@@locale": "cs",
+  "settings": "Nastavení",
+  "language": "Jazyk",
+  "systemDefault": "Výchozí nastavení systému",
+  "appearance": "Vzhled",
+  "light": "Světlý",
+  "dark": "Tmavý",
+  "system": "Systém",
+  "soundVibration": "Zvuk a vibrace",
+  "sound": "Zvuk",
+  "vibration": "Vibrace",
+  "profile": "Profil",
+  "playerName": "Jméno hráče",
+  "avatar": "Avatar",
+  "gamePreferences": "Předvolby hry",
+  "cardBack": "Rub karet",
+  "classic": "Klasický",
+  "blue": "Modrý",
+  "red": "Červený",
+  "green": "Zelený",
+  "accessibility": "Přístupnost",
+  "textSize": "Velikost textu",
+  "highContrast": "Vysoký kontrast",
+  "privacy": "Soukromí",
+  "camera": "Fotoaparát",
+  "cameraAccess": "Při skenování QR kódů se požaduje přístup k fotoaparátu.",
+  "cameraInfo": "Informace o fotoaparátu",
+  "ok": "OK",
+  "about": "Informace",
+  "version": "Verze 1.0.0",
+  "licenses": "Licence",
+  "aboutApp": "O aplikaci",
+  "appDescription": "Místní hra pro více hráčů.",
+  "enterName": "Zadejte své jméno",
+  "cancel": "Zrušit",
+  "save": "Uložit",
+  "hostGame": "Vytvořit hru",
+  "selectGame": "Vyberte hru",
+  "playOffline": "Hrajte společně bez internetu.",
+  "serverRunning": "Server běží",
+  "roomOpen": "Vaše místnost zůstává otevřená",
+  "stopServer": "Zastavit server",
+  "includingBots": "(včetně botů)",
+  "keepServerQuestion": "Nechat server běžet?",
+  "keepServerInfo": "Připojení hráči se mohou přidat k další hře bez opětovného připojení.",
+  "keepServer": "Ponechat server",
+  "joinLocalPlay": "Připojit se k LocalPlay",
+  "pleaseWait": "Čekejte prosím...",
+  "startServer": "Spustit server",
+  "scanWifi": "1. Naskenujte kód pro připojení k Wi-Fi",
+  "openBrowser": "2. Otevřete hru v prohlížeči",
+  "websiteQr": "QR kód webu",
+  "mdnsError": "Nepodařilo se spustit mDNS. Použijte IP adresu.",
+  "noInternet": "Upozornění na chybějící internet je normální.",
+  "youHost": "Jste hostitel",
+  "removePlayer": "Odebrat hráče",
+  "startGame": "Začít hru",
+  "endGame": "Ukončit hru?",
+  "endGameInfo": "Tím skončí aktuální kolo pro všechny.",
+  "endRound": "Ukončit kolo",
+  "backSelection": "Zpět k výběru hry",
+  "freePlayDescription": "Bez vynucených pravidel hry",
+  "freePlayLobby": "Volná hra nemá automatického soupeře. Můžete experimentovat sami.",
+  "presidentDescription": "Klasické karty · zbavte se svých karet",
+  "blackjackDescription": "Táhněte kartu nebo zůstaňte proti krupiérovi",
+  "blackjackLobby": "Krupiér je automatický. Můžete hrát sami.",
+  "werewolfDescription": "Tajné role a sociální dedukce",
+  "unoDescription": "Přiřazujte barvy a čísla.",
+  "unoLobby": "Boti doplní stůl na dva hráče.",
+  "ludoDescription": "Hoďte kostkou a závoďte do cíle.",
+  "ludoLobby": "Boti doplní desku na dva hráče.",
+  "kittensDescription": "Vyhněte se výbušnému kotěti a zůstaňte posledním živým hráčem.",
+  "kittensLobby": "Boti budou podle potřeby přidáni automaticky.",
+  "errorMessage": "Chyba: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Síť: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Heslo: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Náhradní IP adresa: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Hráči ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Počet hráčů: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Hráči: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Při spuštění budou přidáni boti: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Počáteční karty na hráče: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Boti doplní stůl na {count} hráčů.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Boti doplní vesnici na {count} hráčů.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Vyberte barvu",
+  "close": "Zavřít",
+  "deselect": "Zrušit výběr",
+  "selectCard": "Vybrat",
+  "howToPlay": "Jak hrát",
+  "howToPlayTooltip": "Jak hrát",
+  "gotIt": "Rozumím!",
+  "botDifficulty": "Obtížnost botů",
+  "emptyPile": "Prázdné",
+  "noCards": "Žádné karty",
+  "drawPileHit": "Dobírací balíček · Dobrat",
+  "drawPile": "Dobírací balíček",
+  "yourHand": "Vaše karty",
+  "swipeCard": "Zahrajte kartu tažením nahoru",
+  "waitingPlayers": "Čekání na ostatní hráče…",
+  "cardsCount": "Počet karet: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Vybrané karty: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "vy"
+}

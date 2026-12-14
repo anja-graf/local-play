@@ -1,0 +1,201 @@
+{
+  "@@locale": "cy",
+  "settings": "Gosodiadau",
+  "language": "Iaith",
+  "systemDefault": "Rhagosodiad y system",
+  "appearance": "Golwg",
+  "light": "Golau",
+  "dark": "Tywyll",
+  "system": "System",
+  "soundVibration": "Sain a dirgrynu",
+  "sound": "Sain",
+  "vibration": "Dirgrynu",
+  "profile": "Proffil",
+  "playerName": "Enw’r chwaraewr",
+  "avatar": "Avatar",
+  "gamePreferences": "Dewisiadau gêm",
+  "cardBack": "Cefn y cardiau",
+  "classic": "Clasurol",
+  "blue": "Glas",
+  "red": "Coch",
+  "green": "Gwyrdd",
+  "accessibility": "Hygyrchedd",
+  "textSize": "Maint testun",
+  "highContrast": "Cyferbyniad uchel",
+  "privacy": "Preifatrwydd",
+  "camera": "Camera",
+  "cameraAccess": "Gofynnir am fynediad at y camera wrth sganio codau QR.",
+  "cameraInfo": "Gwybodaeth am y camera",
+  "ok": "Iawn",
+  "about": "Ynghylch",
+  "version": "Fersiwn 1.0.0",
+  "licenses": "Trwyddedau",
+  "aboutApp": "Ynghylch yr ap",
+  "appDescription": "Profiad chwarae aml-chwaraewr lleol.",
+  "enterName": "Rhowch eich enw",
+  "cancel": "Canslo",
+  "save": "Cadw",
+  "hostGame": "Cynnal gêm",
+  "selectGame": "Dewiswch gêm",
+  "playOffline": "Chwaraewch gyda’ch gilydd heb y rhyngrwyd.",
+  "serverRunning": "Gweinydd ar waith",
+  "roomOpen": "Mae eich ystafell yn aros ar agor",
+  "stopServer": "Stopio’r gweinydd",
+  "includingBots": "(gan gynnwys botiau)",
+  "keepServerQuestion": "Cadw’r gweinydd ar waith?",
+  "keepServerInfo": "Gall chwaraewyr cysylltiedig ymuno â’r gêm nesaf heb ailgysylltu.",
+  "keepServer": "Cadw’r gweinydd",
+  "joinLocalPlay": "Ymuno â LocalPlay",
+  "pleaseWait": "Arhoswch...",
+  "startServer": "Cychwyn y gweinydd",
+  "scanWifi": "1. Sganiwch i gysylltu â Wi-Fi",
+  "openBrowser": "2. Agorwch y gêm yn eich porwr",
+  "websiteQr": "Cod QR y wefan",
+  "mdnsError": "Ni ellid cychwyn mDNS. Defnyddiwch y cyfeiriad IP.",
+  "noInternet": "Mae’r rhybudd nad oes cysylltiad rhyngrwyd yn arferol.",
+  "youHost": "Chi yw’r gwesteiwr",
+  "removePlayer": "Tynnu chwaraewr",
+  "startGame": "Dechrau’r gêm",
+  "endGame": "Gorffen y gêm?",
+  "endGameInfo": "Bydd hyn yn gorffen y rownd bresennol i bawb.",
+  "endRound": "Gorffen y rownd",
+  "backSelection": "Yn ôl i ddewis gêm",
+  "freePlayDescription": "Dim rheolau gêm gorfodol",
+  "freePlayLobby": "Nid oes gwrthwynebydd awtomatig mewn chwarae rhydd. Gallwch arbrofi ar eich pen eich hun.",
+  "presidentDescription": "Cardiau clasurol · cael gwared ar eich cardiau",
+  "blackjackDescription": "Tynnwch gerdyn neu arhoswch yn erbyn y deliwr",
+  "blackjackLobby": "Mae’r deliwr yn awtomatig. Gallwch chwarae ar eich pen eich hun.",
+  "werewolfDescription": "Rolau cyfrinachol a diddwytho cymdeithasol",
+  "unoDescription": "Parwch liwiau a rhifau.",
+  "unoLobby": "Mae botiau yn llenwi’r bwrdd hyd at ddau chwaraewr.",
+  "ludoDescription": "Taflwch y dis a rasiwch i’r diwedd.",
+  "ludoLobby": "Mae botiau yn llenwi’r bwrdd chwarae hyd at ddau chwaraewr.",
+  "kittensDescription": "Osgowch y gath fach ffrwydrol a byddwch y chwaraewr olaf yn fyw.",
+  "kittensLobby": "Ychwanegir botiau yn awtomatig os oes angen.",
+  "errorMessage": "Gwall: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Rhwydwaith: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Cyfrinair: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Cyfeiriad IP amgen: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Chwaraewyr ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Nifer y chwaraewyr: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Chwaraewyr: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Ychwanegir botiau wrth ddechrau: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Cardiau cychwynnol fesul chwaraewr: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Mae botiau yn llenwi’r bwrdd hyd at {count} chwaraewr.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Mae botiau yn llenwi’r pentref hyd at {count} chwaraewr.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Dewiswch liw",
+  "close": "Cau",
+  "deselect": "Dad-ddewis",
+  "selectCard": "Dewis",
+  "howToPlay": "Sut i chwarae",
+  "howToPlayTooltip": "Sut i chwarae",
+  "gotIt": "Deallaf!",
+  "botDifficulty": "Anhawster botiau",
+  "emptyPile": "Gwag",
+  "noCards": "Dim cardiau",
+  "drawPileHit": "Pentwr tynnu · Tynnu",
+  "drawPile": "Pentwr tynnu",
+  "yourHand": "Eich cardiau",
+  "swipeCard": "Sleidiwch gerdyn i fyny i’w chwarae",
+  "waitingPlayers": "Yn aros am chwaraewyr eraill…",
+  "cardsCount": "Nifer y cardiau: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Cardiau a ddewiswyd: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "chi"
+}

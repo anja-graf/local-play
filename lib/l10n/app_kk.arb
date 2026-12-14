@@ -1,0 +1,201 @@
+{
+  "@@locale": "kk",
+  "settings": "Баптаулар",
+  "language": "Тіл",
+  "systemDefault": "Жүйенің әдепкі мәні",
+  "appearance": "Сыртқы көрініс",
+  "light": "Ашық",
+  "dark": "Қараңғы",
+  "system": "Жүйе",
+  "soundVibration": "Дыбыс және діріл",
+  "sound": "Дыбыс",
+  "vibration": "Діріл",
+  "profile": "Профиль",
+  "playerName": "Ойыншының аты",
+  "avatar": "Аватар",
+  "gamePreferences": "Ойын баптаулары",
+  "cardBack": "Карталардың артқы жағы",
+  "classic": "Классикалық",
+  "blue": "Көк",
+  "red": "Қызыл",
+  "green": "Жасыл",
+  "accessibility": "Арнайы мүмкіндіктер",
+  "textSize": "Мәтін өлшемі",
+  "highContrast": "Жоғары контраст",
+  "privacy": "Құпиялық",
+  "camera": "Камера",
+  "cameraAccess": "QR кодтарын сканерлегенде камераға рұқсат сұралады.",
+  "cameraInfo": "Камера туралы ақпарат",
+  "ok": "Жарайды",
+  "about": "Туралы",
+  "version": "1.0.0 нұсқасы",
+  "licenses": "Лицензиялар",
+  "aboutApp": "Қолданба туралы",
+  "appDescription": "Бірнеше ойыншыға арналған жергілікті ойын.",
+  "enterName": "Атыңызды енгізіңіз",
+  "cancel": "Бас тарту",
+  "save": "Сақтау",
+  "hostGame": "Ойын құру",
+  "selectGame": "Ойын таңдаңыз",
+  "playOffline": "Интернетсіз бірге ойнаңыз.",
+  "serverRunning": "Сервер жұмыс істеп тұр",
+  "roomOpen": "Бөлмеңіз ашық қалады",
+  "stopServer": "Серверді тоқтату",
+  "includingBots": "(боттарды қоса алғанда)",
+  "keepServerQuestion": "Сервер жұмысын жалғастырсын ба?",
+  "keepServerInfo": "Қосылған ойыншылар келесі ойынға қайта қосылмай-ақ қатыса алады.",
+  "keepServer": "Серверді қалдыру",
+  "joinLocalPlay": "LocalPlay-ге қосылу",
+  "pleaseWait": "Күте тұрыңыз...",
+  "startServer": "Серверді іске қосу",
+  "scanWifi": "1. Wi-Fi желісіне қосылу үшін сканерлеңіз",
+  "openBrowser": "2. Ойынды браузерде ашыңыз",
+  "websiteQr": "Сайттың QR коды",
+  "mdnsError": "mDNS іске қосылмады. IP мекенжайын пайдаланыңыз.",
+  "noInternet": "Интернет байланысы жоқ деген ескерту қалыпты жағдай.",
+  "youHost": "Сіз ойын иесісіз",
+  "removePlayer": "Ойыншыны алып тастау",
+  "startGame": "Ойынды бастау",
+  "endGame": "Ойынды аяқтау керек пе?",
+  "endGameInfo": "Бұл барлық ойыншы үшін ағымдағы раундты аяқтайды.",
+  "endRound": "Раундты аяқтау",
+  "backSelection": "Ойын таңдауға оралу",
+  "freePlayDescription": "Міндетті ойын ережелері жоқ",
+  "freePlayLobby": "Еркін ойында автоматты қарсылас жоқ. Жалғыз тәжірибе жасай аласыз.",
+  "presidentDescription": "Классикалық карталар · карталарыңыздан құтылыңыз",
+  "blackjackDescription": "Дилерге қарсы карта алыңыз немесе тоқтаңыз",
+  "blackjackLobby": "Дилер автоматты түрде әрекет етеді. Жалғыз ойнай аласыз.",
+  "werewolfDescription": "Құпия рөлдер және әлеуметтік пайымдау",
+  "unoDescription": "Түстер мен сандарды сәйкестендіріңіз.",
+  "unoLobby": "Боттар үстелді екі ойыншыға дейін толықтырады.",
+  "ludoDescription": "Текшені лақтырып, мәреге дейін жарысыңыз.",
+  "ludoLobby": "Боттар тақтаны екі ойыншыға дейін толықтырады.",
+  "kittensDescription": "Жарылатын мысықтан қашып, соңғы тірі ойыншы болыңыз.",
+  "kittensLobby": "Қажет болса, боттар автоматты түрде қосылады.",
+  "errorMessage": "Қате: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Желі: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Құпиясөз: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Балама IP мекенжайы: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Ойыншылар ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} ойыншы",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} ойыншы",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Басталғанда {count} бот қосылады.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Бір ойыншыға бастапқы карталар: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Боттар үстелді {count} ойыншыға дейін толықтырады.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Боттар ауылды {count} ойыншыға дейін толықтырады.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Түс таңдаңыз",
+  "close": "Жабу",
+  "deselect": "Таңдауды алып тастау",
+  "selectCard": "Таңдау",
+  "howToPlay": "Ойын ережелері",
+  "howToPlayTooltip": "Ойын ережелері",
+  "gotIt": "Түсінікті!",
+  "botDifficulty": "Боттардың қиындық деңгейі",
+  "emptyPile": "Бос",
+  "noCards": "Карталар жоқ",
+  "drawPileHit": "Карта алу бумасы · Алу",
+  "drawPile": "Карта алу бумасы",
+  "yourHand": "Қолыңыздағы карталар",
+  "swipeCard": "Картаны ойнау үшін жоғары сырғытыңыз",
+  "waitingPlayers": "Басқа ойыншылар күтілуде…",
+  "cardsCount": "{count} карта",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} карта таңдалды",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "сіз"
+}

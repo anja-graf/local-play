@@ -1,0 +1,201 @@
+{
+  "@@locale": "lt",
+  "settings": "Nustatymai",
+  "language": "Kalba",
+  "systemDefault": "Numatytoji sistemos",
+  "appearance": "Išvaizda",
+  "light": "Šviesi",
+  "dark": "Tamsi",
+  "system": "Sistema",
+  "soundVibration": "Garsas ir vibracija",
+  "sound": "Garsas",
+  "vibration": "Vibracija",
+  "profile": "Profilis",
+  "playerName": "Žaidėjo vardas",
+  "avatar": "Avataras",
+  "gamePreferences": "Žaidimo nuostatos",
+  "cardBack": "Kortų nugarėlė",
+  "classic": "Klasikinė",
+  "blue": "Mėlyna",
+  "red": "Raudona",
+  "green": "Žalia",
+  "accessibility": "Pritaikymas neįgaliesiems",
+  "textSize": "Teksto dydis",
+  "highContrast": "Didelis kontrastas",
+  "privacy": "Privatumas",
+  "camera": "Kamera",
+  "cameraAccess": "Nuskaitant QR kodus prašoma prieigos prie kameros.",
+  "cameraInfo": "Kameros informacija",
+  "ok": "Gerai",
+  "about": "Apie",
+  "version": "Versija 1.0.0",
+  "licenses": "Licencijos",
+  "aboutApp": "Apie programėlę",
+  "appDescription": "Vietinis kelių žaidėjų žaidimas.",
+  "enterName": "Įvesk savo vardą",
+  "cancel": "Atšaukti",
+  "save": "Išsaugoti",
+  "hostGame": "Sukurti žaidimą",
+  "selectGame": "Pasirink žaidimą",
+  "playOffline": "Žaiskite kartu be interneto.",
+  "serverRunning": "Serveris veikia",
+  "roomOpen": "Tavo kambarys lieka atviras",
+  "stopServer": "Sustabdyti serverį",
+  "includingBots": "(įskaitant botus)",
+  "keepServerQuestion": "Palikti serverį įjungtą?",
+  "keepServerInfo": "Prisijungę žaidėjai galės dalyvauti kitame žaidime neprisijungdami iš naujo.",
+  "keepServer": "Palikti serverį",
+  "joinLocalPlay": "Prisijungti prie LocalPlay",
+  "pleaseWait": "Palauk...",
+  "startServer": "Paleisti serverį",
+  "scanWifi": "1. Nuskaityk kodą ir prisijunk prie Wi-Fi",
+  "openBrowser": "2. Atidaryk žaidimą naršyklėje",
+  "websiteQr": "Svetainės QR kodas",
+  "mdnsError": "Nepavyko paleisti mDNS. Naudok IP adresą.",
+  "noInternet": "Įspėjimas apie interneto ryšio nebuvimą yra normalus.",
+  "youHost": "Tu esi žaidimo šeimininkas",
+  "removePlayer": "Pašalinti žaidėją",
+  "startGame": "Pradėti žaidimą",
+  "endGame": "Baigti žaidimą?",
+  "endGameInfo": "Taip visiems bus baigtas dabartinis raundas.",
+  "endRound": "Baigti raundą",
+  "backSelection": "Grįžti į žaidimo pasirinkimą",
+  "freePlayDescription": "Be privalomų žaidimo taisyklių",
+  "freePlayLobby": "Laisvame žaidime nėra automatinio priešininko. Gali eksperimentuoti vienas.",
+  "presidentDescription": "Klasikinės kortos · atsikratyk savo kortų",
+  "blackjackDescription": "Trauk kortą arba sustok žaisdamas prieš dalintoją",
+  "blackjackLobby": "Dalintojas veikia automatiškai. Gali žaisti vienas.",
+  "werewolfDescription": "Slapti vaidmenys ir socialinė dedukcija",
+  "unoDescription": "Derink spalvas ir skaičius.",
+  "unoLobby": "Botai papildo stalą iki dviejų žaidėjų.",
+  "ludoDescription": "Mesk kauliuką ir lenktyniauk iki finišo.",
+  "ludoLobby": "Botai papildo lentą iki dviejų žaidėjų.",
+  "kittensDescription": "Venk sprogstančio kačiuko ir lik paskutinis gyvas žaidėjas.",
+  "kittensLobby": "Prireikus botai bus pridėti automatiškai.",
+  "errorMessage": "Klaida: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Tinklas: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Slaptažodis: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Atsarginis IP adresas: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Žaidėjai ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Žaidėjų skaičius: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Žaidėjai: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Pradžioje bus pridėti botai: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Pradinės kortos vienam žaidėjui: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Botai papildo stalą iki {count} žaidėjų.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Botai papildo kaimą iki {count} žaidėjų.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Pasirink spalvą",
+  "close": "Uždaryti",
+  "deselect": "Atšaukti pasirinkimą",
+  "selectCard": "Pasirinkti",
+  "howToPlay": "Kaip žaisti",
+  "howToPlayTooltip": "Kaip žaisti",
+  "gotIt": "Supratau!",
+  "botDifficulty": "Botų sudėtingumas",
+  "emptyPile": "Tuščia",
+  "noCards": "Nėra kortų",
+  "drawPileHit": "Traukimo krūva · Traukti",
+  "drawPile": "Traukimo krūva",
+  "yourHand": "Tavo kortos",
+  "swipeCard": "Brauk kortą aukštyn, kad ją sužaistum",
+  "waitingPlayers": "Laukiama kitų žaidėjų…",
+  "cardsCount": "Kortų skaičius: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Pasirinktos kortos: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "tu"
+}

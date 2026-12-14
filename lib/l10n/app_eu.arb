@@ -1,0 +1,201 @@
+{
+  "@@locale": "eu",
+  "settings": "Ezarpenak",
+  "language": "Hizkuntza",
+  "systemDefault": "Sistemaren lehenetsia",
+  "appearance": "Itxura",
+  "light": "Argia",
+  "dark": "Iluna",
+  "system": "Sistema",
+  "soundVibration": "Soinua eta bibrazioa",
+  "sound": "Soinua",
+  "vibration": "Bibrazioa",
+  "profile": "Profila",
+  "playerName": "Jokalariaren izena",
+  "avatar": "Avatarra",
+  "gamePreferences": "Joko-hobespenak",
+  "cardBack": "Karten atzealdea",
+  "classic": "Klasikoa",
+  "blue": "Urdina",
+  "red": "Gorria",
+  "green": "Berdea",
+  "accessibility": "Irisgarritasuna",
+  "textSize": "Testuaren tamaina",
+  "highContrast": "Kontraste handia",
+  "privacy": "Pribatutasuna",
+  "camera": "Kamera",
+  "cameraAccess": "QR kodeak eskaneatzean kamerarako sarbidea eskatzen da.",
+  "cameraInfo": "Kameraren informazioa",
+  "ok": "Ados",
+  "about": "Honi buruz",
+  "version": "1.0.0 bertsioa",
+  "licenses": "Lizentziak",
+  "aboutApp": "Aplikazioari buruz",
+  "appDescription": "Jokalari anitzeko tokiko joko-esperientzia.",
+  "enterName": "Sartu zure izena",
+  "cancel": "Utzi",
+  "save": "Gorde",
+  "hostGame": "Sortu partida",
+  "selectGame": "Aukeratu joko bat",
+  "playOffline": "Jokatu elkarrekin Internetik gabe.",
+  "serverRunning": "Zerbitzaria martxan",
+  "roomOpen": "Zure gela irekita mantentzen da",
+  "stopServer": "Gelditu zerbitzaria",
+  "includingBots": "(botak barne)",
+  "keepServerQuestion": "Zerbitzaria martxan mantendu?",
+  "keepServerInfo": "Konektatutako jokalariek hurrengo partidan parte har dezakete berriro konektatu gabe.",
+  "keepServer": "Mantendu zerbitzaria",
+  "joinLocalPlay": "Sartu LocalPlay-n",
+  "pleaseWait": "Itxaron, mesedez...",
+  "startServer": "Abiarazi zerbitzaria",
+  "scanWifi": "1. Eskaneatu Wi-Fi sarera konektatzeko",
+  "openBrowser": "2. Ireki jokoa arakatzailean",
+  "websiteQr": "Webgunearen QR kodea",
+  "mdnsError": "Ezin izan da mDNS abiarazi. Erabili IP helbidea.",
+  "noInternet": "Interneteko konexiorik ez dagoela dioen abisua normala da.",
+  "youHost": "Zu zara anfitrioia",
+  "removePlayer": "Kendu jokalaria",
+  "startGame": "Hasi partida",
+  "endGame": "Amaitu partida?",
+  "endGameInfo": "Honek uneko txanda amaituko du guztientzat.",
+  "endRound": "Amaitu txanda",
+  "backSelection": "Itzuli jokoen hautaketara",
+  "freePlayDescription": "Nahitaezko joko-araurik gabe",
+  "freePlayLobby": "Joko librean ez dago aurkari automatikorik. Bakarka probatu dezakezu.",
+  "presidentDescription": "Karta klasikoak · kendu zure kartak",
+  "blackjackDescription": "Hartu karta bat edo gelditu banatzailearen aurka",
+  "blackjackLobby": "Banatzailea automatikoa da. Bakarka joka dezakezu.",
+  "werewolfDescription": "Rol sekretuak eta dedukzio soziala",
+  "unoDescription": "Lotu koloreak eta zenbakiak.",
+  "unoLobby": "Botek mahaia bi jokalarira arte osatzen dute.",
+  "ludoDescription": "Bota dadoa eta egin lasterketa helmugara arte.",
+  "ludoLobby": "Botek taula bi jokalarira arte osatzen dute.",
+  "kittensDescription": "Saihestu katutxo leherkorra eta izan bizirik dagoen azken jokalaria.",
+  "kittensLobby": "Beharrezkoa bada, botak automatikoki gehituko dira.",
+  "errorMessage": "Errorea: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Sarea: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Pasahitza: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Ordezko IP helbidea: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Jokalariak ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} jokalari",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} jokalari",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Hasieran {count} bot gehituko dira.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Hasierako kartak jokalari bakoitzeko: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Botek mahaia {count} jokalarira arte osatzen dute.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Botek herria {count} jokalarira arte osatzen dute.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Aukeratu kolore bat",
+  "close": "Itxi",
+  "deselect": "Desautatu",
+  "selectCard": "Hautatu",
+  "howToPlay": "Nola jokatu",
+  "howToPlayTooltip": "Nola jokatu",
+  "gotIt": "Ulertuta!",
+  "botDifficulty": "Boten zailtasuna",
+  "emptyPile": "Hutsik",
+  "noCards": "Kartarik ez",
+  "drawPileHit": "Hartzeko pila · Hartu",
+  "drawPile": "Hartzeko pila",
+  "yourHand": "Zure kartak",
+  "swipeCard": "Irristatu karta gora jokatzeko",
+  "waitingPlayers": "Beste jokalarien zain…",
+  "cardsCount": "{count} karta",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} karta hautatuta",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "zu"
+}

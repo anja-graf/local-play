@@ -1,0 +1,201 @@
+{
+  "@@locale": "nl",
+  "settings": "Instellingen",
+  "language": "Taal",
+  "systemDefault": "Systeemtaal",
+  "appearance": "Weergave",
+  "light": "Licht",
+  "dark": "Donker",
+  "system": "Systeem",
+  "soundVibration": "Geluid en trillen",
+  "sound": "Geluid",
+  "vibration": "Trillen",
+  "profile": "Profiel",
+  "playerName": "Spelersnaam",
+  "avatar": "Avatar",
+  "gamePreferences": "Spelvoorkeuren",
+  "cardBack": "Achterkant van kaarten",
+  "classic": "Klassiek",
+  "blue": "Blauw",
+  "red": "Rood",
+  "green": "Groen",
+  "accessibility": "Toegankelijkheid",
+  "textSize": "Tekstgrootte",
+  "highContrast": "Hoog contrast",
+  "privacy": "Privacy",
+  "camera": "Camera",
+  "cameraAccess": "Cameratoegang wordt gevraagd bij het scannen van QR-codes.",
+  "cameraInfo": "Camera-informatie",
+  "ok": "OK",
+  "about": "Over",
+  "version": "Versie 1.0.0",
+  "licenses": "Licenties",
+  "aboutApp": "Over de app",
+  "appDescription": "Een lokale multiplayer-game-ervaring.",
+  "enterName": "Voer je naam in",
+  "cancel": "Annuleren",
+  "save": "Opslaan",
+  "hostGame": "Spel hosten",
+  "selectGame": "Kies een spel",
+  "playOffline": "Speel samen zonder internet.",
+  "serverRunning": "Server actief",
+  "roomOpen": "Je speelkamer blijft open",
+  "stopServer": "Server stoppen",
+  "includingBots": "(inclusief bots)",
+  "keepServerQuestion": "Server actief houden?",
+  "keepServerInfo": "Verbonden spelers kunnen aan je volgende spel deelnemen zonder opnieuw verbinding te maken.",
+  "keepServer": "Server behouden",
+  "joinLocalPlay": "Deelnemen aan LocalPlay",
+  "pleaseWait": "Even geduld…",
+  "startServer": "Server starten",
+  "scanWifi": "1. Scan om verbinding te maken met wifi",
+  "openBrowser": "2. Open het spel in je browser",
+  "websiteQr": "QR-code van de website",
+  "mdnsError": "mDNS kon niet worden gestart; gebruik het IP-adres.",
+  "noInternet": "De melding ‘Geen internetverbinding’ is normaal.",
+  "youHost": "Je bent de host",
+  "removePlayer": "Speler verwijderen",
+  "startGame": "Spel starten",
+  "endGame": "Spel beëindigen?",
+  "endGameInfo": "Hiermee eindigt de huidige ronde voor iedereen.",
+  "endRound": "Ronde beëindigen",
+  "backSelection": "Terug naar spelkeuze",
+  "freePlayDescription": "Geen verplichte spelregels",
+  "freePlayLobby": "Vrij spelen heeft geen automatische tegenstander. Je kunt alleen experimenteren.",
+  "presidentDescription": "Klassieke kaarten · raak je kaarten kwijt",
+  "blackjackDescription": "Neem een kaart of pas tegen de dealer",
+  "blackjackLobby": "De dealer speelt automatisch. Je kunt alleen spelen.",
+  "werewolfDescription": "Geheime rollen en sociale deductie",
+  "unoDescription": "Combineer kleuren en cijfers.",
+  "unoLobby": "Bots vullen de tafel aan tot twee spelers.",
+  "ludoDescription": "Gooi de dobbelstenen en bereik als eerste de finish.",
+  "ludoLobby": "Bots vullen het bord aan tot twee spelers.",
+  "kittensDescription": "Ontwijk het explosieve katje en blijf als laatste over.",
+  "kittensLobby": "Indien nodig worden automatisch bots toegevoegd.",
+  "errorMessage": "Fout: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Netwerk: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Wachtwoord: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Alternatief IP-adres: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Spelers ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Aantal spelers: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} spelers",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Aantal bots dat bij de start wordt toegevoegd: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Startkaarten per speler: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Bots vullen de tafel aan tot {count} spelers.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Bots vullen het dorp aan tot {count} spelers.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Kies een kleur",
+  "close": "Sluiten",
+  "deselect": "Deselecteren",
+  "selectCard": "Selecteren",
+  "howToPlay": "Spelregels",
+  "howToPlayTooltip": "Spelregels",
+  "gotIt": "Begrepen!",
+  "botDifficulty": "Moeilijkheidsgraad bots",
+  "emptyPile": "Leeg",
+  "noCards": "Geen kaarten",
+  "drawPileHit": "Trekstapel · Kaart nemen",
+  "drawPile": "Trekstapel",
+  "yourHand": "Je hand",
+  "swipeCard": "Veeg een kaart omhoog om deze te spelen",
+  "waitingPlayers": "Wachten op andere spelers…",
+  "cardsCount": "Aantal kaarten: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Geselecteerde kaarten: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "jij"
+}

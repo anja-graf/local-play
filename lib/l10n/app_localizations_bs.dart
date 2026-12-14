@@ -1,0 +1,346 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Bosnian (`bs`).
+class AppLocalizationsBs extends AppLocalizations {
+  AppLocalizationsBs([String locale = 'bs']) : super(locale);
+
+  @override
+  String get settings => 'Postavke';
+
+  @override
+  String get language => 'Jezik';
+
+  @override
+  String get systemDefault => 'Zadano prema sistemu';
+
+  @override
+  String get appearance => 'Izgled';
+
+  @override
+  String get light => 'Svijetlo';
+
+  @override
+  String get dark => 'Tamno';
+
+  @override
+  String get system => 'Sistem';
+
+  @override
+  String get soundVibration => 'Zvuk i vibracija';
+
+  @override
+  String get sound => 'Zvuk';
+
+  @override
+  String get vibration => 'Vibracija';
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get playerName => 'Ime igrača';
+
+  @override
+  String get avatar => 'Avatar';
+
+  @override
+  String get gamePreferences => 'Postavke igre';
+
+  @override
+  String get cardBack => 'Poleđina karata';
+
+  @override
+  String get classic => 'Klasična';
+
+  @override
+  String get blue => 'Plava';
+
+  @override
+  String get red => 'Crvena';
+
+  @override
+  String get green => 'Zelena';
+
+  @override
+  String get accessibility => 'Pristupačnost';
+
+  @override
+  String get textSize => 'Veličina teksta';
+
+  @override
+  String get highContrast => 'Visoki kontrast';
+
+  @override
+  String get privacy => 'Privatnost';
+
+  @override
+  String get camera => 'Kamera';
+
+  @override
+  String get cameraAccess =>
+      'Pristup kameri se traži pri skeniranju QR kodova.';
+
+  @override
+  String get cameraInfo => 'Informacije o kameri';
+
+  @override
+  String get ok => 'U redu';
+
+  @override
+  String get about => 'O aplikaciji';
+
+  @override
+  String get version => 'Verzija 1.0.0';
+
+  @override
+  String get licenses => 'Licence';
+
+  @override
+  String get aboutApp => 'O aplikaciji';
+
+  @override
+  String get appDescription => 'Lokalno iskustvo igre za više igrača.';
+
+  @override
+  String get enterName => 'Unesi svoje ime';
+
+  @override
+  String get cancel => 'Otkaži';
+
+  @override
+  String get save => 'Sačuvaj';
+
+  @override
+  String get hostGame => 'Kreiraj igru';
+
+  @override
+  String get selectGame => 'Odaberi igru';
+
+  @override
+  String get playOffline => 'Igrajte zajedno bez interneta.';
+
+  @override
+  String get serverRunning => 'Server radi';
+
+  @override
+  String get roomOpen => 'Tvoja soba ostaje otvorena';
+
+  @override
+  String get stopServer => 'Zaustavi server';
+
+  @override
+  String get includingBots => '(uključujući botove)';
+
+  @override
+  String get keepServerQuestion => 'Ostaviti server uključenim?';
+
+  @override
+  String get keepServerInfo =>
+      'Povezani igrači mogu se pridružiti sljedećoj igri bez ponovnog povezivanja.';
+
+  @override
+  String get keepServer => 'Zadrži server';
+
+  @override
+  String get joinLocalPlay => 'Pridruži se LocalPlayu';
+
+  @override
+  String get pleaseWait => 'Molimo pričekaj...';
+
+  @override
+  String get startServer => 'Pokreni server';
+
+  @override
+  String get scanWifi => '1. Skeniraj za povezivanje na Wi-Fi';
+
+  @override
+  String get openBrowser => '2. Otvori igru u pregledniku';
+
+  @override
+  String get websiteQr => 'QR kod web-stranice';
+
+  @override
+  String get mdnsError => 'Nije moguće pokrenuti mDNS. Koristi IP adresu.';
+
+  @override
+  String get noInternet =>
+      'Upozorenje o nedostatku internetske veze je normalno.';
+
+  @override
+  String get youHost => 'Ti si domaćin';
+
+  @override
+  String get removePlayer => 'Ukloni igrača';
+
+  @override
+  String get startGame => 'Pokreni igru';
+
+  @override
+  String get endGame => 'Završiti igru?';
+
+  @override
+  String get endGameInfo => 'Ovo završava trenutnu rundu za sve.';
+
+  @override
+  String get endRound => 'Završi rundu';
+
+  @override
+  String get backSelection => 'Nazad na odabir igre';
+
+  @override
+  String get freePlayDescription => 'Bez obaveznih pravila igre';
+
+  @override
+  String get freePlayLobby =>
+      'Slobodna igra nema automatskog protivnika. Možeš eksperimentisati samostalno.';
+
+  @override
+  String get presidentDescription => 'Klasične karte · riješi se svojih karata';
+
+  @override
+  String get blackjackDescription => 'Izvuci kartu ili stani protiv djelitelja';
+
+  @override
+  String get blackjackLobby =>
+      'Djelitelj je automatski. Možeš igrati samostalno.';
+
+  @override
+  String get werewolfDescription => 'Tajne uloge i društvena dedukcija';
+
+  @override
+  String get unoDescription => 'Uskladi boje i brojeve.';
+
+  @override
+  String get unoLobby => 'Botovi popunjavaju sto do dva igrača.';
+
+  @override
+  String get ludoDescription => 'Baci kockicu i utrkuj se do cilja.';
+
+  @override
+  String get ludoLobby => 'Botovi popunjavaju ploču do dva igrača.';
+
+  @override
+  String get kittensDescription =>
+      'Izbjegni eksplozivnog mačića i ostani posljednji živi igrač.';
+
+  @override
+  String get kittensLobby => 'Botovi se automatski dodaju po potrebi.';
+
+  @override
+  String errorMessage(String message) {
+    return 'Greška: $message';
+  }
+
+  @override
+  String networkName(String name) {
+    return 'Mreža: $name';
+  }
+
+  @override
+  String networkPassword(String password) {
+    return 'Lozinka: $password';
+  }
+
+  @override
+  String ipFallback(String url) {
+    return 'Rezervna IP adresa: $url';
+  }
+
+  @override
+  String playersCount(int current, int max) {
+    return 'Igrači ($current/$max)';
+  }
+
+  @override
+  String playersSingle(int count) {
+    return 'Broj igrača: $count';
+  }
+
+  @override
+  String playersRange(int min, int max) {
+    return 'Igrači: $min–$max';
+  }
+
+  @override
+  String botsAdded(int count) {
+    return 'Na početku će se dodati botovi: $count.';
+  }
+
+  @override
+  String startingCards(int count) {
+    return 'Početne karte po igraču: $count';
+  }
+
+  @override
+  String presidentLobby(int count) {
+    return 'Botovi popunjavaju sto do $count igrača.';
+  }
+
+  @override
+  String werewolfLobby(int count) {
+    return 'Botovi popunjavaju selo do $count igrača.';
+  }
+
+  @override
+  String get chooseColour => 'Odaberi boju';
+
+  @override
+  String get close => 'Zatvori';
+
+  @override
+  String get deselect => 'Poništi odabir';
+
+  @override
+  String get selectCard => 'Odaberi';
+
+  @override
+  String get howToPlay => 'Kako igrati';
+
+  @override
+  String get howToPlayTooltip => 'Kako igrati';
+
+  @override
+  String get gotIt => 'Razumijem!';
+
+  @override
+  String get botDifficulty => 'Težina botova';
+
+  @override
+  String get emptyPile => 'Prazno';
+
+  @override
+  String get noCards => 'Nema karata';
+
+  @override
+  String get drawPileHit => 'Hrpa za izvlačenje · Izvuci';
+
+  @override
+  String get drawPile => 'Hrpa za izvlačenje';
+
+  @override
+  String get yourHand => 'Tvoje karte';
+
+  @override
+  String get swipeCard => 'Povuci kartu prema gore da je odigraš';
+
+  @override
+  String get waitingPlayers => 'Čekanje drugih igrača…';
+
+  @override
+  String cardsCount(int count) {
+    return 'Broj karata: $count';
+  }
+
+  @override
+  String cardsSelected(int count) {
+    return 'Odabrane karte: $count';
+  }
+
+  @override
+  String get you => 'ti';
+}

@@ -1,0 +1,201 @@
+{
+  "@@locale": "gl",
+  "settings": "Configuración",
+  "language": "Idioma",
+  "systemDefault": "Predeterminado do sistema",
+  "appearance": "Aparencia",
+  "light": "Claro",
+  "dark": "Escuro",
+  "system": "Sistema",
+  "soundVibration": "Son e vibración",
+  "sound": "Son",
+  "vibration": "Vibración",
+  "profile": "Perfil",
+  "playerName": "Nome do xogador",
+  "avatar": "Avatar",
+  "gamePreferences": "Preferencias de xogo",
+  "cardBack": "Reverso das cartas",
+  "classic": "Clásico",
+  "blue": "Azul",
+  "red": "Vermello",
+  "green": "Verde",
+  "accessibility": "Accesibilidade",
+  "textSize": "Tamaño do texto",
+  "highContrast": "Contraste alto",
+  "privacy": "Privacidade",
+  "camera": "Cámara",
+  "cameraAccess": "Solicítase acceso á cámara ao escanear códigos QR.",
+  "cameraInfo": "Información da cámara",
+  "ok": "Aceptar",
+  "about": "Acerca de",
+  "version": "Versión 1.0.0",
+  "licenses": "Licenzas",
+  "aboutApp": "Acerca da aplicación",
+  "appDescription": "Unha experiencia de xogo multixogador local.",
+  "enterName": "Introduce o teu nome",
+  "cancel": "Cancelar",
+  "save": "Gardar",
+  "hostGame": "Crear partida",
+  "selectGame": "Escolle un xogo",
+  "playOffline": "Xogade xuntos sen internet.",
+  "serverRunning": "Servidor en funcionamento",
+  "roomOpen": "A túa sala permanece aberta",
+  "stopServer": "Deter o servidor",
+  "includingBots": "(incluídos os bots)",
+  "keepServerQuestion": "Manter o servidor activo?",
+  "keepServerInfo": "Os xogadores conectados poden unirse á seguinte partida sen volver conectarse.",
+  "keepServer": "Manter servidor",
+  "joinLocalPlay": "Únete a LocalPlay",
+  "pleaseWait": "Agarda, por favor...",
+  "startServer": "Iniciar servidor",
+  "scanWifi": "1. Escanea para conectarte á Wi-Fi",
+  "openBrowser": "2. Abre o xogo no navegador",
+  "websiteQr": "Código QR do sitio web",
+  "mdnsError": "Non se puido iniciar mDNS. Usa o enderezo IP.",
+  "noInternet": "O aviso de falta de conexión a internet é normal.",
+  "youHost": "Ti es o anfitrión",
+  "removePlayer": "Eliminar xogador",
+  "startGame": "Iniciar partida",
+  "endGame": "Rematar a partida?",
+  "endGameInfo": "Isto remata a rolda actual para todos.",
+  "endRound": "Rematar rolda",
+  "backSelection": "Volver á selección de xogos",
+  "freePlayDescription": "Sen regras de xogo obrigatorias",
+  "freePlayLobby": "O xogo libre non ten adversario automático. Podes experimentar en solitario.",
+  "presidentDescription": "Cartas clásicas · desfai as túas cartas",
+  "blackjackDescription": "Pide carta ou plántate contra o crupier",
+  "blackjackLobby": "O crupier é automático. Podes xogar en solitario.",
+  "werewolfDescription": "Roles secretos e dedución social",
+  "unoDescription": "Combina cores e números.",
+  "unoLobby": "Os bots completan a mesa ata dous xogadores.",
+  "ludoDescription": "Lanza o dado e corre ata a meta.",
+  "ludoLobby": "Os bots completan o taboleiro ata dous xogadores.",
+  "kittensDescription": "Evita o gatiño explosivo e sé o último xogador vivo.",
+  "kittensLobby": "Engadiranse bots automaticamente se é necesario.",
+  "errorMessage": "Erro: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Rede: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Contrasinal: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Enderezo IP alternativo: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Xogadores ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} xogadores",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} xogadores",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Ao comezar engadiranse {count} bots.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Cartas iniciais por xogador: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Os bots completan a mesa ata {count} xogadores.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Os bots completan a aldea ata {count} xogadores.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Escolle unha cor",
+  "close": "Pechar",
+  "deselect": "Deseleccionar",
+  "selectCard": "Seleccionar",
+  "howToPlay": "Como xogar",
+  "howToPlayTooltip": "Como xogar",
+  "gotIt": "Entendido!",
+  "botDifficulty": "Dificultade dos bots",
+  "emptyPile": "Baleiro",
+  "noCards": "Sen cartas",
+  "drawPileHit": "Mazo de roubo · Roubar",
+  "drawPile": "Mazo de roubo",
+  "yourHand": "As túas cartas",
+  "swipeCard": "Desliza unha carta cara arriba para xogala",
+  "waitingPlayers": "Agardando polos demais xogadores…",
+  "cardsCount": "{count} cartas",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} cartas seleccionadas",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "ti"
+}

@@ -1,0 +1,201 @@
+{
+  "@@locale": "ka",
+  "settings": "პარამეტრები",
+  "language": "ენა",
+  "systemDefault": "სისტემის ნაგულისხმევი",
+  "appearance": "გარეგნობა",
+  "light": "ღია",
+  "dark": "მუქი",
+  "system": "სისტემა",
+  "soundVibration": "ხმა და ვიბრაცია",
+  "sound": "ხმა",
+  "vibration": "ვიბრაცია",
+  "profile": "პროფილი",
+  "playerName": "მოთამაშის სახელი",
+  "avatar": "ავატარი",
+  "gamePreferences": "თამაშის პარამეტრები",
+  "cardBack": "ბარათის უკანა მხარე",
+  "classic": "კლასიკური",
+  "blue": "ლურჯი",
+  "red": "წითელი",
+  "green": "მწვანე",
+  "accessibility": "ხელმისაწვდომობა",
+  "textSize": "ტექსტის ზომა",
+  "highContrast": "მაღალი კონტრასტი",
+  "privacy": "კონფიდენციალურობა",
+  "camera": "კამერა",
+  "cameraAccess": "QR კოდების სკანირებისას კამერაზე წვდომის ნებართვა მოითხოვება.",
+  "cameraInfo": "კამერის ინფორმაცია",
+  "ok": "კარგი",
+  "about": "შესახებ",
+  "version": "ვერსია 1.0.0",
+  "licenses": "ლიცენზიები",
+  "aboutApp": "აპის შესახებ",
+  "appDescription": "ადგილობრივი მრავალმოთამაშიანი თამაშის გამოცდილება.",
+  "enterName": "შეიყვანეთ თქვენი სახელი",
+  "cancel": "გაუქმება",
+  "save": "შენახვა",
+  "hostGame": "თამაშის შექმნა",
+  "selectGame": "აირჩიეთ თამაში",
+  "playOffline": "ითამაშეთ ერთად ინტერნეტის გარეშე.",
+  "serverRunning": "სერვერი მუშაობს",
+  "roomOpen": "თქვენი ოთახი ღია რჩება",
+  "stopServer": "სერვერის შეჩერება",
+  "includingBots": "(ბოტების ჩათვლით)",
+  "keepServerQuestion": "სერვერი ჩართული დარჩეს?",
+  "keepServerInfo": "დაკავშირებულ მოთამაშეებს შეუძლიათ შეუერთდნენ შემდეგ თამაშს ხელახლა დაკავშირების გარეშე.",
+  "keepServer": "სერვერის შენარჩუნება",
+  "joinLocalPlay": "შეუერთდით LocalPlay-ს",
+  "pleaseWait": "გთხოვთ, დაელოდოთ...",
+  "startServer": "სერვერის გაშვება",
+  "scanWifi": "1. დაასკანერეთ Wi-Fi-სთან დასაკავშირებლად",
+  "openBrowser": "2. გახსენით თამაში ბრაუზერში",
+  "websiteQr": "ვებსაიტის QR კოდი",
+  "mdnsError": "mDNS-ის გაშვება ვერ მოხერხდა. გამოიყენეთ IP მისამართი.",
+  "noInternet": "ინტერნეტის არარსებობის გაფრთხილება ნორმალურია.",
+  "youHost": "თქვენ ხართ მასპინძელი",
+  "removePlayer": "მოთამაშის წაშლა",
+  "startGame": "თამაშის დაწყება",
+  "endGame": "თამაში დავასრულოთ?",
+  "endGameInfo": "ეს ყველასთვის დაასრულებს მიმდინარე რაუნდს.",
+  "endRound": "რაუნდის დასრულება",
+  "backSelection": "თამაშის არჩევაზე დაბრუნება",
+  "freePlayDescription": "სავალდებულო თამაშის წესების გარეშე",
+  "freePlayLobby": "თავისუფალ თამაშში ავტომატური მოწინააღმდეგე არ არის. შეგიძლიათ მარტო სცადოთ.",
+  "presidentDescription": "კლასიკური ბარათები · მოიშორეთ თქვენი ბარათები",
+  "blackjackDescription": "აიღეთ ბარათი ან შეჩერდით დილერის წინააღმდეგ",
+  "blackjackLobby": "დილერი ავტომატურია. შეგიძლიათ მარტო ითამაშოთ.",
+  "werewolfDescription": "საიდუმლო როლები და სოციალური ლოგიკური მსჯელობა",
+  "unoDescription": "შეუსაბამეთ ფერები და რიცხვები.",
+  "unoLobby": "ბოტები მაგიდას ორ მოთამაშემდე ავსებენ.",
+  "ludoDescription": "გააგორეთ კამათელი და იასპარეზეთ ფინიშამდე.",
+  "ludoLobby": "ბოტები დაფას ორ მოთამაშემდე ავსებენ.",
+  "kittensDescription": "მოერიდეთ ფეთქებად კნუტს და დარჩით ბოლო გადარჩენილ მოთამაშედ.",
+  "kittensLobby": "საჭიროების შემთხვევაში ბოტები ავტომატურად დაემატება.",
+  "errorMessage": "შეცდომა: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "ქსელი: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "პაროლი: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "სათადარიგო IP მისამართი: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "მოთამაშეები ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} მოთამაშე",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} მოთამაშე",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "დაწყებისას დაემატება {count} ბოტი.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "საწყისი ბარათები თითო მოთამაშეზე: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "ბოტები მაგიდას {count} მოთამაშემდე ავსებენ.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "ბოტები სოფელს {count} მოთამაშემდე ავსებენ.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "აირჩიეთ ფერი",
+  "close": "დახურვა",
+  "deselect": "მონიშვნის გაუქმება",
+  "selectCard": "არჩევა",
+  "howToPlay": "როგორ ვითამაშოთ",
+  "howToPlayTooltip": "როგორ ვითამაშოთ",
+  "gotIt": "გასაგებია!",
+  "botDifficulty": "ბოტების სირთულე",
+  "emptyPile": "ცარიელი",
+  "noCards": "ბარათები არ არის",
+  "drawPileHit": "ბარათების დასტა · აღება",
+  "drawPile": "ბარათების დასტა",
+  "yourHand": "თქვენი ბარათები",
+  "swipeCard": "ასათამაშებლად ბარათი ზემოთ გაასრიალეთ",
+  "waitingPlayers": "სხვა მოთამაშეების მოლოდინი…",
+  "cardsCount": "{count} ბარათი",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "არჩეულია {count} ბარათი",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "თქვენ"
+}

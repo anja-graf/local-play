@@ -1,0 +1,201 @@
+{
+  "@@locale": "el",
+  "settings": "Ρυθμίσεις",
+  "language": "Γλώσσα",
+  "systemDefault": "Προεπιλογή συστήματος",
+  "appearance": "Εμφάνιση",
+  "light": "Φωτεινή",
+  "dark": "Σκούρα",
+  "system": "Σύστημα",
+  "soundVibration": "Ήχος και δόνηση",
+  "sound": "Ήχος",
+  "vibration": "Δόνηση",
+  "profile": "Προφίλ",
+  "playerName": "Όνομα παίκτη",
+  "avatar": "Άβαταρ",
+  "gamePreferences": "Προτιμήσεις παιχνιδιού",
+  "cardBack": "Πίσω όψη καρτών",
+  "classic": "Κλασική",
+  "blue": "Μπλε",
+  "red": "Κόκκινη",
+  "green": "Πράσινη",
+  "accessibility": "Προσβασιμότητα",
+  "textSize": "Μέγεθος κειμένου",
+  "highContrast": "Υψηλή αντίθεση",
+  "privacy": "Απόρρητο",
+  "camera": "Κάμερα",
+  "cameraAccess": "Ζητείται πρόσβαση στην κάμερα κατά τη σάρωση κωδικών QR.",
+  "cameraInfo": "Πληροφορίες κάμερας",
+  "ok": "OK",
+  "about": "Πληροφορίες",
+  "version": "Έκδοση 1.0.0",
+  "licenses": "Άδειες",
+  "aboutApp": "Σχετικά με την εφαρμογή",
+  "appDescription": "Μια εμπειρία τοπικού παιχνιδιού για πολλούς παίκτες.",
+  "enterName": "Εισαγάγετε το όνομά σας",
+  "cancel": "Ακύρωση",
+  "save": "Αποθήκευση",
+  "hostGame": "Δημιουργία παιχνιδιού",
+  "selectGame": "Επιλέξτε παιχνίδι",
+  "playOffline": "Παίξτε μαζί χωρίς διαδίκτυο.",
+  "serverRunning": "Ο διακομιστής λειτουργεί",
+  "roomOpen": "Το δωμάτιό σας παραμένει ανοιχτό",
+  "stopServer": "Διακοπή διακομιστή",
+  "includingBots": "(μαζί με τα μποτ)",
+  "keepServerQuestion": "Να παραμείνει ενεργός ο διακομιστής;",
+  "keepServerInfo": "Οι συνδεδεμένοι παίκτες μπορούν να συμμετάσχουν στο επόμενο παιχνίδι χωρίς επανασύνδεση.",
+  "keepServer": "Διατήρηση διακομιστή",
+  "joinLocalPlay": "Συμμετοχή στο LocalPlay",
+  "pleaseWait": "Παρακαλώ περιμένετε...",
+  "startServer": "Εκκίνηση διακομιστή",
+  "scanWifi": "1. Σαρώστε για σύνδεση στο Wi-Fi",
+  "openBrowser": "2. Ανοίξτε το παιχνίδι στο πρόγραμμα περιήγησης",
+  "websiteQr": "Κωδικός QR ιστοτόπου",
+  "mdnsError": "Δεν ήταν δυνατή η εκκίνηση του mDNS. Χρησιμοποιήστε τη διεύθυνση IP.",
+  "noInternet": "Η προειδοποίηση για έλλειψη σύνδεσης στο διαδίκτυο είναι φυσιολογική.",
+  "youHost": "Είστε ο οικοδεσπότης",
+  "removePlayer": "Αφαίρεση παίκτη",
+  "startGame": "Έναρξη παιχνιδιού",
+  "endGame": "Τερματισμός παιχνιδιού;",
+  "endGameInfo": "Ο τρέχων γύρος θα τελειώσει για όλους.",
+  "endRound": "Τερματισμός γύρου",
+  "backSelection": "Επιστροφή στην επιλογή παιχνιδιού",
+  "freePlayDescription": "Χωρίς υποχρεωτικούς κανόνες",
+  "freePlayLobby": "Το ελεύθερο παιχνίδι δεν έχει αυτόματο αντίπαλο. Μπορείτε να πειραματιστείτε μόνοι σας.",
+  "presidentDescription": "Κλασικές κάρτες · ξεφορτωθείτε τις κάρτες σας",
+  "blackjackDescription": "Τραβήξτε κάρτα ή μείνετε απέναντι στον ντίλερ",
+  "blackjackLobby": "Ο ντίλερ λειτουργεί αυτόματα. Μπορείτε να παίξετε μόνοι σας.",
+  "werewolfDescription": "Μυστικοί ρόλοι και κοινωνική εξαγωγή συμπερασμάτων",
+  "unoDescription": "Ταιριάξτε χρώματα και αριθμούς.",
+  "unoLobby": "Τα μποτ συμπληρώνουν το τραπέζι μέχρι δύο παίκτες.",
+  "ludoDescription": "Ρίξτε το ζάρι και τρέξτε προς τον τερματισμό.",
+  "ludoLobby": "Τα μποτ συμπληρώνουν το ταμπλό μέχρι δύο παίκτες.",
+  "kittensDescription": "Αποφύγετε το εκρηκτικό γατάκι και μείνετε ο τελευταίος ζωντανός παίκτης.",
+  "kittensLobby": "Τα μποτ προστίθενται αυτόματα όταν χρειάζεται.",
+  "errorMessage": "Σφάλμα: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Δίκτυο: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Κωδικός πρόσβασης: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Εναλλακτική διεύθυνση IP: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Παίκτες ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} παίκτες",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} παίκτες",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Στην έναρξη θα προστεθούν {count} μποτ.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Αρχικές κάρτες ανά παίκτη: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Τα μποτ συμπληρώνουν το τραπέζι μέχρι {count} παίκτες.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Τα μποτ συμπληρώνουν το χωριό μέχρι {count} παίκτες.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Επιλέξτε χρώμα",
+  "close": "Κλείσιμο",
+  "deselect": "Αποεπιλογή",
+  "selectCard": "Επιλογή",
+  "howToPlay": "Οδηγίες παιχνιδιού",
+  "howToPlayTooltip": "Οδηγίες παιχνιδιού",
+  "gotIt": "Κατάλαβα!",
+  "botDifficulty": "Δυσκολία μποτ",
+  "emptyPile": "Κενό",
+  "noCards": "Δεν υπάρχουν κάρτες",
+  "drawPileHit": "Στοίβα τραβήγματος · Τράβηγμα",
+  "drawPile": "Στοίβα τραβήγματος",
+  "yourHand": "Οι κάρτες σας",
+  "swipeCard": "Σύρετε μια κάρτα προς τα πάνω για να την παίξετε",
+  "waitingPlayers": "Αναμονή άλλων παικτών…",
+  "cardsCount": "{count} κάρτες",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Επιλεγμένες κάρτες: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "εσείς"
+}

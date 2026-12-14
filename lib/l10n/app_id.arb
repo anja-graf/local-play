@@ -1,0 +1,201 @@
+{
+  "@@locale": "id",
+  "settings": "Pengaturan",
+  "language": "Bahasa",
+  "systemDefault": "Bawaan sistem",
+  "appearance": "Tampilan",
+  "light": "Terang",
+  "dark": "Gelap",
+  "system": "Sistem",
+  "soundVibration": "Suara dan getaran",
+  "sound": "Suara",
+  "vibration": "Getaran",
+  "profile": "Profil",
+  "playerName": "Nama pemain",
+  "avatar": "Avatar",
+  "gamePreferences": "Preferensi permainan",
+  "cardBack": "Bagian belakang kartu",
+  "classic": "Klasik",
+  "blue": "Biru",
+  "red": "Merah",
+  "green": "Hijau",
+  "accessibility": "Aksesibilitas",
+  "textSize": "Ukuran teks",
+  "highContrast": "Kontras tinggi",
+  "privacy": "Privasi",
+  "camera": "Kamera",
+  "cameraAccess": "Akses kamera diminta saat memindai kode QR.",
+  "cameraInfo": "Info kamera",
+  "ok": "OK",
+  "about": "Tentang",
+  "version": "Versi 1.0.0",
+  "licenses": "Lisensi",
+  "aboutApp": "Tentang aplikasi",
+  "appDescription": "Pengalaman bermain multipemain lokal.",
+  "enterName": "Masukkan nama Anda",
+  "cancel": "Batal",
+  "save": "Simpan",
+  "hostGame": "Buat permainan",
+  "selectGame": "Pilih permainan",
+  "playOffline": "Bermain bersama tanpa internet.",
+  "serverRunning": "Server berjalan",
+  "roomOpen": "Ruangan Anda tetap terbuka",
+  "stopServer": "Hentikan server",
+  "includingBots": "(termasuk bot)",
+  "keepServerQuestion": "Biarkan server tetap berjalan?",
+  "keepServerInfo": "Pemain yang terhubung dapat mengikuti permainan berikutnya tanpa menyambung ulang.",
+  "keepServer": "Pertahankan server",
+  "joinLocalPlay": "Gabung dengan LocalPlay",
+  "pleaseWait": "Mohon tunggu...",
+  "startServer": "Mulai server",
+  "scanWifi": "1. Pindai untuk terhubung ke Wi-Fi",
+  "openBrowser": "2. Buka permainan di peramban",
+  "websiteQr": "Kode QR situs web",
+  "mdnsError": "mDNS tidak dapat dimulai. Gunakan alamat IP.",
+  "noInternet": "Peringatan tidak ada koneksi internet adalah hal normal.",
+  "youHost": "Anda adalah tuan rumah",
+  "removePlayer": "Hapus pemain",
+  "startGame": "Mulai permainan",
+  "endGame": "Akhiri permainan?",
+  "endGameInfo": "Ini akan mengakhiri ronde saat ini bagi semua pemain.",
+  "endRound": "Akhiri ronde",
+  "backSelection": "Kembali ke pilihan permainan",
+  "freePlayDescription": "Tanpa aturan permainan wajib",
+  "freePlayLobby": "Permainan bebas tidak memiliki lawan otomatis. Anda dapat bereksperimen sendiri.",
+  "presidentDescription": "Kartu klasik · habiskan kartu Anda",
+  "blackjackDescription": "Ambil kartu atau bertahan melawan bandar",
+  "blackjackLobby": "Bandar berjalan otomatis. Anda bisa bermain sendiri.",
+  "werewolfDescription": "Peran rahasia dan deduksi sosial",
+  "unoDescription": "Cocokkan warna dan angka.",
+  "unoLobby": "Bot melengkapi meja hingga dua pemain.",
+  "ludoDescription": "Lempar dadu dan berlomba menuju garis akhir.",
+  "ludoLobby": "Bot melengkapi papan hingga dua pemain.",
+  "kittensDescription": "Hindari anak kucing yang meledak dan jadilah pemain terakhir yang bertahan.",
+  "kittensLobby": "Bot akan ditambahkan otomatis jika diperlukan.",
+  "errorMessage": "Kesalahan: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Jaringan: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Kata sandi: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Alamat IP cadangan: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Pemain ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} pemain",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} pemain",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "{count} bot akan ditambahkan saat permainan dimulai.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Kartu awal per pemain: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Bot melengkapi meja hingga {count} pemain.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Bot melengkapi desa hingga {count} pemain.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Pilih warna",
+  "close": "Tutup",
+  "deselect": "Batalkan pilihan",
+  "selectCard": "Pilih",
+  "howToPlay": "Cara bermain",
+  "howToPlayTooltip": "Cara bermain",
+  "gotIt": "Mengerti!",
+  "botDifficulty": "Tingkat kesulitan bot",
+  "emptyPile": "Kosong",
+  "noCards": "Tidak ada kartu",
+  "drawPileHit": "Tumpukan ambil · Ambil kartu",
+  "drawPile": "Tumpukan ambil",
+  "yourHand": "Kartu Anda",
+  "swipeCard": "Geser kartu ke atas untuk memainkannya",
+  "waitingPlayers": "Menunggu pemain lain…",
+  "cardsCount": "{count} kartu",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} kartu dipilih",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "Anda"
+}

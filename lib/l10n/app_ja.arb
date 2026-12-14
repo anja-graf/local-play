@@ -1,0 +1,201 @@
+{
+  "@@locale": "ja",
+  "settings": "設定",
+  "language": "言語",
+  "systemDefault": "システムの既定値",
+  "appearance": "外観",
+  "light": "ライト",
+  "dark": "ダーク",
+  "system": "システム",
+  "soundVibration": "サウンドと振動",
+  "sound": "サウンド",
+  "vibration": "振動",
+  "profile": "プロフィール",
+  "playerName": "プレイヤー名",
+  "avatar": "アバター",
+  "gamePreferences": "ゲーム設定",
+  "cardBack": "カードの裏面",
+  "classic": "クラシック",
+  "blue": "青",
+  "red": "赤",
+  "green": "緑",
+  "accessibility": "アクセシビリティ",
+  "textSize": "文字サイズ",
+  "highContrast": "ハイコントラスト",
+  "privacy": "プライバシー",
+  "camera": "カメラ",
+  "cameraAccess": "QRコードを読み取るときにカメラへのアクセスを求めます。",
+  "cameraInfo": "カメラ情報",
+  "ok": "OK",
+  "about": "情報",
+  "version": "バージョン 1.0.0",
+  "licenses": "ライセンス",
+  "aboutApp": "アプリについて",
+  "appDescription": "ローカルで楽しむマルチプレイヤーゲーム。",
+  "enterName": "名前を入力",
+  "cancel": "キャンセル",
+  "save": "保存",
+  "hostGame": "ゲームを作成",
+  "selectGame": "ゲームを選択",
+  "playOffline": "インターネットなしで一緒に遊ぼう。",
+  "serverRunning": "サーバー稼働中",
+  "roomOpen": "ルームは開いたままです",
+  "stopServer": "サーバーを停止",
+  "includingBots": "（ボットを含む）",
+  "keepServerQuestion": "サーバーを稼働したままにしますか？",
+  "keepServerInfo": "接続中のプレイヤーは再接続せず次のゲームに参加できます。",
+  "keepServer": "サーバーを維持",
+  "joinLocalPlay": "LocalPlay に参加",
+  "pleaseWait": "お待ちください…",
+  "startServer": "サーバーを開始",
+  "scanWifi": "1. スキャンして Wi-Fi に接続",
+  "openBrowser": "2. ブラウザでゲームを開く",
+  "websiteQr": "ウェブサイトのQRコード",
+  "mdnsError": "mDNS を開始できませんでした。IP アドレスを使用してください。",
+  "noInternet": "インターネット未接続の警告が表示されても正常です。",
+  "youHost": "あなたがホストです",
+  "removePlayer": "プレイヤーを削除",
+  "startGame": "ゲーム開始",
+  "endGame": "ゲームを終了しますか？",
+  "endGameInfo": "全員の現在のラウンドが終了します。",
+  "endRound": "ラウンド終了",
+  "backSelection": "ゲーム選択に戻る",
+  "freePlayDescription": "強制されるゲームルールなし",
+  "freePlayLobby": "フリープレイには自動対戦相手がいません。一人で試せます。",
+  "presidentDescription": "クラシックカード · 手札をなくそう",
+  "blackjackDescription": "ディーラーに対してヒットまたはスタンド",
+  "blackjackLobby": "ディーラーは自動です。一人でも遊べます。",
+  "werewolfDescription": "秘密の役職と推理",
+  "unoDescription": "色と数字を合わせよう。",
+  "unoLobby": "ボットを追加して2人で遊べるようにします。",
+  "ludoDescription": "サイコロを振ってゴールを目指そう。",
+  "ludoLobby": "ボットを追加して2人で遊べるようにします。",
+  "kittensDescription": "爆発する子猫を避けて最後まで生き残ろう。",
+  "kittensLobby": "必要に応じてボットを自動追加します。",
+  "errorMessage": "エラー：{message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "ネットワーク：{name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "パスワード：{password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "代替 IP アドレス：{url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "プレイヤー（{current}/{max}）",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} 人",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} 人",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "開始時にボットを {count} 人追加します。",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "プレイヤーごとの初期手札：{count} 枚",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "ボットを追加して {count} 人にします。",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "ボットを追加して村を {count} 人にします。",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "色を選択",
+  "close": "閉じる",
+  "deselect": "選択解除",
+  "selectCard": "選択",
+  "howToPlay": "遊び方",
+  "howToPlayTooltip": "遊び方",
+  "gotIt": "了解！",
+  "botDifficulty": "ボットの難易度",
+  "emptyPile": "空",
+  "noCards": "カードなし",
+  "drawPileHit": "山札 · 引く",
+  "drawPile": "山札",
+  "yourHand": "あなたの手札",
+  "swipeCard": "カードを上にスワイプして出す",
+  "waitingPlayers": "他のプレイヤーを待っています…",
+  "cardsCount": "{count} 枚",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} 枚選択中",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "あなた"
+}

@@ -1,0 +1,201 @@
+{
+  "@@locale": "is",
+  "settings": "Stillingar",
+  "language": "Tungumál",
+  "systemDefault": "Sjálfgefið kerfi",
+  "appearance": "Útlit",
+  "light": "Ljóst",
+  "dark": "Dökkt",
+  "system": "Kerfi",
+  "soundVibration": "Hljóð og titringur",
+  "sound": "Hljóð",
+  "vibration": "Titringur",
+  "profile": "Prófíll",
+  "playerName": "Nafn spilara",
+  "avatar": "Auðkennismynd",
+  "gamePreferences": "Leikjastillingar",
+  "cardBack": "Bakspjald",
+  "classic": "Klassískt",
+  "blue": "Blátt",
+  "red": "Rautt",
+  "green": "Grænt",
+  "accessibility": "Aðgengi",
+  "textSize": "Textastærð",
+  "highContrast": "Mikil birtuskil",
+  "privacy": "Persónuvernd",
+  "camera": "Myndavél",
+  "cameraAccess": "Beðið er um aðgang að myndavél við skönnun QR-kóða.",
+  "cameraInfo": "Upplýsingar um myndavél",
+  "ok": "Í lagi",
+  "about": "Um",
+  "version": "Útgáfa 1.0.0",
+  "licenses": "Leyfi",
+  "aboutApp": "Um appið",
+  "appDescription": "Staðbundin fjölspilunarupplifun.",
+  "enterName": "Sláðu inn nafnið þitt",
+  "cancel": "Hætta við",
+  "save": "Vista",
+  "hostGame": "Hýsa leik",
+  "selectGame": "Veldu leik",
+  "playOffline": "Spilið saman án internets.",
+  "serverRunning": "Netþjónn í gangi",
+  "roomOpen": "Herbergið þitt helst opið",
+  "stopServer": "Stöðva netþjón",
+  "includingBots": "(þ.m.t. tölvuspilarar)",
+  "keepServerQuestion": "Halda netþjóninum gangandi?",
+  "keepServerInfo": "Tengdir spilarar geta tekið þátt í næsta leik án þess að tengjast aftur.",
+  "keepServer": "Halda netþjóni",
+  "joinLocalPlay": "Taka þátt í LocalPlay",
+  "pleaseWait": "Vinsamlegast bíðið...",
+  "startServer": "Ræsa netþjón",
+  "scanWifi": "1. Skannaðu til að tengjast Wi-Fi",
+  "openBrowser": "2. Opnaðu leikinn í vafranum",
+  "websiteQr": "QR-kóði vefsíðu",
+  "mdnsError": "Ekki tókst að ræsa mDNS. Notaðu IP-töluna.",
+  "noInternet": "Viðvörun um enga internettengingu er eðlileg.",
+  "youHost": "Þú ert gestgjafinn",
+  "removePlayer": "Fjarlægja spilara",
+  "startGame": "Hefja leik",
+  "endGame": "Ljúka leik?",
+  "endGameInfo": "Þetta lýkur núverandi umferð hjá öllum.",
+  "endRound": "Ljúka umferð",
+  "backSelection": "Aftur í leikjaval",
+  "freePlayDescription": "Engar skyldubundnar leikreglur",
+  "freePlayLobby": "Frjáls leikur hefur engan sjálfvirkan andstæðing. Þú getur prófað þig áfram ein/n.",
+  "presidentDescription": "Klassísk spil · losaðu þig við spilin",
+  "blackjackDescription": "Dragðu spil eða haltu gegn gjafara",
+  "blackjackLobby": "Gjafarinn er sjálfvirkur. Þú getur spilað ein/n.",
+  "werewolfDescription": "Leynileg hlutverk og félagsleg rökhugsun",
+  "unoDescription": "Paraðu liti og tölur.",
+  "unoLobby": "Tölvuspilarar fylla borðið upp í tvo spilara.",
+  "ludoDescription": "Kastaðu teningnum og kepptu að marki.",
+  "ludoLobby": "Tölvuspilarar fylla borðið upp í tvo spilara.",
+  "kittensDescription": "Forðastu sprengikettlinginn og vertu síðasti eftirlifandi spilarinn.",
+  "kittensLobby": "Tölvuspilurum er bætt við sjálfkrafa eftir þörfum.",
+  "errorMessage": "Villa: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Net: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Lykilorð: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Vara-IP-tala: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Spilarar ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} spilarar",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} spilarar",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "{count} tölvuspilurum verður bætt við í upphafi.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Upphafsspil á spilara: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Tölvuspilarar fylla borðið upp í {count} spilara.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Tölvuspilarar fylla þorpið upp í {count} spilara.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Veldu lit",
+  "close": "Loka",
+  "deselect": "Afvelja",
+  "selectCard": "Velja",
+  "howToPlay": "Leikreglur",
+  "howToPlayTooltip": "Leikreglur",
+  "gotIt": "Skilið!",
+  "botDifficulty": "Erfiðleikastig tölvuspilara",
+  "emptyPile": "Tómt",
+  "noCards": "Engin spil",
+  "drawPileHit": "Stokkur · Draga spil",
+  "drawPile": "Stokkur",
+  "yourHand": "Spilin þín",
+  "swipeCard": "Strjúktu spili upp til að spila því",
+  "waitingPlayers": "Bíð eftir öðrum spilurum…",
+  "cardsCount": "{count} spil",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} spil valin",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "þú"
+}

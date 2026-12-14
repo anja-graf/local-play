@@ -1,0 +1,201 @@
+{
+  "@@locale": "fi",
+  "settings": "Asetukset",
+  "language": "Kieli",
+  "systemDefault": "Järjestelmän oletus",
+  "appearance": "Ulkoasu",
+  "light": "Vaalea",
+  "dark": "Tumma",
+  "system": "Järjestelmä",
+  "soundVibration": "Ääni ja värinä",
+  "sound": "Ääni",
+  "vibration": "Värinä",
+  "profile": "Profiili",
+  "playerName": "Pelaajan nimi",
+  "avatar": "Avatar",
+  "gamePreferences": "Peliasetukset",
+  "cardBack": "Kortin tausta",
+  "classic": "Klassinen",
+  "blue": "Sininen",
+  "red": "Punainen",
+  "green": "Vihreä",
+  "accessibility": "Esteettömyys",
+  "textSize": "Tekstin koko",
+  "highContrast": "Suuri kontrasti",
+  "privacy": "Tietosuoja",
+  "camera": "Kamera",
+  "cameraAccess": "Kameran käyttöoikeutta pyydetään QR-koodeja skannattaessa.",
+  "cameraInfo": "Kameran tiedot",
+  "ok": "OK",
+  "about": "Tietoja",
+  "version": "Versio 1.0.0",
+  "licenses": "Lisenssit",
+  "aboutApp": "Tietoja sovelluksesta",
+  "appDescription": "Paikallinen moninpelikokemus.",
+  "enterName": "Anna nimesi",
+  "cancel": "Peruuta",
+  "save": "Tallenna",
+  "hostGame": "Isännöi peliä",
+  "selectGame": "Valitse peli",
+  "playOffline": "Pelaa yhdessä ilman internetiä.",
+  "serverRunning": "Palvelin käynnissä",
+  "roomOpen": "Huoneesi pysyy avoinna",
+  "stopServer": "Pysäytä palvelin",
+  "includingBots": "(botit mukaan lukien)",
+  "keepServerQuestion": "Pidetäänkö palvelin käynnissä?",
+  "keepServerInfo": "Yhdistetyt pelaajat voivat liittyä seuraavaan peliin ilman uutta yhteyttä.",
+  "keepServer": "Pidä palvelin käynnissä",
+  "joinLocalPlay": "Liity LocalPlayhin",
+  "pleaseWait": "Odota hetki...",
+  "startServer": "Käynnistä palvelin",
+  "scanWifi": "1. Skannaa liittyäksesi Wi-Fi-verkkoon",
+  "openBrowser": "2. Avaa peli selaimessa",
+  "websiteQr": "Sivuston QR-koodi",
+  "mdnsError": "mDNS ei käynnistynyt. Käytä IP-osoitetta.",
+  "noInternet": "Varoitus internetyhteyden puuttumisesta on normaali.",
+  "youHost": "Olet isäntä",
+  "removePlayer": "Poista pelaaja",
+  "startGame": "Aloita peli",
+  "endGame": "Lopetetaanko peli?",
+  "endGameInfo": "Tämä päättää nykyisen kierroksen kaikilta.",
+  "endRound": "Lopeta kierros",
+  "backSelection": "Takaisin pelivalintaan",
+  "freePlayDescription": "Ei pakollisia pelisääntöjä",
+  "freePlayLobby": "Vapaassa pelissä ei ole automaattista vastustajaa. Voit kokeilla yksin.",
+  "presidentDescription": "Klassiset kortit · hankkiudu eroon korteistasi",
+  "blackjackDescription": "Nosta kortti tai jää jakajaa vastaan",
+  "blackjackLobby": "Jakaja toimii automaattisesti. Voit pelata yksin.",
+  "werewolfDescription": "Salaiset roolit ja sosiaalinen päättely",
+  "unoDescription": "Yhdistä värejä ja numeroita.",
+  "unoLobby": "Botit täydentävät pöydän kahteen pelaajaan.",
+  "ludoDescription": "Heitä noppaa ja kilpaile maaliin.",
+  "ludoLobby": "Botit täydentävät laudan kahteen pelaajaan.",
+  "kittensDescription": "Vältä räjähtävää kissanpentua ja jää viimeiseksi henkiin.",
+  "kittensLobby": "Botit lisätään automaattisesti tarvittaessa.",
+  "errorMessage": "Virhe: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Verkko: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Salasana: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Vaihtoehtoinen IP-osoite: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Pelaajat ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} pelaajaa",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} pelaajaa",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Aloitettaessa lisätään {count} bottia.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Aloituskortteja pelaajaa kohti: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Botit täydentävät pöydän {count} pelaajaan.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Botit täydentävät kylän {count} pelaajaan.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Valitse väri",
+  "close": "Sulje",
+  "deselect": "Poista valinta",
+  "selectCard": "Valitse",
+  "howToPlay": "Peliohjeet",
+  "howToPlayTooltip": "Peliohjeet",
+  "gotIt": "Selvä!",
+  "botDifficulty": "Bottien vaikeustaso",
+  "emptyPile": "Tyhjä",
+  "noCards": "Ei kortteja",
+  "drawPileHit": "Nostopakka · Nosta kortti",
+  "drawPile": "Nostopakka",
+  "yourHand": "Korttisi",
+  "swipeCard": "Pelaa kortti pyyhkäisemällä ylöspäin",
+  "waitingPlayers": "Odotetaan muita pelaajia…",
+  "cardsCount": "{count} korttia",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "{count} korttia valittu",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "sinä"
+}

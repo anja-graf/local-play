@@ -1,0 +1,201 @@
+{
+  "@@locale": "zh",
+  "settings": "设置",
+  "language": "语言",
+  "systemDefault": "系统默认",
+  "appearance": "外观",
+  "light": "浅色",
+  "dark": "深色",
+  "system": "系统",
+  "soundVibration": "声音与振动",
+  "sound": "声音",
+  "vibration": "振动",
+  "profile": "个人资料",
+  "playerName": "玩家名称",
+  "avatar": "头像",
+  "gamePreferences": "游戏偏好",
+  "cardBack": "牌背",
+  "classic": "经典",
+  "blue": "蓝色",
+  "red": "红色",
+  "green": "绿色",
+  "accessibility": "无障碍",
+  "textSize": "文字大小",
+  "highContrast": "高对比度",
+  "privacy": "隐私",
+  "camera": "相机",
+  "cameraAccess": "扫描二维码时将请求相机权限。",
+  "cameraInfo": "相机信息",
+  "ok": "确定",
+  "about": "关于",
+  "version": "版本 1.0.0",
+  "licenses": "许可证",
+  "aboutApp": "关于应用",
+  "appDescription": "本地多人游戏体验。",
+  "enterName": "输入你的名字",
+  "cancel": "取消",
+  "save": "保存",
+  "hostGame": "创建游戏",
+  "selectGame": "选择游戏",
+  "playOffline": "无需互联网，一起玩游戏。",
+  "serverRunning": "服务器正在运行",
+  "roomOpen": "你的房间保持开放",
+  "stopServer": "停止服务器",
+  "includingBots": "（包括机器人）",
+  "keepServerQuestion": "保持服务器运行？",
+  "keepServerInfo": "已连接的玩家无需重新连接即可加入下一场游戏。",
+  "keepServer": "保留服务器",
+  "joinLocalPlay": "加入 LocalPlay",
+  "pleaseWait": "请稍候…",
+  "startServer": "启动服务器",
+  "scanWifi": "1. 扫码连接 Wi-Fi",
+  "openBrowser": "2. 在浏览器中打开游戏",
+  "websiteQr": "网站二维码",
+  "mdnsError": "无法启动 mDNS，请使用 IP 地址。",
+  "noInternet": "出现无互联网连接的提示是正常的。",
+  "youHost": "你是房主",
+  "removePlayer": "移除玩家",
+  "startGame": "开始游戏",
+  "endGame": "结束游戏？",
+  "endGameInfo": "这将结束所有玩家的当前回合。",
+  "endRound": "结束回合",
+  "backSelection": "返回游戏选择",
+  "freePlayDescription": "没有强制游戏规则",
+  "freePlayLobby": "自由游戏没有自动对手，你可以独自尝试。",
+  "presidentDescription": "经典纸牌 · 尽快出完手牌",
+  "blackjackDescription": "对抗庄家，选择要牌或停牌",
+  "blackjackLobby": "庄家自动操作，你可以独自游戏。",
+  "werewolfDescription": "秘密角色与社交推理",
+  "unoDescription": "匹配颜色和数字。",
+  "unoLobby": "机器人会将牌桌补足至两名玩家。",
+  "ludoDescription": "掷骰子，竞速到终点。",
+  "ludoLobby": "机器人会将棋局补足至两名玩家。",
+  "kittensDescription": "避开爆炸猫，成为最后幸存的玩家。",
+  "kittensLobby": "必要时自动添加机器人。",
+  "errorMessage": "错误：{message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "网络：{name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "密码：{password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "备用 IP 地址：{url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "玩家（{current}/{max}）",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "{count} 名玩家",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "{min}–{max} 名玩家",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "开始时将添加 {count} 个机器人。",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "每位玩家的起始手牌数：{count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "机器人会将牌桌补足至 {count} 名玩家。",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "机器人会将村庄补足至 {count} 名玩家。",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "选择颜色",
+  "close": "关闭",
+  "deselect": "取消选择",
+  "selectCard": "选择",
+  "howToPlay": "游戏规则",
+  "howToPlayTooltip": "游戏规则",
+  "gotIt": "知道了！",
+  "botDifficulty": "机器人难度",
+  "emptyPile": "空",
+  "noCards": "没有牌",
+  "drawPileHit": "抽牌堆 · 抽牌",
+  "drawPile": "抽牌堆",
+  "yourHand": "你的手牌",
+  "swipeCard": "向上滑动卡牌即可出牌",
+  "waitingPlayers": "正在等待其他玩家…",
+  "cardsCount": "{count} 张牌",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "已选择 {count} 张牌",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "你"
+}

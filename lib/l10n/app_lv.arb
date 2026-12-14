@@ -1,0 +1,201 @@
+{
+  "@@locale": "lv",
+  "settings": "Iestatījumi",
+  "language": "Valoda",
+  "systemDefault": "Sistēmas noklusējums",
+  "appearance": "Izskats",
+  "light": "Gaišs",
+  "dark": "Tumšs",
+  "system": "Sistēma",
+  "soundVibration": "Skaņa un vibrācija",
+  "sound": "Skaņa",
+  "vibration": "Vibrācija",
+  "profile": "Profils",
+  "playerName": "Spēlētāja vārds",
+  "avatar": "Avatars",
+  "gamePreferences": "Spēles preferences",
+  "cardBack": "Kāršu aizmugure",
+  "classic": "Klasisks",
+  "blue": "Zils",
+  "red": "Sarkans",
+  "green": "Zaļš",
+  "accessibility": "Pieejamība",
+  "textSize": "Teksta lielums",
+  "highContrast": "Augsts kontrasts",
+  "privacy": "Privātums",
+  "camera": "Kamera",
+  "cameraAccess": "Skenējot QR kodus, tiek pieprasīta piekļuve kamerai.",
+  "cameraInfo": "Kameras informācija",
+  "ok": "Labi",
+  "about": "Par",
+  "version": "Versija 1.0.0",
+  "licenses": "Licences",
+  "aboutApp": "Par lietotni",
+  "appDescription": "Lokāla vairāku spēlētāju spēle.",
+  "enterName": "Ievadi savu vārdu",
+  "cancel": "Atcelt",
+  "save": "Saglabāt",
+  "hostGame": "Izveidot spēli",
+  "selectGame": "Izvēlies spēli",
+  "playOffline": "Spēlējiet kopā bez interneta.",
+  "serverRunning": "Serveris darbojas",
+  "roomOpen": "Tava istaba paliek atvērta",
+  "stopServer": "Apturēt serveri",
+  "includingBots": "(ieskaitot botus)",
+  "keepServerQuestion": "Atstāt serveri ieslēgtu?",
+  "keepServerInfo": "Pievienotie spēlētāji var piedalīties nākamajā spēlē bez atkārtotas savienošanās.",
+  "keepServer": "Atstāt serveri",
+  "joinLocalPlay": "Pievienoties LocalPlay",
+  "pleaseWait": "Lūdzu, uzgaidi...",
+  "startServer": "Palaist serveri",
+  "scanWifi": "1. Skenē, lai pieslēgtos Wi-Fi",
+  "openBrowser": "2. Atver spēli pārlūkā",
+  "websiteQr": "Vietnes QR kods",
+  "mdnsError": "Neizdevās palaist mDNS. Izmanto IP adresi.",
+  "noInternet": "Brīdinājums par interneta savienojuma trūkumu ir normāls.",
+  "youHost": "Tu esi spēles vadītājs",
+  "removePlayer": "Noņemt spēlētāju",
+  "startGame": "Sākt spēli",
+  "endGame": "Beigt spēli?",
+  "endGameInfo": "Tas beigs pašreizējo kārtu visiem.",
+  "endRound": "Beigt kārtu",
+  "backSelection": "Atpakaļ pie spēles izvēles",
+  "freePlayDescription": "Bez obligātiem spēles noteikumiem",
+  "freePlayLobby": "Brīvajā spēlē nav automātiska pretinieka. Vari eksperimentēt vienatnē.",
+  "presidentDescription": "Klasiskas kārtis · atbrīvojies no savām kārtīm",
+  "blackjackDescription": "Velc kārti vai apstājies spēlē pret dīleri",
+  "blackjackLobby": "Dīleris darbojas automātiski. Vari spēlēt vienatnē.",
+  "werewolfDescription": "Slepenas lomas un sociālā dedukcija",
+  "unoDescription": "Saskaņo krāsas un skaitļus.",
+  "unoLobby": "Boti papildina galdu līdz diviem spēlētājiem.",
+  "ludoDescription": "Met kauliņu un sacenties līdz finišam.",
+  "ludoLobby": "Boti papildina laukumu līdz diviem spēlētājiem.",
+  "kittensDescription": "Izvairies no sprāgstošā kaķēna un paliec pēdējais izdzīvojušais spēlētājs.",
+  "kittensLobby": "Vajadzības gadījumā boti tiek pievienoti automātiski.",
+  "errorMessage": "Kļūda: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "networkName": "Tīkls: {name}",
+  "@networkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "networkPassword": "Parole: {password}",
+  "@networkPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "ipFallback": "Rezerves IP adrese: {url}",
+  "@ipFallback": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCount": "Spēlētāji ({current}/{max})",
+  "@playersCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSingle": "Spēlētāju skaits: {count}",
+  "@playersSingle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersRange": "Spēlētāji: {min}–{max}",
+  "@playersRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "botsAdded": "Sākumā tiks pievienoti boti: {count}.",
+  "@botsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startingCards": "Sākuma kārtis katram spēlētājam: {count}",
+  "@startingCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presidentLobby": "Boti papildina galdu līdz {count} spēlētājiem.",
+  "@presidentLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "werewolfLobby": "Boti papildina ciemu līdz {count} spēlētājiem.",
+  "@werewolfLobby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseColour": "Izvēlies krāsu",
+  "close": "Aizvērt",
+  "deselect": "Atcelt izvēli",
+  "selectCard": "Izvēlēties",
+  "howToPlay": "Spēles noteikumi",
+  "howToPlayTooltip": "Spēles noteikumi",
+  "gotIt": "Sapratu!",
+  "botDifficulty": "Botu grūtības pakāpe",
+  "emptyPile": "Tukšs",
+  "noCards": "Nav kāršu",
+  "drawPileHit": "Vilkšanas kaudze · Vilkt",
+  "drawPile": "Vilkšanas kaudze",
+  "yourHand": "Tavas kārtis",
+  "swipeCard": "Velc kārti uz augšu, lai to izspēlētu",
+  "waitingPlayers": "Gaida pārējos spēlētājus…",
+  "cardsCount": "Kāršu skaits: {count}",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSelected": "Izvēlētās kārtis: {count}",
+  "@cardsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "tu"
+}

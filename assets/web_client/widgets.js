@@ -32,7 +32,7 @@ export function renderPlayers(players, you) {
   }
 }
 
-export function renderCards(id, values, { selected = new Set(), onToggle, assetResolver } = {}) {
+export function renderCards(id, values, { selected = new Set(), onToggle, assetResolver, labelResolver } = {}) {
   const box = $(id);
   box.replaceChildren();
   if (!values.length) { box.textContent = id === 'hand' ? 'No cards' : 'Empty'; return; }
@@ -40,10 +40,22 @@ export function renderCards(id, values, { selected = new Set(), onToggle, assetR
     const selectable = typeof onToggle === 'function';
     const el = document.createElement(selectable ? 'button' : 'span');
     el.className = 'card' + (selectable && selected.has(value) ? ' selected' : '');
-    const img = document.createElement('img');
-    img.src = assetResolver ? assetResolver(value) : '/cards/' + encodeURIComponent(value) + '.svg';
-    img.alt = value.replaceAll('_', ' ');
-    el.append(img);
+    const label = labelResolver ? labelResolver(value) : value.replaceAll('_', ' ');
+    const src = assetResolver ? assetResolver(value) : '/cards/' + encodeURIComponent(value) + '.svg';
+    if (src) {
+      const img = document.createElement('img');
+      img.alt = label;
+      if (labelResolver) img.addEventListener('error', () => img.remove());
+      img.src = src;
+      el.append(img);
+    }
+    if (labelResolver) {
+      el.classList.add('card-labeled');
+      const caption = document.createElement('span');
+      caption.className = 'card-label';
+      caption.textContent = label;
+      el.append(caption);
+    }
     if (selectable) {
       el.type = 'button';
       el.setAttribute('aria-pressed', String(selected.has(value)));

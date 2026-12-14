@@ -18,6 +18,10 @@ abstract class TableGame {
   /// Change whenever pending actions from the old phase must be invalidated.
   int get actionEpoch => 0;
 
+  /// Optional host-driven automatic step (e.g. a delayed bot move).
+  bool get hasAutomaticStep => false;
+  void automaticStep() {}
+
   void apply(String playerId, TableAction action);
   GameViewState view(String playerId);
   String nameOf(String id) => players.firstWhere((p) => p.id == id).name;
@@ -27,9 +31,10 @@ abstract class TableGame {
     List<String> hand = const [], List<String> table = const [],
     String tableLabel = 'Table', String privateText = '', String? privateCard,
     String info = '', List<ActionView> actions = const [],
+    Map<String, dynamic> gameData = const {},
     required List<PlayerView> publicPlayers}) => GameViewState(
       gameType: type, phase: finished ? GamePhase.finished : GamePhase.playing,
       title: title, status: status, you: playerId, hand: hand, table: table,
       tableLabel: tableLabel, privateText: privateText, privateCard: privateCard,
-      info: info, actions: actions, players: publicPlayers);
+      info: info, actions: actions, players: publicPlayers, gameData: gameData);
 }

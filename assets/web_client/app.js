@@ -4,6 +4,7 @@ import { createDefaultView } from './games/default_game.js';
 import { createWerewolfView } from './games/werewolf.js';
 import { createUnoView } from './games/uno.js';
 import { createLudoView } from './games/ludo.js';
+import { createExplodingKittensView } from './games/exploding_kittens.js';
 
 const api = new ClientApi();
 const gameViews = {
@@ -13,6 +14,7 @@ const gameViews = {
   werewolf: createWerewolfView,
   uno: createUnoView,
   ludo: createLudoView,
+  explodingKittens: createExplodingKittensView,
 };
 let state = null;
 let busy = false;

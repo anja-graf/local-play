@@ -40,6 +40,7 @@ class GameSession {
   int _phaseVersion = 0;
   final Map<String, int> _lastActionVersion = {};
   bool _closed = false;
+  Timer? _automaticTimer;
   GameSession(
   this._definition, {
   Random? random,
@@ -54,7 +55,27 @@ class GameSession {
   Stream<void> get changes => _changes.stream;
   bool get started => _game != null;
   List<TablePlayer> get humans => List.unmodifiable(_humans.values);
-  void _notify() { _version++; if (!_closed) _changes.add(null); }
+  void _notify() {
+    _version++;
+    if (!_closed) {
+      _changes.add(null);
+      _scheduleAutomaticStep();
+    }
+  }
+
+  void _scheduleAutomaticStep() {
+    _automaticTimer?.cancel();
+    _automaticTimer = null;
+    final game = _game;
+    if (_closed || game == null || game.finished || !game.hasAutomaticStep) return;
+    _automaticTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (_closed || !identical(game, _game) || game.finished || !game.hasAutomaticStep) return;
+      final epoch = game.actionEpoch;
+      game.automaticStep();
+      _notify();
+      if (game.actionEpoch != epoch) _phaseVersion = _version;
+    });
+  }
   String join(String name) {
     require(!_closed && !started, 'The lobby is closed for this round');
     require(_humans.length < definition.maxPlayers,
@@ -140,5 +161,10 @@ class GameSession {
 
   // Compatibility adapter: GameMessageHandler can keep its existing calls.
   Map<String, dynamic> view(String id) => viewState(id).toJson();
-  Future<void> close() async { _closed = true; await _changes.close(); }
+  Future<void> close() async {
+    _closed = true;
+    _automaticTimer?.cancel();
+    _automaticTimer = null;
+    await _changes.close();
+  }
 }

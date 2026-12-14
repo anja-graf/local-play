@@ -1,5 +1,6 @@
 
 import 'game_model.dart';
+import 'cards/exploding_kittens_cards.dart';
 import 'game_session.dart';
 import 'package:localplay/core/networking/communication/network_message.dart';
 
@@ -31,6 +32,8 @@ class GameMessageHandler {
     '/cards/uno/W4.svg': 'assets/cards/uno/W4.svg',
     '/cards/uno/WC.svg': 'assets/cards/uno/WC.svg',
     '/cards/uno/BLANK.svg': 'assets/cards/uno/BLANK.svg',
+    for (final file in explodingKittensCardFiles.values.toSet())
+      '/cards/exploding_kittens/$file': '$explodingKittensAssetDirectory/$file',
   };
 
   String _player(String? token) {

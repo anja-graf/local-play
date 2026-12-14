@@ -63,7 +63,7 @@ flutter:
     - assets/web_client/
     - assets/cards/uno/
     - assets/images/Home_logo.png
-  
+    - assets/cards/exploding_kittens/
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

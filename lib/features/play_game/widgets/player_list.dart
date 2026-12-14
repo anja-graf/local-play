@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:localplay/l10n/localization.dart';
+
 import '../../../core/game/game_model.dart';
 import 'player_avatar.dart';
 
@@ -11,7 +12,8 @@ class PlayerList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 6, runSpacing: 6,
+    spacing: 6,
+    runSpacing: 6,
     children: [
       for (final p in players)
         Chip(

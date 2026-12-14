@@ -9,7 +9,10 @@ class TableAction {
     final id = json['id'];
     final cards = json['cards'] ?? const [];
     require(id is String && id.length <= 100, 'Invalid action');
-    require(cards is List && cards.length <= 52 && cards.every((c) => c is String), 'Invalid cards');
+    require(
+      cards is List && cards.length <= 52 && cards.every((c) => c is String),
+      'Invalid cards',
+    );
     return TableAction(id as String, List<String>.from(cards as List));
   }
 }
@@ -25,7 +28,9 @@ class ActionView {
       TableAction(id, selection ? List.unmodifiable(selected) : const []);
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'label': label, 'selection': selection,
+    'id': id,
+    'label': label,
+    'selection': selection,
   };
 }
 

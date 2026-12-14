@@ -16,7 +16,8 @@ const Map<String, String> webClientAssets = {
   '/web/games/uno.js': 'assets/web_client/games/uno.js',
 
   '/web/games/ludo.js': 'assets/web_client/games/ludo.js',
-  '/web/games/exploding_kittens.js': 'assets/web_client/games/exploding_kittens.js',
+  '/web/games/exploding_kittens.js':
+      'assets/web_client/games/exploding_kittens.js',
 };
 
 ContentType staticAssetContentType(String path) {

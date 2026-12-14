@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class PlayingCard extends StatelessWidget {
@@ -35,15 +34,10 @@ class PlayingCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: cardBackground,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: colors.outline,
-            width: 1.5,
-          ),
+          border: Border.all(color: colors.outline, width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(
-                alpha: isDark ? 0.3 : 0.12,
-              ),
+              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
               blurRadius: 5,
               offset: const Offset(3, 4),
             ),

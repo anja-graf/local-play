@@ -17,8 +17,7 @@ class UnoDefinition extends GameDefinition {
   String get description => 'Match colours and numbers.';
 
   @override
-  String get lobbyInfo =>
-      'Bots fill the table up to two players.';
+  String get lobbyInfo => 'Bots fill the table up to two players.';
 
   @override
   String get symbol => '▣';

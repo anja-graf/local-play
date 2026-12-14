@@ -111,19 +111,17 @@ class _InvitePlayersSheetState extends State<InvitePlayersSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final info = widget.room.info;
-    if (info == null) {
+    if (info == null)
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(l10n.lobbyServerOffline),
         ),
       );
-    }
     final address = info.hotspot.address;
     final directUrl = address == null ? null : 'http://$address/';
     final hostnameUrl = info.mdnsStarted ? 'http://game.local/' : null;
-    // Match the old website QR's IP address by default, preserving the
-    // browser's origin and its existing session token on reconnect.
+    // Both QR variants ultimately use the hotspot IP as their browser origin.
     final url = useHostname
         ? (hostnameUrl ?? directUrl)
         : (directUrl ?? hostnameUrl);
@@ -199,14 +197,7 @@ class _InvitePlayersSheetState extends State<InvitePlayersSheet> {
                   l10n.noInternet,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall,
-                )
-              else if (url != null) ...[
-                Text(
-                  l10n.lobbySameAddress,
-                  style: theme.textTheme.bodySmall,
-                  textAlign: TextAlign.center,
                 ),
-              ],
               const SizedBox(height: 12),
               if (step == 0)
                 FilledButton.icon(

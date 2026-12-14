@@ -8,10 +8,8 @@ class ExplodingKittensTableGame extends TableGame {
 
   late final ExplodingKittensGame _game;
 
-  ExplodingKittensTableGame(
-    List<TablePlayer> players,
-    Random random,
-  ) : super(players, random) {
+  ExplodingKittensTableGame(List<TablePlayer> players, Random random)
+    : super(players, random) {
     require(
       players.length >= 2 && players.length <= 5,
       'Exploding Kittens supports 2–5 players.',
@@ -49,9 +47,7 @@ class ExplodingKittensTableGame extends TableGame {
   bool get finished => _game.finished;
 
   int _indexOf(String playerId) {
-    final index = players.indexWhere(
-      (p) => p.id == playerId,
-    );
+    final index = players.indexWhere((p) => p.id == playerId);
 
     require(index >= 0, 'Unknown player.');
 
@@ -68,10 +64,7 @@ class ExplodingKittensTableGame extends TableGame {
   void apply(String playerId, TableAction action) {
     final index = _indexOf(playerId);
 
-    require(
-      !players[index].bot,
-      'Human players cannot control bots.',
-    );
+    require(!players[index].bot, 'Human players cannot control bots.');
 
     _game.apply(index, action);
   }
@@ -86,11 +79,7 @@ class ExplodingKittensTableGame extends TableGame {
         if (_game.currentPlayer == i) {
           if (_game.handOf(i).isNotEmpty) {
             actions.add(
-              actionButton(
-                'play',
-                'Play selected card(s)',
-                selection: true,
-              ),
+              actionButton('play', 'Play selected card(s)', selection: true),
             );
           }
 
@@ -114,9 +103,7 @@ class ExplodingKittensTableGame extends TableGame {
       case EkStage.chooseName:
         if (_game.pendingActor == i) {
           for (final type in ExplodingKittensGame.nameableTypes) {
-            actions.add(
-              actionButton('name_$type', _game.typeLabel(type)),
-            );
+            actions.add(actionButton('name_$type', _game.typeLabel(type)));
           }
         }
         break;
@@ -131,11 +118,7 @@ class ExplodingKittensTableGame extends TableGame {
       case EkStage.favorGive:
         if (_game.pendingTarget == i) {
           actions.add(
-            actionButton(
-              'give',
-              'Give selected card',
-              selection: true,
-            ),
+            actionButton('give', 'Give selected card', selection: true),
           );
         }
         break;
@@ -240,7 +223,7 @@ class ExplodingKittensTableGame extends TableGame {
     final privateText = futureCards.isEmpty
         ? ''
         : 'You saw the top cards: '
-            '${futureCards.map(_game.friendlyName).join(', ')}';
+              '${futureCards.map(_game.friendlyName).join(', ')}';
 
     final publicPlayers = [
       for (int i = 0; i < players.length; i++)
@@ -251,12 +234,12 @@ class ExplodingKittensTableGame extends TableGame {
           note: !_game.isAlive(i)
               ? 'Eliminated'
               : _game.finished && _game.winner == i
-                  ? 'Winner'
-                  : _game.currentPlayer == i
-                      ? (_game.turnsRemaining > 1
-                          ? 'Playing x${_game.turnsRemaining}'
-                          : 'Playing')
-                      : '',
+              ? 'Winner'
+              : _game.currentPlayer == i
+              ? (_game.turnsRemaining > 1
+                    ? 'Playing x${_game.turnsRemaining}'
+                    : 'Playing')
+              : '',
         ),
     ];
 
@@ -282,7 +265,8 @@ class ExplodingKittensTableGame extends TableGame {
       actions: _actions(playerIndex),
       gameData: {
         if (_game.finished) 'winnerIds': [players[_game.winner!].id],
-        'botThinking': hasAutomaticStep, 'drawCount': _game.deck.length,
+        'botThinking': hasAutomaticStep,
+        'drawCount': _game.deck.length,
       },
       publicPlayers: publicPlayers,
     );

@@ -8,8 +8,12 @@ class PlayerAvatar extends StatelessWidget {
   final bool bot;
   final double size;
 
-  const PlayerAvatar({super.key, required this.avatar, this.bot = false,
-    this.size = 18});
+  const PlayerAvatar({
+    super.key,
+    required this.avatar,
+    this.bot = false,
+    this.size = 18,
+  });
 
   @override
   Widget build(BuildContext context) {

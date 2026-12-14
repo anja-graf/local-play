@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -7,18 +6,19 @@ import 'app_typography.dart';
 class AppTheme {
   // LIGHT THEME
   static ThemeData get lightTheme {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.forestGreen,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.coral,
-      onPrimary: AppColors.darkText,
-      secondary: AppColors.sage,
-      onSecondary: AppColors.darkText,
-      tertiary: AppColors.goldenYellow,
-      surface: AppColors.cream,
-      onSurface: AppColors.darkText,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.forestGreen,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: AppColors.coral,
+          onPrimary: AppColors.darkText,
+          secondary: AppColors.sage,
+          onSecondary: AppColors.darkText,
+          tertiary: AppColors.goldenYellow,
+          surface: AppColors.cream,
+          onSurface: AppColors.darkText,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -45,9 +45,7 @@ class AppTheme {
       ),
 
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.forestGreen,
-        ),
+        style: TextButton.styleFrom(foregroundColor: AppColors.forestGreen),
       ),
 
       popupMenuTheme: const PopupMenuThemeData(
@@ -66,18 +64,19 @@ class AppTheme {
     const background = Color(0xFF202D29);
     const surface = Color(0xFF2D3B35);
 
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.sage,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: const Color(0xFFFFB4A5),
-      onPrimary: AppColors.darkText,
-      secondary: const Color(0xFFB6CFA8),
-      onSecondary: AppColors.darkText,
-      tertiary: const Color(0xFFE9C96A),
-      surface: surface,
-      onSurface: AppColors.lightText,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.sage,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: const Color(0xFFFFB4A5),
+          onPrimary: AppColors.darkText,
+          secondary: const Color(0xFFB6CFA8),
+          onSecondary: AppColors.darkText,
+          tertiary: const Color(0xFFE9C96A),
+          surface: surface,
+          onSurface: AppColors.lightText,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -108,9 +107,7 @@ class AppTheme {
       ),
 
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.lightText,
-        ),
+        style: TextButton.styleFrom(foregroundColor: AppColors.lightText),
       ),
 
       popupMenuTheme: const PopupMenuThemeData(
@@ -125,10 +122,7 @@ class AppTheme {
   }
 
   // HIGH CONTRAST THEME
-  static ThemeData highContrastTheme(
-    ThemeData base, {
-    required bool dark,
-  }) {
+  static ThemeData highContrastTheme(ThemeData base, {required bool dark}) {
     final background = dark ? Colors.black : Colors.white;
     final foreground = dark ? Colors.white : Colors.black;
 
@@ -171,9 +165,7 @@ class AppTheme {
         surfaceTintColor: background,
       ),
 
-      iconTheme: base.iconTheme.copyWith(
-        color: foreground,
-      ),
+      iconTheme: base.iconTheme.copyWith(color: foreground),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -184,24 +176,16 @@ class AppTheme {
           minimumSize: const Size(double.infinity, 55),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: foreground,
-              width: 2,
-            ),
+            side: BorderSide(color: foreground, width: 2),
           ),
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: foreground,
-        ),
+        style: TextButton.styleFrom(foregroundColor: foreground),
       ),
 
-      dividerTheme: DividerThemeData(
-        color: foreground,
-        thickness: 1,
-      ),
+      dividerTheme: DividerThemeData(color: foreground, thickness: 1),
 
       popupMenuTheme: PopupMenuThemeData(
         color: background,

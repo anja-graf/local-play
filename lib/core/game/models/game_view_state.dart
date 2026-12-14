@@ -12,17 +12,39 @@ class PlayerView {
   final int? count;
   final String note;
 
-  const PlayerView({required this.id, required this.name, this.bot = false,
-    this.turn = false, this.count, this.note = '', this.avatar = 'person'});
+  const PlayerView({
+    required this.id,
+    required this.name,
+    this.bot = false,
+    this.turn = false,
+    this.count,
+    this.note = '',
+    this.avatar = 'person',
+  });
 
-  factory PlayerView.fromPlayer(TablePlayer player, {bool turn = false,
-    int? count, String note = ''}) => PlayerView(id: player.id, name: player.name,
-      bot: player.bot, avatar: player.avatar, turn: turn, count: count, note: note);
+  factory PlayerView.fromPlayer(
+    TablePlayer player, {
+    bool turn = false,
+    int? count,
+    String note = '',
+  }) => PlayerView(
+    id: player.id,
+    name: player.name,
+    bot: player.bot,
+    avatar: player.avatar,
+    turn: turn,
+    count: count,
+    note: note,
+  );
 
   Map<String, dynamic> toJson() => {
-    'id': id, 'name': name, 'bot': bot, 'turn': turn,
+    'id': id,
+    'name': name,
+    'bot': bot,
+    'turn': turn,
     if (avatar != 'person') 'avatar': avatar,
-    if (count != null) 'count': count, 'note': note,
+    if (count != null) 'count': count,
+    'note': note,
   };
 }
 
@@ -43,27 +65,59 @@ class GameViewState {
   final List<PlayerView> players;
   final List<ActionView> actions;
   final Map<String, dynamic> gameData;
-  GameViewState({required this.gameType, required this.phase,
-    required this.title, required this.status, required this.you,
-    this.version = 0, this.info = '', List<String> hand = const [],
-    List<String> table = const [], this.tableLabel = 'Table',
-    this.privateText = '', this.privateCard, required List<PlayerView> players,
-    List<ActionView> actions = const [],this.gameData = const {}}) : hand = List.unmodifiable(hand),
-      table = List.unmodifiable(table), players = List.unmodifiable(players),
-      actions = List.unmodifiable(actions);
+  GameViewState({
+    required this.gameType,
+    required this.phase,
+    required this.title,
+    required this.status,
+    required this.you,
+    this.version = 0,
+    this.info = '',
+    List<String> hand = const [],
+    List<String> table = const [],
+    this.tableLabel = 'Table',
+    this.privateText = '',
+    this.privateCard,
+    required List<PlayerView> players,
+    List<ActionView> actions = const [],
+    this.gameData = const {},
+  }) : hand = List.unmodifiable(hand),
+       table = List.unmodifiable(table),
+       players = List.unmodifiable(players),
+       actions = List.unmodifiable(actions);
 
   /// The session, not the game, owns the globally increasing wire version.
-  GameViewState withVersion(int value) => GameViewState(gameType: gameType,
-    phase: phase, title: title, status: status, you: you, version: value,
-    info: info, hand: hand, table: table, tableLabel: tableLabel,
-    privateText: privateText, privateCard: privateCard, players: players,
-    actions: actions, gameData: gameData);
+  GameViewState withVersion(int value) => GameViewState(
+    gameType: gameType,
+    phase: phase,
+    title: title,
+    status: status,
+    you: you,
+    version: value,
+    info: info,
+    hand: hand,
+    table: table,
+    tableLabel: tableLabel,
+    privateText: privateText,
+    privateCard: privateCard,
+    players: players,
+    actions: actions,
+    gameData: gameData,
+  );
 
   Map<String, dynamic> toJson() => {
-    'gameType': gameType.name, 'phase': phase.name, 'title': title,
-    'status': status, 'you': you, 'version': version, 'info': info,
-    'hand': hand, 'table': table, 'tableLabel': tableLabel,
-    'privateText': privateText, if (privateCard != null) 'privateCard': privateCard,
+    'gameType': gameType.name,
+    'phase': phase.name,
+    'title': title,
+    'status': status,
+    'you': you,
+    'version': version,
+    'info': info,
+    'hand': hand,
+    'table': table,
+    'tableLabel': tableLabel,
+    'privateText': privateText,
+    if (privateCard != null) 'privateCard': privateCard,
     'players': players.map((p) => p.toJson()).toList(),
     'actions': actions.map((a) => a.toJson()).toList(),
     'gameData': gameData,

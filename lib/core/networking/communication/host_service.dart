@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import '../connection/hotspot_service.dart';
 import '../connection/mdns_responder.dart';
 import 'local_http_server.dart';
@@ -8,18 +10,15 @@ class HostService {
 
   final LocalHttpServer _server;
 
-  HostService({
-    required this._server,
-  });
+  HostService({required LocalHttpServer server}) : _server = server;
 
   Future<HostingInfo> startHosting() async {
     try {
       final h = await _hotspot.start();
 
+      final address = await _hotspot.getAddress() ?? h.address;
+      _server.setCanonicalAddress(address);
       await _server.start();
-
-      final address =
-          await _hotspot.getAddress() ?? h.address;
 
       var mdnsStarted = false;
 
@@ -28,7 +27,13 @@ class HostService {
           await _hotspot.acquireMulticastLock();
           await _mdns.start(address);
           mdnsStarted = true;
-        } catch (e) {
+        } catch (error, stack) {
+          developer.log(
+            'mDNS unavailable; using direct IP',
+            name: 'localplay.network',
+            error: error,
+            stackTrace: stack,
+          );
           await _hotspot.releaseMulticastLock();
         }
       }
@@ -59,8 +64,5 @@ class HostingInfo {
   final HotspotInfo hotspot;
   final bool mdnsStarted;
 
-  const HostingInfo({
-    required this.hotspot,
-    required this.mdnsStarted,
-  });
+  const HostingInfo({required this.hotspot, required this.mdnsStarted});
 }

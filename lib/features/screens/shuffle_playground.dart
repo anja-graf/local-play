@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -19,20 +18,9 @@ class _ShufflePlaygroundState extends State<ShufflePlayground> {
   int shuffleCount = 0;
 
   List<PlayingCard> cards = [
-    const PlayingCard(
-      symbol: '3',
-      color: Color(0xFF91A982),
-      rotation: -0.12,
-    ),
-    const PlayingCard(
-      symbol: '7',
-      color: Color(0xFFE68F80),
-    ),
-    const PlayingCard(
-      symbol: '♥',
-      color: Color(0xFFE9C96A),
-      rotation: 0.12,
-    ),
+    const PlayingCard(symbol: '3', color: Color(0xFF91A982), rotation: -0.12),
+    const PlayingCard(symbol: '7', color: Color(0xFFE68F80)),
+    const PlayingCard(symbol: '♥', color: Color(0xFFE9C96A), rotation: 0.12),
   ];
 
   void shuffleCards() {
@@ -47,9 +35,7 @@ class _ShufflePlaygroundState extends State<ShufflePlayground> {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.gameName),
-      ),
+      appBar: AppBar(title: Text(widget.gameName)),
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -85,10 +71,7 @@ class _ShufflePlaygroundState extends State<ShufflePlayground> {
                 Text(
                   'Shuffled $shuffleCount times',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: colors.onSurface, fontSize: 14),
                 ),
               ],
             ),

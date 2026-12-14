@@ -139,8 +139,7 @@ class TapToDraw extends StatefulWidget {
   State<TapToDraw> createState() => _TapToDrawState();
 }
 
-class _TapToDrawState extends State<TapToDraw>
-    with TickerProviderStateMixin {
+class _TapToDrawState extends State<TapToDraw> with TickerProviderStateMixin {
   late final AnimationController _fly = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 450),
@@ -226,8 +225,9 @@ class _TapToDrawState extends State<TapToDraw>
                     boxShadow: [
                       if (glow > 0)
                         BoxShadow(
-                          color: Colors.amber
-                              .withAlpha((40 + 150 * glow).round()),
+                          color: Colors.amber.withAlpha(
+                            (40 + 150 * glow).round(),
+                          ),
                           blurRadius: 6 + 14 * glow,
                           spreadRadius: 1 + 3 * glow,
                         ),
@@ -485,14 +485,14 @@ class _ConfettiPainter extends CustomPainter {
           .toDouble();
 
       final y = -20 + (size.height + 60) * t * p.speed;
-      final x = p.x * size.width +
+      final x =
+          p.x * size.width +
           sin(t * 8 + p.spin) * 18 +
           p.drift * size.width * t;
 
       final fade = t > 0.8 ? 1 - (t - 0.8) / 0.2 : 1.0;
 
-      final paint = Paint()
-        ..color = p.color.withAlpha((255 * fade).round());
+      final paint = Paint()..color = p.color.withAlpha((255 * fade).round());
 
       canvas.save();
       canvas.translate(x, y);
@@ -609,7 +609,8 @@ class DeckPile extends StatelessWidget {
       flyDistance: 150,
       radius: 8,
       onDraw: () => draw != null && onAction(draw.toAction(const <String>[])),
-      child: back ??
+      child:
+          back ??
           Container(
             width: width,
             height: height,

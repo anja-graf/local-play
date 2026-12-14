@@ -30,11 +30,18 @@ class PlayingCard extends StatelessWidget {
     if (assetPath.isEmpty) {
       face = fallback;
     } else if (assetPath.toLowerCase().endsWith('.svg')) {
-      face = SvgPicture.asset(assetPath, fit: BoxFit.contain,
-        semanticsLabel: label);
+      face = SvgPicture.asset(
+        assetPath,
+        fit: BoxFit.contain,
+        semanticsLabel: label,
+      );
     } else {
-      face = Image.asset(assetPath, fit: BoxFit.contain,
-        semanticLabel: label, errorBuilder: (_, _, _) => fallback);
+      face = Image.asset(
+        assetPath,
+        fit: BoxFit.contain,
+        semanticLabel: label,
+        errorBuilder: (_, _, _) => fallback,
+      );
     }
     return GestureDetector(
       onTap: onTap,
@@ -43,19 +50,30 @@ class PlayingCard extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           border: Border.all(
-            color: selected ? colors.primary : Colors.transparent, width: 2),
+            color: selected ? colors.primary : Colors.transparent,
+            width: 2,
+          ),
           borderRadius: BorderRadius.circular(8),
         ),
         child: SizedBox(
-          width: width, height: height,
-          child: Column(children: [
-            Expanded(child: face),
-            if (showLabel)
-              Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 10,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
-          ]),
+          width: width,
+          height: height,
+          child: Column(
+            children: [
+              Expanded(child: face),
+              if (showLabel)
+                Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

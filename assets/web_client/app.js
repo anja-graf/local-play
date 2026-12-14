@@ -1,5 +1,5 @@
-import { initSettings, t } from './settings.js';
-import { initProfile } from './profile.js';
+import { initSettings, t, currentLanguage } from './settings.js';
+import { initProfile, avatarSymbol } from './profile.js';
 import { createGameAnimations, renderDeck, closeColour, captureAction, flyAccepted } from './animations.js';
 import { ClientApi, Poller } from './networking.js';
 import { $, text, show, clearGameWidgets, renderPlayers } from './widgets.js';
@@ -27,6 +27,114 @@ let operation = 0;
 let activeView = null;
 let activeType = null;
 let connectionKey = api.token ? 'reconnecting' : 'playOffline';
+let roomStarted = false;
+let recoveryPlayers = [];
+const RECOVERY_KEY = 'localplay-recovery-request';
+function storedRecoveryRequest() {
+  try { return sessionStorage.getItem(RECOVERY_KEY) || ''; } catch { return ''; }
+}
+let recoveryRequest = api.token ? '' : storedRecoveryRequest();
+function setRecoveryRequest(id) {
+  recoveryRequest = id;
+  try {
+    if (id) sessionStorage.setItem(RECOVERY_KEY, id);
+    else sessionStorage.removeItem(RECOVERY_KEY);
+  } catch { /* Continue without storage. */ }
+}
+let recoveryNotice = '';
+let nextDiscovery = 0;
+const recoverySection = document.createElement('section');
+recoverySection.hidden = true;
+$('joinSection').after(recoverySection);
+const recoveryLabels = {
+  en: { title: 'Reconnect to your game', waiting: 'Waiting for the host to approve…',
+    denied: 'Request declined. Ask the host and try again.', expired: 'Request expired. Try again.',
+    running: 'A game is in progress. Reconnect as your previous player.', cancel: 'Cancel',
+    empty: 'No disconnected player yet. Please wait a moment.' },
+  de: { title: 'Wieder mit dem Spiel verbinden', waiting: 'Warte auf die Bestätigung des Hosts…',
+    denied: 'Anfrage abgelehnt. Frage den Host und versuche es erneut.', expired: 'Anfrage abgelaufen. Versuche es erneut.',
+    running: 'Ein Spiel läuft bereits. Verbinde dich als dein bisheriger Spieler.', cancel: 'Abbrechen',
+    empty: 'Noch kein getrennter Spieler. Bitte warte einen Moment.' },
+  sv: { title: 'Återanslut till spelet', waiting: 'Väntar på värdens godkännande…',
+    denied: 'Förfrågan avvisades. Fråga värden och försök igen.', expired: 'Förfrågan har gått ut. Försök igen.',
+    running: 'Ett spel pågår. Återanslut som din tidigare spelare.', cancel: 'Avbryt',
+    empty: 'Ingen frånkopplad spelare än. Vänta ett ögonblick.' },
+};
+const recoveryText = key => (recoveryLabels[currentLanguage()] ?? recoveryLabels.en)[key] ?? '';
+function renderRecovery() {
+  const visible = !state && !api.token && (roomStarted || recoveryPlayers.length || recoveryRequest || recoveryNotice);
+  recoverySection.hidden = !visible;
+  if (!visible) return;
+  const heading = document.createElement('h2');
+  heading.textContent = recoveryText('title');
+  recoverySection.replaceChildren(heading);
+  const paragraph = key => {
+    const p = document.createElement('p'); p.textContent = recoveryText(key);
+    p.setAttribute('role', 'status'); recoverySection.append(p);
+  };
+  if (recoveryRequest) {
+    paragraph('waiting');
+    const cancel = document.createElement('button'); cancel.type = 'button';
+    cancel.textContent = recoveryText('cancel'); cancel.disabled = busy;
+    cancel.onclick = async () => {
+      if (busy) return;
+      const id = recoveryRequest; busy = true; operation++; render();
+      try {
+        const result = await api.send('cancelReconnect', {requestId: id}, '');
+        if (result.ok) setRecoveryRequest('');
+      }
+      catch (error) { fail(error.message); }
+      finally { busy = false; nextDiscovery = 0; render(); }
+    };
+    recoverySection.append(cancel); return;
+  }
+  if (roomStarted) paragraph('running');
+  if (recoveryNotice) paragraph(recoveryNotice);
+  if (!recoveryPlayers.length) { paragraph('empty'); return; }
+  for (const player of recoveryPlayers) {
+    const button = document.createElement('button'); button.type = 'button';
+    button.textContent = `${avatarSymbol(player.avatar)} ${player.name}`;
+    button.style.margin = '0.25rem'; button.disabled = busy;
+    button.onclick = async () => {
+      if (busy) return;
+      busy = true; operation++; recoveryNotice = ''; fail(''); render();
+      try {
+        const result = await api.send('requestReconnect', {playerId: player.id}, '');
+        setRecoveryRequest(result.requestId);
+      } catch (error) { fail(error.message); }
+      finally { busy = false; render(); }
+    };
+    recoverySection.append(button);
+  }
+}
+
+async function pollRecovery() {
+  if (busy || api.token || state) return;
+  const generation = operation;
+  const id = recoveryRequest;
+  if (!id && Date.now() < nextDiscovery) return;
+  if (!id) nextDiscovery = Date.now() + 2400;
+  try {
+    const result = id
+      ? await api.send('reconnectStatus', {requestId: id}, '')
+      : await api.send('reconnectPlayers', {}, '');
+    if (busy || generation !== operation || api.token || id !== recoveryRequest) return;
+    if (id) {
+      if (result.status === 'approved' && result.token) {
+        api.setToken(result.token); setRecoveryRequest(''); recoveryNotice = ''; recoveryPlayers = [];
+        operation++; setConnection('reconnecting');
+      } else if (result.status !== 'pending') {
+        setRecoveryRequest(''); recoveryNotice = result.status === 'denied' ? 'denied' : 'expired';
+        nextDiscovery = 0;
+      } else return;
+    } else {
+      const players = Array.isArray(result.players) ? result.players : [];
+      if (roomStarted === result.started && JSON.stringify(recoveryPlayers) === JSON.stringify(players)) return;
+      roomStarted = result.started === true; recoveryPlayers = players;
+    }
+    render();
+  } catch { /* Offline: keep the current request and retry. */ }
+}
 
 function setConnection(key) {
   connectionKey = key;
@@ -41,6 +149,7 @@ function isExpired(error) {
 function reset() {
   operation++;
   api.setToken('');
+  roomStarted = false; recoveryPlayers = []; setRecoveryRequest(''); recoveryNotice = ''; nextDiscovery = 0;
   state = null;
   animations.clear();
   activeView?.reset();
@@ -61,7 +170,8 @@ function acceptState(next) {
 
 function render() {
   $('joinForm').querySelector('button').disabled = busy;
-  show('joinSection', !state && !api.token);
+  show('joinSection', !state && !api.token && !roomStarted && !recoveryRequest);
+  renderRecovery();
   show('gameSection', !!state);
   if (!state) {
     animations.update(null);
@@ -99,7 +209,8 @@ function render() {
 }
 
 async function poll() {
-  if (!api.token || busy) return;
+  if (busy) return;
+  if (!api.token) { await pollRecovery(); return; }
   const requestToken = api.token;
   const requestOperation = operation;
   try {

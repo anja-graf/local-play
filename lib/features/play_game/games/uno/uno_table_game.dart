@@ -9,7 +9,10 @@ class UnoTableGame extends TableGame {
   static const minPlayers = 2;
   static const maxPlayers = 10;
   static const _colors = [
-    UnoColor.red, UnoColor.yellow, UnoColor.green, UnoColor.blue,
+    UnoColor.red,
+    UnoColor.yellow,
+    UnoColor.green,
+    UnoColor.blue,
   ];
 
   late final UnoGame _game;
@@ -20,11 +23,16 @@ class UnoTableGame extends TableGame {
   final List<String> _log = [];
 
   UnoTableGame(List<TablePlayer> players, Random random)
-      : super(players, random) {
-    require(players.length >= minPlayers && players.length <= maxPlayers,
-        'UNO requires $minPlayers–$maxPlayers players');
+    : super(players, random) {
+    require(
+      players.length >= minPlayers && players.length <= maxPlayers,
+      'UNO requires $minPlayers–$maxPlayers players',
+    );
     require(players.any((p) => !p.bot), 'At least one human is required');
-    require(players.map((p) => p.id).toSet().length == players.length, 'Duplicate player IDs');
+    require(
+      players.map((p) => p.id).toSet().length == players.length,
+      'Duplicate player IDs',
+    );
     _game = UnoGame(
       players.map((p) => p.name).toList(),
       random: random,
@@ -49,8 +57,7 @@ class UnoTableGame extends TableGame {
   bool get _pendingUno => _game.unoPlayerIndex != null && !_game.unoCalled;
 
   /// True when the next thing to happen is a bot move.
-  bool get _botCanAct =>
-      !finished && !_pendingUno && _game.activePlayer.isBot;
+  bool get _botCanAct => !finished && !_pendingUno && _game.activePlayer.isBot;
 
   @override
   bool get hasAutomaticStep => _botCanAct;
@@ -85,7 +92,10 @@ class UnoTableGame extends TableGame {
   List<ActionView> _mainActions(int index) {
     if (_pendingUno) {
       return index == _game.unoPlayerIndex
-          ? const [ActionView('call_uno', 'UNO!'), ActionView('miss_uno', 'Continue without UNO (+2)')]
+          ? const [
+              ActionView('call_uno', 'UNO!'),
+              ActionView('miss_uno', 'Continue without UNO (+2)'),
+            ]
           : const [ActionView('catch_uno', 'Catch UNO')];
     }
     if (index != _game.currentPlayer) return const [];
@@ -95,7 +105,11 @@ class UnoTableGame extends TableGame {
         const ActionView('play', 'Play card', selection: true),
       if (playable.any((c) => c.isWild))
         for (final color in _colors)
-          ActionView('play_${color.name}', 'Play wild: ${color.name}', selection: true),
+          ActionView(
+            'play_${color.name}',
+            'Play wild: ${color.name}',
+            selection: true,
+          ),
       ActionView('draw', _game.canDraw ? 'Draw card' : 'Pass (empty pile)'),
     ];
   }
@@ -126,7 +140,10 @@ class UnoTableGame extends TableGame {
     require(!finished, 'Round is finished');
     require(!players[index].bot, 'Human players cannot control bots');
 
-    require(_actions(index).any((a) => a.id == action.id), 'Action not available');
+    require(
+      _actions(index).any((a) => a.id == action.id),
+      'Action not available',
+    );
 
     if (action.id.startsWith('difficulty_')) {
       require(action.cards.isEmpty, 'No card selection expected');
@@ -158,7 +175,9 @@ class UnoTableGame extends TableGame {
         break;
       default:
         require(action.cards.length == 1, 'Select exactly one card');
-        final matches = _game.players[index].hand.where((c) => c.id == action.cards.single);
+        final matches = _game.players[index].hand.where(
+          (c) => c.id == action.cards.single,
+        );
         require(matches.isNotEmpty, 'You do not own this card');
         final card = matches.first;
         require(_game.canPlay(card), 'This card cannot be played');
@@ -167,7 +186,9 @@ class UnoTableGame extends TableGame {
           _game.playCard(card);
         } else {
           require(card.isWild, 'Only wild cards can choose a colour');
-          final color = _colors.firstWhere((c) => action.id == 'play_${c.name}');
+          final color = _colors.firstWhere(
+            (c) => action.id == 'play_${c.name}',
+          );
           _game.playCard(card, chosenColor: color);
         }
         break;
@@ -185,9 +206,7 @@ class UnoTableGame extends TableGame {
 
   UnoColor _bestColor(List<UnoCard> hand) {
     final colors = [..._colors]..shuffle(random);
-    colors.sort(
-      (a, b) => _colorCount(hand, b).compareTo(_colorCount(hand, a)),
-    );
+    colors.sort((a, b) => _colorCount(hand, b).compareTo(_colorCount(hand, a)));
     return colors.first;
   }
 
@@ -200,8 +219,12 @@ class UnoTableGame extends TableGame {
 
       case RobotDifficulty.medium:
         int score(UnoCard card) => switch (card.value) {
-          '+4' => 6, '+2' => 5, 'Skip' => 4,
-          'Reverse' => 3, 'Wild' => 2, _ => 1,
+          '+4' => 6,
+          '+2' => 5,
+          'Skip' => 4,
+          'Reverse' => 3,
+          'Wild' => 2,
+          _ => 1,
         };
         playable.sort((a, b) => score(b).compareTo(score(a)));
         return playable.first;
@@ -282,12 +305,12 @@ class UnoTableGame extends TableGame {
     final status = finished
         ? '${_game.winner} wins!'
         : _pendingUno
-            ? '${players[_game.unoPlayerIndex!].name} must call UNO!'
-            : current == index
-                ? 'Your turn'
-                : players[current].bot
-                    ? '${players[current].name} is thinking…'
-                    : '${players[current].name}\'s turn';
+        ? '${players[_game.unoPlayerIndex!].name} must call UNO!'
+        : current == index
+        ? 'Your turn'
+        : players[current].bot
+        ? '${players[current].name} is thinking…'
+        : '${players[current].name}\'s turn';
 
     // First line: stats. Following lines: recent events (newest last).
     final info = [
@@ -313,8 +336,11 @@ class UnoTableGame extends TableGame {
       },
       publicPlayers: [
         for (var i = 0; i < players.length; i++)
-          PlayerView.fromPlayer(players[i],
-            turn: !finished && (_pendingUno ? i == _game.unoPlayerIndex : i == current),
+          PlayerView.fromPlayer(
+            players[i],
+            turn:
+                !finished &&
+                (_pendingUno ? i == _game.unoPlayerIndex : i == current),
             count: _game.players[i].hand.length,
           ),
       ],

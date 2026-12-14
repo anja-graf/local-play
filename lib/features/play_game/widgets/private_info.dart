@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'playing_card.dart';
 
 class PrivateInfo extends StatelessWidget {
@@ -20,15 +21,22 @@ class PrivateInfo extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (asset != null && asset.isNotEmpty) ...[
-              Center(child: PlayingCard(
-                assetPath: asset, label: 'Your private card',
-                width: 140, height: 200,
-              )),
+              Center(
+                child: PlayingCard(
+                  assetPath: asset,
+                  label: 'Your private card',
+                  width: 140,
+                  height: 200,
+                ),
+              ),
               if (text.isNotEmpty) const SizedBox(height: 12),
             ],
             if (text.isNotEmpty)
-              Text(text, textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge),
+              Text(
+                text,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
           ],
         ),
       ),

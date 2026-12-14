@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/game/game_definition.dart';
 import '../../core/game/game_model.dart';
 import 'games/free_play/free_play_definition.dart';
@@ -34,7 +35,10 @@ class GameRegistry {
     _GameRegistration(const WerewolfDefinition(), _werewolfView),
     _GameRegistration(const UnoDefinition(), _unoView),
     _GameRegistration(const LudoDefinition(), _ludoView),
-    _GameRegistration(const ExplodingKittensDefinition(), _explodingKittensView),
+    _GameRegistration(
+      const ExplodingKittensDefinition(),
+      _explodingKittensView,
+    ),
   ];
 
   static List<GameDefinition> get games =>
@@ -51,24 +55,51 @@ class GameRegistry {
     required bool Function(TableAction) onAction,
   }) => _entryFor(type).builder(view, onAction);
 
-  static Widget _defaultView(GameViewState view, bool Function(TableAction) onAction) =>
-      DefaultGameView(key: ValueKey(view.gameType), view: view, onAction: onAction);
+  static Widget _defaultView(
+    GameViewState view,
+    bool Function(TableAction) onAction,
+  ) => DefaultGameView(
+    key: ValueKey(view.gameType),
+    view: view,
+    onAction: onAction,
+  );
 
-  static Widget _freePlayView(GameViewState view, bool Function(TableAction) onAction) =>
-      DefaultGameView(key: ValueKey(view.gameType), view: view, onAction: onAction,
-        showDrawPile: true);
+  static Widget _freePlayView(
+    GameViewState view,
+    bool Function(TableAction) onAction,
+  ) => DefaultGameView(
+    key: ValueKey(view.gameType),
+    view: view,
+    onAction: onAction,
+    showDrawPile: true,
+  );
 
-  static Widget _blackjackView(GameViewState view, bool Function(TableAction) onAction) =>
-      DefaultGameView(key: ValueKey(view.gameType), view: view, onAction: onAction,
-        showDrawPile: true, drawActionId: 'hit');
+  static Widget _blackjackView(
+    GameViewState view,
+    bool Function(TableAction) onAction,
+  ) => DefaultGameView(
+    key: ValueKey(view.gameType),
+    view: view,
+    onAction: onAction,
+    showDrawPile: true,
+    drawActionId: 'hit',
+  );
 
-  static Widget _werewolfView(GameViewState view, bool Function(TableAction) onAction) =>
-      WerewolfView(view: view, onAction: onAction);
+  static Widget _werewolfView(
+    GameViewState view,
+    bool Function(TableAction) onAction,
+  ) => WerewolfView(view: view, onAction: onAction);
 
-  static Widget _unoView(GameViewState view, bool Function(TableAction) onAction) =>
-      UnoView(view: view, onAction: onAction);
-  static Widget _ludoView(GameViewState view, bool Function(TableAction) onAction) =>
-      LudoView(view: view, onAction: onAction);
-  static Widget _explodingKittensView(GameViewState view, bool Function(TableAction) onAction) =>
-      ExplodingKittensView(view: view, onAction: onAction);
+  static Widget _unoView(
+    GameViewState view,
+    bool Function(TableAction) onAction,
+  ) => UnoView(view: view, onAction: onAction);
+  static Widget _ludoView(
+    GameViewState view,
+    bool Function(TableAction) onAction,
+  ) => LudoView(view: view, onAction: onAction);
+  static Widget _explodingKittensView(
+    GameViewState view,
+    bool Function(TableAction) onAction,
+  ) => ExplodingKittensView(view: view, onAction: onAction);
 }

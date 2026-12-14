@@ -12,6 +12,7 @@ import '../select_game/widgets/game_gallery_card.dart';
 import '../select_game/widgets/game_artwork.dart';
 import 'widgets/invite_players_sheet.dart';
 import 'widgets/lobby_player_list.dart';
+import 'widgets/reconnection_requests_button.dart';
 import 'widgets/server_status_card.dart';
 
 // Keep the original public helper available for existing callers and tests.
@@ -177,7 +178,12 @@ class _HostPageState extends State<HostPage> {
     return PopScope(
       canPop: !busy,
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.lobbyTitle)),
+        appBar: AppBar(
+          title: Text(l10n.lobbyTitle),
+          actions: [
+            if (room.isHosting) ReconnectionRequestsButton(session: session),
+          ],
+        ),
         body: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 20),
           children: [

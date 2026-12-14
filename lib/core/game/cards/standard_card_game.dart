@@ -7,22 +7,39 @@ abstract class StandardCardGame extends TableGame {
   final List<String> deck;
   final Map<String, List<String>> hands;
   StandardCardGame(super.players, super.random)
-    : deck = standardDeck(random), hands = {for (final p in players) p.id: <String>[]};
+    : deck = standardDeck(random),
+      hands = {for (final p in players) p.id: <String>[]};
   List<String> handOf(String id) => hands[id]!;
   void draw(String id) {
     require(deck.isNotEmpty, 'The draw pile is empty');
     handOf(id).add(deck.removeLast());
   }
+
   void checkSelection(String id, List<String> cards) {
     require(cards.isNotEmpty, 'Select at least one card');
-    require(cards.toSet().length == cards.length && cards.every(handOf(id).contains), 'You do not own those cards');
+    require(
+      cards.toSet().length == cards.length && cards.every(handOf(id).contains),
+      'You do not own those cards',
+    );
   }
+
   void removeCards(String id, List<String> cards) {
-    for (final card in cards) { handOf(id).remove(card); }
+    for (final card in cards) {
+      handOf(id).remove(card);
+    }
   }
-  List<PlayerView> cardPlayers({String? turn, Set<String> active = const {},
-    Map<String, String> notes = const {}}) => [
-    for (final p in players) PlayerView.fromPlayer(p, count: handOf(p.id).length,
-      turn: turn == p.id || active.contains(p.id), note: notes[p.id] ?? ''),
+
+  List<PlayerView> cardPlayers({
+    String? turn,
+    Set<String> active = const {},
+    Map<String, String> notes = const {},
+  }) => [
+    for (final p in players)
+      PlayerView.fromPlayer(
+        p,
+        count: handOf(p.id).length,
+        turn: turn == p.id || active.contains(p.id),
+        note: notes[p.id] ?? '',
+      ),
   ];
 }

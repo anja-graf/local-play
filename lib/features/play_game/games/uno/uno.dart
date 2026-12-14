@@ -17,8 +17,7 @@ class UnoCard {
 
   bool get isWild => color == UnoColor.wild;
 
-  bool get isAction =>
-      ['Skip', 'Reverse', '+2', '+4'].contains(value);
+  bool get isAction => ['Skip', 'Reverse', '+2', '+4'].contains(value);
 
   String get label => value;
 
@@ -34,11 +33,7 @@ class UnoCard {
       UnoColor.blue: 'B',
     }[color]!;
 
-    final valueCode = {
-      'Skip': 'S',
-      'Reverse': 'R',
-      '+2': 'A2',
-    }[value] ?? value;
+    final valueCode = {'Skip': 'S', 'Reverse': 'R', '+2': 'A2'}[value] ?? value;
 
     return '$colorCode$valueCode';
   }
@@ -54,11 +49,8 @@ class UnoPlayer {
   final List<UnoCard> hand;
   final bool isBot;
 
-  UnoPlayer(
-    this.name, {
-    List<UnoCard>? cards,
-    this.isBot = false,
-  }) : hand = cards ?? [];
+  UnoPlayer(this.name, {List<UnoCard>? cards, this.isBot = false})
+    : hand = cards ?? [];
 }
 
 class UnoGame {
@@ -85,11 +77,8 @@ class UnoGame {
     Random? random,
   }) : random = random ?? Random(),
        players = playerNames.asMap().entries.map((entry) {
-          return UnoPlayer(
-            entry.value,
-            isBot: botPlayers.contains(entry.key),
-          );
-        }).toList() {
+         return UnoPlayer(entry.value, isBot: botPlayers.contains(entry.key));
+       }).toList() {
     _createDeck();
     _shuffle(drawPile);
 
@@ -122,6 +111,7 @@ class UnoGame {
     void add(UnoColor color, String value) {
       drawPile.add(UnoCard(color, value, serial: serial++));
     }
+
     for (final color in [
       UnoColor.red,
       UnoColor.yellow,
@@ -180,9 +170,7 @@ class UnoGame {
 
   // Player announces UNO.
   void callUno(int playerIndex) {
-    if (unoPlayerIndex != playerIndex ||
-        unoCalled ||
-        winner != null) {
+    if (unoPlayerIndex != playerIndex || unoCalled || winner != null) {
       return;
     }
 
@@ -192,7 +180,8 @@ class UnoGame {
 
   // Another participant can catch an unannounced UNO.
   void catchUno(int catcherIndex) {
-    if (catcherIndex < 0 || catcherIndex >= players.length ||
+    if (catcherIndex < 0 ||
+        catcherIndex >= players.length ||
         catcherIndex == unoPlayerIndex) {
       return;
     }
@@ -229,9 +218,7 @@ class UnoGame {
   }
 
   void playCard(UnoCard card, {UnoColor? chosenColor}) {
-    if (winner != null ||
-        !activePlayer.hand.contains(card) ||
-        !canPlay(card)) {
+    if (winner != null || !activePlayer.hand.contains(card) || !canPlay(card)) {
       return;
     }
 
@@ -244,9 +231,7 @@ class UnoGame {
     player.hand.remove(card);
     discardPile.add(card);
 
-    activeColor = card.isWild
-        ? (chosenColor ?? UnoColor.red)
-        : card.color;
+    activeColor = card.isWild ? (chosenColor ?? UnoColor.red) : card.color;
 
     if (player.hand.isEmpty) {
       winner = player.name;

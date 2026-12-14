@@ -25,12 +25,12 @@ abstract class GameDefinition {
   int? initialHandLimit(int playerCount) => maxInitialHandSize;
 
   String get playerRange => minPlayers == maxPlayers
-  ? '$minPlayers players'
-  : '$minPlayers–$maxPlayers players';
+      ? '$minPlayers players'
+      : '$minPlayers–$maxPlayers players';
 
   TableGame createGame(
     List<TablePlayer> players,
     Random random, {
-      int initialHandSize = 5,
-    });
+    int initialHandSize = 5,
+  });
 }

@@ -8,6 +8,7 @@ import '../../core/game/game_definition.dart';
 import '../../core/game/hosting_room.dart';
 import '../play_game/game_registry.dart';
 import '../lobby/host_page.dart';
+import '../lobby/widgets/reconnection_requests_button.dart';
 import '../../core/services/app_settings.dart';
 import 'widgets/game_gallery_card.dart';
 import 'widgets/game_info_sheet.dart';
@@ -105,6 +106,8 @@ class _SelectGamePageState extends State<SelectGamePage> {
       appBar: AppBar(
         title: const Text('Local Play'),
         actions: [
+          if (room.isHosting && !busy)
+            ReconnectionRequestsButton(session: room.session),
           if (busy)
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),

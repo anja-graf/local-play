@@ -31,44 +31,20 @@ class MdnsResponder {
       throw StateError('No interface found for hotspot IP $ipv4');
     }
 
-    print('mDNS interface: ${hotspotInterface.name}');
-    print('mDNS IP: $ipv4');
-
-    print('mDNS: binding socket...');
-
     final socket = await RawDatagramSocket.bind(
       InternetAddress.anyIPv4,
       5353,
       reuseAddress: true,
     );
-
     _socket = socket;
-
-    print('mDNS: socket bound successfully');
-
     try {
-      print('mDNS: joining multicast group...');
       socket.joinMulticast(_group, hotspotInterface);
-      print('mDNS: multicast group joined');
-    } catch (e, st) {
-      print('mDNS: joinMulticast failed: $e');
-      print(st);
+      socket.multicastHops = 255;
+    } catch (_) {
+      await stop();
       rethrow;
     }
 
-    try {
-      print('mDNS: setting multicast interface...');
-
-      print('mDNS: multicast interface configured');
-    } catch (e, st) {
-      print('mDNS: multicastInterface failed: $e');
-      print(st);
-      rethrow;
-    }
-
-    socket.multicastHops = 255;
-
-    print('mDNS listening on UDP 5353');
     socket.listen((event) {
       if (event != RawSocketEvent.read) return;
 
@@ -77,16 +53,11 @@ class MdnsResponder {
       while ((datagram = socket.receive()) != null) {
         final data = datagram!.data;
 
-      
         if (_asksForGameLocal(data)) {
-          print('mDNS query for game.local detected');
-
           final answer = _answer();
 
-          // Test: send response directly to the requesting device
+          // Send the response directly to the requesting device.
           socket.send(answer, datagram.address, datagram.port);
-
-         
         }
       }
     });

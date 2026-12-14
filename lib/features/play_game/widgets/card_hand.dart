@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'game_animation.dart';
 import 'playing_card.dart';
 
@@ -33,7 +34,8 @@ class CardHand extends StatelessWidget {
   Widget _face(String id) => PlayingCard(
     assetPath: assetFor?.call(id) ?? 'assets/cards/standard/$id.svg',
     label: labelFor?.call(id) ?? id.replaceAll('_', ' '),
-    selected: selected.contains(id), showLabel: showNames,
+    selected: selected.contains(id),
+    showLabel: showNames,
   );
 
   @override
@@ -43,18 +45,23 @@ class CardHand extends StatelessWidget {
       // A hand contains unique physical IDs. Table piles can contain repeated
       // hidden cards, so the non-animated path deliberately uses no ID keys.
       return AnimatedHand(
-        cards: cards, cardBuilder: _face, scroll: scroll,
+        cards: cards,
+        cardBuilder: _face,
+        scroll: scroll,
         canPlay: (id) => onSwipePlay != null && (canSwipe?.call(id) ?? true),
         onPlay: (id) async => await onSwipePlay?.call(id) ?? false,
         onTap: onToggleCard,
       );
     }
-    return Wrap(alignment: WrapAlignment.center, children: [
-      for (final id in cards)
-        GestureDetector(
-          onTap: onToggleCard == null ? null : () => onToggleCard!(id),
-          child: _face(id),
-        ),
-    ]);
+    return Wrap(
+      alignment: WrapAlignment.center,
+      children: [
+        for (final id in cards)
+          GestureDetector(
+            onTap: onToggleCard == null ? null : () => onToggleCard!(id),
+            child: _face(id),
+          ),
+      ],
+    );
   }
 }

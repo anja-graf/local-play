@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/game/game_model.dart';
 import '../../widgets/default_game_view.dart';
 import 'uno.dart';
@@ -12,13 +13,18 @@ class UnoView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultGameView(
-    key: ValueKey(view.gameType), view: view, onAction: onAction,
+    key: ValueKey(view.gameType),
+    view: view,
+    onAction: onAction,
     assetFor: UnoCard.assetPathForId,
     isWild: (id) {
       final face = id.split('_').first;
       return face == 'WC' || face == 'W4';
     },
-    singleSelection: true, showDrawPile: true, deckLabel: 'UNO',
-    showEventLog: true, showDiscardTop: true,
+    singleSelection: true,
+    showDrawPile: true,
+    deckLabel: 'UNO',
+    showEventLog: true,
+    showDiscardTop: true,
   );
 }

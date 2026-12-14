@@ -1,10 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:localplay/l10n/localization.dart';
+
 import '../../core/game/game_model.dart';
 import '../../core/game/game_session.dart';
 import '../../core/game/hosting_room.dart';
 import '../lobby/widgets/invite_players_sheet.dart';
+import '../lobby/widgets/reconnection_requests_button.dart';
 import 'game_registry.dart';
 import 'widgets/game_animation.dart';
 
@@ -35,24 +38,38 @@ class _GamePageState extends State<GamePage> {
   bool perform(TableAction action, int version) {
     try {
       widget.session.apply(GameSession.hostId, action, version: version);
-      setState(() { error = null; refresh(); });
+      setState(() {
+        error = null;
+        refresh();
+      });
       return true;
     } catch (e) {
-      setState(() { error = e.toString(); refresh(); });
+      setState(() {
+        error = e.toString();
+        refresh();
+      });
       return false;
     }
   }
 
   Future<void> _returnToLobby() async {
-    final answer = await showDialog<bool>(context: context,
+    final answer = await showDialog<bool>(
+      context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.endGame),
         content: Text(ctx.l10n.endGameInfo),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.l10n.endRound)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(ctx.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.l10n.endRound),
+          ),
         ],
-      ));
+      ),
+    );
     if (answer == true && mounted) Navigator.pop(context);
   }
 
@@ -67,32 +84,55 @@ class _GamePageState extends State<GamePage> {
     final current = view;
     final finished = current.phase == GamePhase.finished;
     final winnerIds = current.gameData['winnerIds'];
-    final won = finished && winnerIds is List && winnerIds.contains(current.you);
+    final won =
+        finished && winnerIds is List && winnerIds.contains(current.you);
     return Scaffold(
-      appBar: AppBar(title: Text(current.title),
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _returnToLobby),
+      appBar: AppBar(
+        title: Text(current.title),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _returnToLobby,
+        ),
         actions: [
-          if (widget.room?.isHosting == true) IconButton(
-            tooltip: context.l10n.lobbyInvite,
-            icon: const Icon(Icons.wifi_rounded),
-            onPressed: () => showInvitePlayersSheet(context, widget.room!),
-          ),
-        ]),
+          if (widget.room?.isHosting == true)
+            ReconnectionRequestsButton(session: widget.session),
+          if (widget.room?.isHosting == true)
+            IconButton(
+              tooltip: context.l10n.lobbyInvite,
+              icon: const Icon(Icons.wifi_rounded),
+              onPressed: () => showInvitePlayersSheet(context, widget.room!),
+            ),
+        ],
+      ),
       body: WinCelebration(
-        active: finished, message: current.status,
-        confetti: won, emoji: won ? '🏆' : '🏁',
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          if (error != null) ...[
-            Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            const SizedBox(height: 12),
+        active: finished,
+        message: current.status,
+        confetti: won,
+        emoji: won ? '🏆' : '🏁',
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (error != null) ...[
+              Text(
+                error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              const SizedBox(height: 12),
+            ],
+            GameRegistry.buildView(
+              type: current.gameType,
+              view: current,
+              onAction: (action) => perform(action, current.version),
+            ),
+            if (finished) ...[
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _returnToLobby,
+                child: Text(context.l10n.backSelection),
+              ),
+            ],
           ],
-          GameRegistry.buildView(type: current.gameType, view: current,
-            onAction: (action) => perform(action, current.version)),
-          if (finished) ...[
-            const SizedBox(height: 12),
-            FilledButton(onPressed: _returnToLobby, child: Text(context.l10n.backSelection)),
-          ],
-        ]),
+        ),
       ),
     );
   }

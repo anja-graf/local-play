@@ -28,11 +28,7 @@ class AppTypography {
       color: AppColors.darkText,
       fontWeight: FontWeight.w600,
     ),
-    bodyLarge: TextStyle(
-      color: AppColors.darkText,
-    ),
-    bodyMedium: TextStyle(
-      color: AppColors.darkText,
-    ),
+    bodyLarge: TextStyle(color: AppColors.darkText),
+    bodyMedium: TextStyle(color: AppColors.darkText),
   );
 }

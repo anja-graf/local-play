@@ -25,6 +25,8 @@ class HotspotService {
 
   Future<String?> getAddress() => _channel.invokeMethod<String>('address');
   Future<void> stop() => _channel.invokeMethod<void>('stop');
-  Future<void> acquireMulticastLock() => _channel.invokeMethod<void>('acquireMulticastLock');
-  Future<void> releaseMulticastLock() => _channel.invokeMethod<void>('releaseMulticastLock');
+  Future<void> acquireMulticastLock() =>
+      _channel.invokeMethod<void>('acquireMulticastLock');
+  Future<void> releaseMulticastLock() =>
+      _channel.invokeMethod<void>('releaseMulticastLock');
 }

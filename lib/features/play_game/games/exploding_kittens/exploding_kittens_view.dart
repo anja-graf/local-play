@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/game/game_model.dart';
 import '../../../../core/game/cards/exploding_kittens_cards.dart';
 import '../../widgets/default_game_view.dart';
@@ -8,11 +9,20 @@ class ExplodingKittensView extends StatelessWidget {
   final GameViewState view;
   final bool Function(TableAction) onAction;
 
-  const ExplodingKittensView({super.key, required this.view, required this.onAction});
+  const ExplodingKittensView({
+    super.key,
+    required this.view,
+    required this.onAction,
+  });
 
   static String _cardName(String card) => explodingKittensCardType(card)
-      .split('_').map((word) => word.isEmpty ? word :
-          '${word[0].toUpperCase()}${word.substring(1)}').join(' ');
+      .split('_')
+      .map(
+        (word) => word.isEmpty
+            ? word
+            : '${word[0].toUpperCase()}${word.substring(1)}',
+      )
+      .join(' ');
 
   static String _cardDescription(String card) {
     switch (explodingKittensCardType(card)) {
@@ -62,14 +72,24 @@ class ExplodingKittensView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultGameView(
-    key: ValueKey(view.gameType), view: view, onAction: onAction,
-    assetFor: explodingKittensAssetPath, labelFor: _cardName,
-    descriptionFor: _cardDescription, rulesText: _kittenRules,
-    showCardNames: true, scrollHand: true, sortHand: true,
-    showDrawPile: true, deckAsset: '$explodingKittensAssetDirectory/Back1.png',
-    showEventLog: true, showDiscardTop: true,
+    key: ValueKey(view.gameType),
+    view: view,
+    onAction: onAction,
+    assetFor: explodingKittensAssetPath,
+    labelFor: _cardName,
+    descriptionFor: _cardDescription,
+    rulesText: _kittenRules,
+    showCardNames: true,
+    scrollHand: true,
+    sortHand: true,
+    showDrawPile: true,
+    deckAsset: '$explodingKittensAssetDirectory/Back1.png',
+    showEventLog: true,
+    showDiscardTop: true,
     fallbackSwipeAction: 'give',
-    canSelectCard: (card) => explodingKittensCardType(card) != 'exploding_kitten',
-    directSwipeAction: (card) => explodingKittensCardType(card) == 'nope' ? 'nope' : null,
+    canSelectCard: (card) =>
+        explodingKittensCardType(card) != 'exploding_kitten',
+    directSwipeAction: (card) =>
+        explodingKittensCardType(card) == 'nope' ? 'nope' : null,
   );
 }

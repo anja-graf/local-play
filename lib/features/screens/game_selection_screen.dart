@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'shuffle_playground.dart';
@@ -47,9 +46,7 @@ class GameSelectionScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Choose a game'),
-      ),
+      appBar: AppBar(title: const Text('Choose a game')),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -58,18 +55,17 @@ class GameSelectionScreen extends StatelessWidget {
             Text(
               'What game would you like to play?',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: colors.onSurface,
-                  ),
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: colors.onSurface,
+              ),
             ),
             const SizedBox(height: 25),
 
             Expanded(
               child: GridView.builder(
                 itemCount: games.length,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,

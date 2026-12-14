@@ -103,7 +103,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutApp => '앱 정보';
 
   @override
-  String get appDescription => '로컬 멀티플레이 게임을 즐겨 보세요.';
+  String get appDescription =>
+      '저희는 사람들을 하나로 모을 수 있는 재미있는 것을 만들고 싶었던 컴퓨터 과학 전공 학생 세 명입니다. Local Play는 스웨덴 외레브로 대학교의 대학 프로젝트의 일환으로 개발되었습니다.\n\n저희가 앱을 만들며 즐거웠던 만큼 여러분도 게임을 즐기셨으면 좋겠습니다! 피드백이나 제안, 아이디어가 있다면 언제든지 편하게 연락해 주세요.\n\n즐겁게 플레이하세요!';
 
   @override
   String get enterName => '이름을 입력하세요';

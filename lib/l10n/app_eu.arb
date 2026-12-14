@@ -31,7 +31,7 @@
   "version": "1.0.0 bertsioa",
   "licenses": "Lizentziak",
   "aboutApp": "Aplikazioari buruz",
-  "appDescription": "Jokalari anitzeko tokiko joko-esperientzia.",
+  "appDescription": "Informatikako hiru ikasle gara, eta jendea elkartuko zuen zerbait dibertigarria sortu nahi genuen. Local Play Suediako Örebroko Unibertsitatean garatu genuen, unibertsitate-proiektu baten barruan.\n\nEspero dugu guk aplikazioa sortzen bezainbeste gozatzea zuek jolasten! Iritzirik, iradokizunik edo ideiarik baduzue, jar zaitezte gurekin harremanetan.\n\nOndo pasa jolasten!",
   "enterName": "Sartu zure izena",
   "cancel": "Utzi",
   "save": "Gorde",

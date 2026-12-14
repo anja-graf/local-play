@@ -104,7 +104,8 @@ class AppLocalizationsSl extends AppLocalizations {
   String get aboutApp => 'O aplikaciji';
 
   @override
-  String get appDescription => 'Lokalno igranje za več igralcev.';
+  String get appDescription =>
+      'Smo tri študentke računalništva, ki smo želele ustvariti nekaj zabavnega, kar povezuje ljudi. Local Play je nastal v okviru univerzitetnega projekta na Univerzi v Örebru na Švedskem.\n\nUpamo, da boste v igranju uživali tako kot me pri ustvarjanju aplikacije! Če imate povratne informacije, predloge ali ideje, nas brez zadržkov kontaktirajte.\n\nUživajte v igranju!';
 
   @override
   String get enterName => 'Vnesi svoje ime';

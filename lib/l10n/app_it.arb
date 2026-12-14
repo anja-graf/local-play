@@ -31,7 +31,7 @@
   "version": "Versione 1.0.0",
   "licenses": "Licenze",
   "aboutApp": "Informazioni sull’app",
-  "appDescription": "Un’esperienza di gioco multigiocatore locale.",
+  "appDescription": "Siamo tre studentesse di informatica che volevano creare qualcosa di divertente capace di unire le persone. Local Play è stato sviluppato nell’ambito di un progetto universitario presso l’Università di Örebro, in Svezia.\n\nSperiamo che vi divertiate a giocare tanto quanto noi ci siamo divertite a creare l’app! Se avete commenti, suggerimenti o idee, non esitate a contattarci.\n\nBuon divertimento!",
   "enterName": "Inserisci il tuo nome",
   "cancel": "Annulla",
   "save": "Salva",

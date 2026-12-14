@@ -104,7 +104,8 @@ class AppLocalizationsEt extends AppLocalizations {
   String get aboutApp => 'Rakenduse teave';
 
   @override
-  String get appDescription => 'Kohalik mitmikmängukogemus.';
+  String get appDescription =>
+      'Oleme kolm informaatikaüliõpilast, kes tahtsid luua midagi lõbusat, mis toob inimesed kokku. Local Play loodi ülikooliprojekti raames Örebro ülikoolis Rootsis.\n\nLoodame, et naudite mängimist sama palju kui meie rakenduse loomist! Kui teil on tagasisidet, ettepanekuid või ideid, võtke meiega julgelt ühendust.\n\nHead mängimist!';
 
   @override
   String get enterName => 'Sisesta oma nimi';

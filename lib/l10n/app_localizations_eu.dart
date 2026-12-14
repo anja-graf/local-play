@@ -104,7 +104,8 @@ class AppLocalizationsEu extends AppLocalizations {
   String get aboutApp => 'Aplikazioari buruz';
 
   @override
-  String get appDescription => 'Jokalari anitzeko tokiko joko-esperientzia.';
+  String get appDescription =>
+      'Informatikako hiru ikasle gara, eta jendea elkartuko zuen zerbait dibertigarria sortu nahi genuen. Local Play Suediako Örebroko Unibertsitatean garatu genuen, unibertsitate-proiektu baten barruan.\n\nEspero dugu guk aplikazioa sortzen bezainbeste gozatzea zuek jolasten! Iritzirik, iradokizunik edo ideiarik baduzue, jar zaitezte gurekin harremanetan.\n\nOndo pasa jolasten!';
 
   @override
   String get enterName => 'Sartu zure izena';

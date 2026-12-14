@@ -104,7 +104,8 @@ class AppLocalizationsGsw extends AppLocalizations {
   String get aboutApp => 'Über d App';
 
   @override
-  String get appDescription => 'Zäme lokal mit mehrere Lüüt spiele.';
+  String get appDescription =>
+      'Mir sind drü Informatikstudentinne, wo öppis Lustigs wänd erschaffe, wo Mänsche zämebringt. Local Play isch im Rahme vo mene Universitätsprojekt a de Universität Örebro in Schwede entstande.\n\nMir hoffed, dass eu s Spiele genau so viel Spass macht wie eus s Entwickle! Wenn ihr Feedback, Vorschläg oder Idee händ, dörfed ihr eu gern bi eus mälde.\n\nViel Spass bim Spiele!';
 
   @override
   String get enterName => 'Gib din Name ii';

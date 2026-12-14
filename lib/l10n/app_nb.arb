@@ -31,7 +31,7 @@
   "version": "Versjon 1.0.0",
   "licenses": "Lisenser",
   "aboutApp": "Om appen",
-  "appDescription": "En lokal spillopplevelse for flere spillere.",
+  "appDescription": "Vi er tre informatikkstudenter som ønsket å lage noe morsomt som bringer mennesker sammen. Local Play ble utviklet som en del av et universitetsprosjekt ved Örebro universitet i Sverige.\n\nVi håper dere har det like gøy med å spille som vi hadde med å lage appen! Har dere tilbakemeldinger, forslag eller ideer, må dere gjerne kontakte oss.\n\nKos dere med spillingen!",
   "enterName": "Skriv inn navnet ditt",
   "cancel": "Avbryt",
   "save": "Lagre",

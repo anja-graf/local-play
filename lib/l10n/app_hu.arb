@@ -31,7 +31,7 @@
   "version": "1.0.0 verzió",
   "licenses": "Licencek",
   "aboutApp": "Az alkalmazásról",
-  "appDescription": "Helyi többjátékos játékélmény.",
+  "appDescription": "Három informatikus hallgató vagyunk, akik valami szórakoztatót szerettek volna alkotni, ami összehozza az embereket. A Local Play egy egyetemi projekt keretében készült a svédországi Örebro Egyetemen.\n\nReméljük, hogy legalább annyira élvezitek a játékot, mint amennyire mi élveztük az elkészítését! Ha van visszajelzésetek, javaslatotok vagy ötletetek, bátran keressetek minket.\n\nJó szórakozást a játékhoz!",
   "enterName": "Add meg a neved",
   "cancel": "Mégse",
   "save": "Mentés",

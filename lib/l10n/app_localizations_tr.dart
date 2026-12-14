@@ -103,7 +103,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutApp => 'Uygulama hakkında';
 
   @override
-  String get appDescription => 'Yerel çok oyunculu oyun deneyimi.';
+  String get appDescription =>
+      'Biz, insanları bir araya getiren eğlenceli bir şey geliştirmek isteyen üç bilgisayar bilimi öğrencisiyiz. Local Play, İsveç’teki Örebro Üniversitesinde bir üniversite projesi kapsamında geliştirildi.\n\nUmarız siz oynarken, bizim geliştirirken aldığımız kadar keyif alırsınız! Geri bildirimleriniz, önerileriniz veya fikirleriniz varsa bizimle iletişime geçmekten çekinmeyin.\n\nİyi eğlenceler!';
 
   @override
   String get enterName => 'Adınızı girin';

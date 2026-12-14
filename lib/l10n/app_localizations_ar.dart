@@ -103,7 +103,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutApp => 'حول التطبيق';
 
   @override
-  String get appDescription => 'تجربة ألعاب جماعية محلية.';
+  String get appDescription =>
+      'نحن ثلاث طالبات في علوم الحاسوب أردنا ابتكار شيء ممتع يجمع الناس معًا. طُوّر تطبيق Local Play ضمن مشروع جامعي في جامعة أوريبرو في السويد.\n\nنأمل أن تستمتعوا باللعب بقدر ما استمتعنا بتطوير التطبيق! إذا كانت لديكم ملاحظات أو اقتراحات أو أفكار، فلا تترددوا في التواصل معنا.\n\nنتمنى لكم وقتًا ممتعًا في اللعب!';
 
   @override
   String get enterName => 'أدخل اسمك';

@@ -8,23 +8,20 @@ class SettingsScreen extends StatelessWidget {
 
   const SettingsScreen({super.key, required this.settings});
 
+  Future<void> editPlayerName(BuildContext context) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return EditPlayerNameDialog(initialName: settings.playerName);
+      },
+    );
 
-Future<void> editPlayerName(BuildContext context) async {
-  final name = await showDialog<String>(
-    context: context,
-    builder: (dialogContext) {
-      return EditPlayerNameDialog(
-        initialName: settings.playerName,
-      );
-    },
-  );
+    if (!context.mounted) return;
 
-  if (!context.mounted) return;
-
-  if (name != null && name.trim().isNotEmpty) {
-    await settings.setPlayerName(name.trim());
+    if (name != null && name.trim().isNotEmpty) {
+      await settings.setPlayerName(name.trim());
+    }
   }
-}
 
   Widget sectionTitle(BuildContext context, String title) {
     return Padding(
@@ -238,9 +235,18 @@ Future<void> editPlayerName(BuildContext context) async {
                           value: 'classic',
                           child: Text(context.l10n.classic),
                         ),
-                        DropdownMenuItem(value: 'blue', child: Text(context.l10n.blue)),
-                        DropdownMenuItem(value: 'red', child: Text(context.l10n.red)),
-                        DropdownMenuItem(value: 'green', child: Text(context.l10n.green)),
+                        DropdownMenuItem(
+                          value: 'blue',
+                          child: Text(context.l10n.blue),
+                        ),
+                        DropdownMenuItem(
+                          value: 'red',
+                          child: Text(context.l10n.red),
+                        ),
+                        DropdownMenuItem(
+                          value: 'green',
+                          child: Text(context.l10n.green),
+                        ),
                       ],
                       onChanged: (value) {
                         if (value != null) {
@@ -296,7 +302,14 @@ Future<void> editPlayerName(BuildContext context) async {
                         context: context,
                         applicationName: 'Local Play',
                         applicationVersion: '1.0.0',
-                        applicationLegalese: context.l10n.appDescription,
+                        children: [
+                          const SizedBox(height: 16),
+                          Text(
+                            context.l10n.appDescription,
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(height: 1.5),
+                          ),
+                        ],
                       );
                     },
                   ),
@@ -325,14 +338,10 @@ Future<void> editPlayerName(BuildContext context) async {
 class EditPlayerNameDialog extends StatefulWidget {
   final String initialName;
 
-  const EditPlayerNameDialog({
-    super.key,
-    required this.initialName,
-  });
+  const EditPlayerNameDialog({super.key, required this.initialName});
 
   @override
-  State<EditPlayerNameDialog> createState() =>
-      _EditPlayerNameDialogState();
+  State<EditPlayerNameDialog> createState() => _EditPlayerNameDialogState();
 }
 
 class _EditPlayerNameDialogState extends State<EditPlayerNameDialog> {
@@ -358,9 +367,7 @@ class _EditPlayerNameDialogState extends State<EditPlayerNameDialog> {
         controller: controller,
         maxLength: 20,
         autofocus: true,
-        decoration: InputDecoration(
-          hintText: context.l10n.enterName,
-        ),
+        decoration: InputDecoration(hintText: context.l10n.enterName),
       ),
       actions: [
         TextButton(
@@ -371,10 +378,7 @@ class _EditPlayerNameDialogState extends State<EditPlayerNameDialog> {
         ),
         ElevatedButton(
           onPressed: () {
-            Navigator.pop(
-              context,
-              controller.text.trim(),
-            );
+            Navigator.pop(context, controller.text.trim());
           },
           child: Text(context.l10n.save),
         ),

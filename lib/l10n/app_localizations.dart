@@ -379,7 +379,7 @@ abstract class AppLocalizations {
   /// No description provided for @appDescription.
   ///
   /// In en, this message translates to:
-  /// **'A local multiplayer gaming experience.'**
+  /// **'We are three computer science students who wanted to build something fun that brings people together. Local Play was developed as part of a university project at Örebro University in Sweden.\n\nWe hope you enjoy playing as much as we enjoyed creating it! If you have any feedback, suggestions, or ideas, feel free to contact us.\n\nHave fun playing!'**
   String get appDescription;
 
   /// No description provided for @enterName.

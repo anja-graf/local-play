@@ -103,7 +103,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutApp => '关于应用';
 
   @override
-  String get appDescription => '本地多人游戏体验。';
+  String get appDescription =>
+      '我们是三名计算机科学专业的女生，希望做出有趣的东西，让大家聚在一起。Local Play 是我们在瑞典厄勒布鲁大学参与的一个大学项目的成果。\n\n希望你们享受游戏的乐趣，就像我们享受开发它的过程一样！如果有任何反馈、建议或想法，欢迎随时联系我们。\n\n祝大家玩得开心！';
 
   @override
   String get enterName => '输入你的名字';

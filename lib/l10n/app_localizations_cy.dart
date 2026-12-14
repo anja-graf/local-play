@@ -104,7 +104,8 @@ class AppLocalizationsCy extends AppLocalizations {
   String get aboutApp => 'Ynghylch yr ap';
 
   @override
-  String get appDescription => 'Profiad chwarae aml-chwaraewr lleol.';
+  String get appDescription =>
+      'Rydym yn dair myfyrwraig cyfrifiadureg a oedd am greu rhywbeth hwyliog sy’n dod â phobl ynghyd. Datblygwyd Local Play fel rhan o brosiect prifysgol ym Mhrifysgol Örebro yn Sweden.\n\nGobeithiwn y byddwch yn mwynhau chwarae cymaint ag y mwynhaon ni greu’r ap! Os oes gennych adborth, awgrymiadau neu syniadau, mae croeso i chi gysylltu â ni.\n\nMwynhewch y chwarae!';
 
   @override
   String get enterName => 'Rhowch eich enw';

@@ -104,7 +104,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get aboutApp => 'Tietoja sovelluksesta';
 
   @override
-  String get appDescription => 'Paikallinen moninpelikokemus.';
+  String get appDescription =>
+      'Olemme kolme tietojenkäsittelytieteen opiskelijaa, jotka halusivat luoda jotain hauskaa, mikä tuo ihmiset yhteen. Local Play kehitettiin osana yliopistoprojektia Örebron yliopistossa Ruotsissa.\n\nToivomme, että pelaaminen on teistä yhtä hauskaa kuin sovelluksen kehittäminen oli meistä! Jos teillä on palautetta, ehdotuksia tai ideoita, ottakaa rohkeasti yhteyttä meihin.\n\nHauskoja pelihetkiä!';
 
   @override
   String get enterName => 'Anna nimesi';

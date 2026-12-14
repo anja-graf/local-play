@@ -104,7 +104,8 @@ class AppLocalizationsGa extends AppLocalizations {
   String get aboutApp => 'Maidir leis an aip';
 
   @override
-  String get appDescription => 'Eispéireas áitiúil il-imreora.';
+  String get appDescription =>
+      'Is triúr mac léinn ríomheolaíochta muid a bhí ag iarraidh rud éigin spraíúil a chruthú a thabharfadh daoine le chéile. Forbraíodh Local Play mar chuid de thionscadal ollscoile in Ollscoil Örebro sa tSualainn.\n\nTá súil againn go mbainfidh sibh an oiread céanna taitnimh as an imirt agus a bhaineamar as an aip a chruthú! Má tá aiseolas, moltaí nó smaointe agaibh, ná bíodh drogall oraibh teagmháil a dhéanamh linn.\n\nBainigí sult as an imirt!';
 
   @override
   String get enterName => 'Cuir isteach d’ainm';

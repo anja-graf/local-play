@@ -104,7 +104,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get aboutApp => 'Om appen';
 
   @override
-  String get appDescription => 'Spil sammen lokalt med flere spillere.';
+  String get appDescription =>
+      'Vi er tre datalogistuderende, der gerne ville skabe noget sjovt, som bringer mennesker sammen. Local Play blev udviklet som en del af et universitetsprojekt på Örebro universitet i Sverige.\n\nVi håber, at I har det lige så sjovt med at spille, som vi havde med at udvikle appen! Hvis I har feedback, forslag eller idéer, er I meget velkomne til at kontakte os.\n\nGod fornøjelse med spillet!';
 
   @override
   String get enterName => 'Indtast dit navn';

@@ -369,7 +369,7 @@ class UnoTableGame extends TableGame {
       gameData: {
         if (_game.placements.isNotEmpty)
           'winnerIds': [players[_game.placements.first].id],
-        if (resultNotice != null) 'resultNotice': resultNotice,
+        'resultNotice': ?resultNotice,
         'placements': [for (final i in _game.placements) players[i].id],
         'botThinking': _botCanAct,
         if (players.any((p) => p.bot)) 'botDifficulty': _difficulty.name,

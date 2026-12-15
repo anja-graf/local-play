@@ -116,8 +116,9 @@ class Werewolf extends TableGame {
       for (final id in _voters) {
         if (isBot(id) && !_votes.containsKey(id)) {
           final options = _targets(id);
-          if (options.isNotEmpty)
+          if (options.isNotEmpty) {
             _record(id, options[random.nextInt(options.length)]);
+          }
         }
       }
       if (!_voters.every(_votes.containsKey)) return;
@@ -181,8 +182,9 @@ class Werewolf extends TableGame {
           .join(', ');
       if (team.isNotEmpty) private.write('\nOther werewolves: $team');
     }
-    if (_visions.containsKey(playerId))
+    if (_visions.containsKey(playerId)) {
       private.write('\n${_visions[playerId]}');
+    }
     // Do not expose night voters, votes, or living roles to other clients.
     final canVote =
         !finished &&

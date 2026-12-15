@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'models/game_type.dart';
 import 'models/table_player.dart';
 import 'models/table_action.dart';
@@ -7,7 +8,8 @@ import 'models/game_view_state.dart';
 abstract class TableGame {
   final List<TablePlayer> players;
   final Random random;
-  TableGame(List<TablePlayer> players, this.random) : players = List.unmodifiable(players);
+  TableGame(List<TablePlayer> players, this.random)
+    : players = List.unmodifiable(players);
   GameType get type;
   String get title;
   bool get finished;
@@ -19,6 +21,7 @@ abstract class TableGame {
   /// Opt in only if another player's action cannot invalidate the meaning of
   /// a pending action in the same epoch. The game still validates every action.
   bool get allowsConcurrentActions => false;
+
   /// Change whenever pending actions from the old phase must be invalidated.
   int get actionEpoch => 0;
 
@@ -31,14 +34,32 @@ abstract class TableGame {
   String nameOf(String id) => players.firstWhere((p) => p.id == id).name;
   bool isBot(String id) => players.firstWhere((p) => p.id == id).bot;
 
-  GameViewState projection({required String playerId, required String status,
-    List<String> hand = const [], List<String> table = const [],
-    String tableLabel = 'Table', String privateText = '', String? privateCard,
-    String info = '', List<ActionView> actions = const [],
+  GameViewState projection({
+    required String playerId,
+    required String status,
+    List<String> hand = const [],
+    List<String> table = const [],
+    String tableLabel = 'Table',
+    String privateText = '',
+    String? privateCard,
+    String info = '',
+    List<ActionView> actions = const [],
     Map<String, dynamic> gameData = const {},
-    required List<PlayerView> publicPlayers}) => GameViewState(
-      gameType: type, phase: finished ? GamePhase.finished : GamePhase.playing,
-      title: title, status: status, you: playerId, hand: hand, table: table,
-      tableLabel: tableLabel, privateText: privateText, privateCard: privateCard,
-      info: info, actions: actions, players: publicPlayers, gameData: gameData);
+    required List<PlayerView> publicPlayers,
+  }) => GameViewState(
+    gameType: type,
+    phase: finished ? GamePhase.finished : GamePhase.playing,
+    title: title,
+    status: status,
+    you: playerId,
+    hand: hand,
+    table: table,
+    tableLabel: tableLabel,
+    privateText: privateText,
+    privateCard: privateCard,
+    info: info,
+    actions: actions,
+    players: publicPlayers,
+    gameData: gameData,
+  );
 }

@@ -193,8 +193,9 @@ class UnoGame {
     if (catcherIndex < 0 ||
         catcherIndex >= players.length ||
         catcherIndex == unoPlayerIndex ||
-        !isActive(catcherIndex))
+        !isActive(catcherIndex)) {
       return;
+    }
     penalizeUno();
   }
 

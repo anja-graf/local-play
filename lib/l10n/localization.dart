@@ -80,5 +80,6 @@ Locale? localeForLanguage(String value) {
 
 extension LocalizedContext on BuildContext {
   // English fallback also supports widgets in isolated test harnesses.
-  AppLocalizations get l10n => AppLocalizations.of(this) ?? AppLocalizationsEn();
+  AppLocalizations get l10n =>
+      AppLocalizations.of(this) ?? AppLocalizationsEn();
 }

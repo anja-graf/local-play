@@ -6,6 +6,7 @@ enum GameType {
   uno,
   ludo,
   explodingKittens,
+  poker,
 }
 
 enum GamePhase { lobby, playing, finished }

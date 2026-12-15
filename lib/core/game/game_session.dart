@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'game_model.dart';
 import 'game_definition.dart';
 
@@ -27,9 +28,8 @@ class GameSession {
   // Once configured, the host may also choose zero bots. Humans have priority.
   final Map<GameType, int> _botPreferences = {};
 
-  int maxBotsFor(GameDefinition game) => game.supportsBots
-      ? max(0, game.maxPlayers - _humans.length)
-      : 0;
+  int maxBotsFor(GameDefinition game) =>
+      game.supportsBots ? max(0, game.maxPlayers - _humans.length) : 0;
 
   int botsFor(GameDefinition game) => min(
     maxBotsFor(game),
@@ -40,7 +40,9 @@ class GameSession {
   /// host returns to the same game within this room. Programmatic sessions
   /// retain the automatic minimum fill unless manual mode is requested.
   void prepareManualBots() {
-    if (_closed || started || !definition.supportsBots ||
+    if (_closed ||
+        started ||
+        !definition.supportsBots ||
         _botPreferences.containsKey(type)) {
       return;
     }
@@ -102,38 +104,60 @@ class GameSession {
   Stream<void> get reconnectionChanges => _reconnectionChanges.stream;
   final DateTime Function() _clock;
 
-  String _newSecret() => List.generate(32, (_) =>
-      _secure.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  String _newSecret() => List.generate(
+    32,
+    (_) => _secure.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
 
   void _pruneReconnections() {
     final now = _clock();
-    _reconnections.removeWhere((_, request) =>
-        !request.expiresAt.isAfter(now) || !_humans.containsKey(request.playerId));
+    _reconnections.removeWhere(
+      (_, request) =>
+          !request.expiresAt.isAfter(now) ||
+          !_humans.containsKey(request.playerId),
+    );
   }
 
   List<TablePlayer> get reconnectablePlayers => List.unmodifiable(
-    _humans.values.where((p) => !_closed && p.id != hostId &&
-        connectionStatus(p.id) == PlayerConnectionStatus.disconnected),
+    _humans.values.where(
+      (p) =>
+          !_closed &&
+          p.id != hostId &&
+          connectionStatus(p.id) == PlayerConnectionStatus.disconnected,
+    ),
   );
 
   List<ReconnectionRequest> get pendingReconnections {
     _pruneReconnections();
-    return List.unmodifiable(_reconnections.values.where((r) =>
-        r._decision == ReconnectionDecision.pending));
+    return List.unmodifiable(
+      _reconnections.values.where(
+        (r) => r._decision == ReconnectionDecision.pending,
+      ),
+    );
   }
 
   /// A request ID is a private, unguessable capability. Only the requester
   /// receives it. No authentication token is issued until host approval.
   String requestReconnection(String playerId) {
-    require(!_closed && reconnectablePlayers.any((p) => p.id == playerId),
-        'Player is not disconnected');
+    require(
+      !_closed && reconnectablePlayers.any((p) => p.id == playerId),
+      'Player is not disconnected',
+    );
     _pruneReconnections();
     require(_reconnections.length < 64, 'Too many requests. Try again later.');
-    require(!_reconnections.values.any((r) => r.playerId == playerId &&
-        r._decision != ReconnectionDecision.denied),
-        'A reconnection request already exists for this player');
-    final request = ReconnectionRequest._(_newSecret(), playerId,
-        _clock().add(const Duration(minutes: 2)));
+    require(
+      !_reconnections.values.any(
+        (r) =>
+            r.playerId == playerId &&
+            r._decision != ReconnectionDecision.denied,
+      ),
+      'A reconnection request already exists for this player',
+    );
+    final request = ReconnectionRequest._(
+      _newSecret(),
+      playerId,
+      _clock().add(const Duration(minutes: 2)),
+    );
     _reconnections[request.id] = request;
     _reconnectionChanges.add(null);
     return request.id;
@@ -143,12 +167,16 @@ class GameSession {
   bool resolveReconnection(String requestId, {required bool approve}) {
     _pruneReconnections();
     final request = _reconnections[requestId];
-    if (_closed || request == null ||
+    if (_closed ||
+        request == null ||
         request._decision != ReconnectionDecision.pending) {
       return false;
     }
-    final allowed = approve && reconnectablePlayers.any((p) => p.id == request.playerId);
-    request._decision = allowed ? ReconnectionDecision.approved : ReconnectionDecision.denied;
+    final allowed =
+        approve && reconnectablePlayers.any((p) => p.id == request.playerId);
+    request._decision = allowed
+        ? ReconnectionDecision.approved
+        : ReconnectionDecision.denied;
     _reconnectionChanges.add(null);
     return allowed;
   }
@@ -160,7 +188,8 @@ class GameSession {
     if (request._decision == ReconnectionDecision.approved) {
       var token = request._token;
       if (token == null) {
-        if (connectionStatus(request.playerId) != PlayerConnectionStatus.disconnected) {
+        if (connectionStatus(request.playerId) !=
+            PlayerConnectionStatus.disconnected) {
           request._decision = ReconnectionDecision.denied;
           return {'status': 'denied'};
         }
@@ -197,8 +226,12 @@ class GameSession {
     final seen = _lastSeen[id];
     if (seen == null) return PlayerConnectionStatus.disconnected;
     final elapsed = (now ?? _clock()).difference(seen);
-    if (elapsed < const Duration(seconds: 5)) return PlayerConnectionStatus.connected;
-    if (elapsed < const Duration(seconds: 15)) return PlayerConnectionStatus.reconnecting;
+    if (elapsed < const Duration(seconds: 5)) {
+      return PlayerConnectionStatus.connected;
+    }
+    if (elapsed < const Duration(seconds: 15)) {
+      return PlayerConnectionStatus.reconnecting;
+    }
     return PlayerConnectionStatus.disconnected;
   }
 
@@ -210,29 +243,32 @@ class GameSession {
   bool _closed = false;
   Timer? _automaticTimer;
   GameSession(
-  this._definition, {
-  Random? random,
-  DateTime Function()? clock,
-  String hostName = 'Host',
-  String hostAvatar = 'person',
-})  : _random = random ?? Random(),
-      _clock = clock ?? DateTime.now,
-      _humans = {
-        hostId: TablePlayer(
-          hostId,
-          hostName.trim().isEmpty ? 'Host' : hostName.trim(),
-          avatar: TablePlayer.normalizeAvatar(hostAvatar),
-        ),
-      };
+    this._definition, {
+    Random? random,
+    DateTime Function()? clock,
+    String hostName = 'Host',
+    String hostAvatar = 'person',
+  }) : _random = random ?? Random(),
+       _clock = clock ?? DateTime.now,
+       _humans = {
+         hostId: TablePlayer(
+           hostId,
+           hostName.trim().isEmpty ? 'Host' : hostName.trim(),
+           avatar: TablePlayer.normalizeAvatar(hostAvatar),
+         ),
+       };
   Stream<void> get changes => _changes.stream;
   bool get started => _game != null;
 
   /// True even if the remaining human is waiting for a turn or reconnecting.
   bool get hasRemainingHumanPlayers {
     final game = _game;
-    return !_closed && game != null && !game.finished &&
+    return !_closed &&
+        game != null &&
+        !game.finished &&
         _humans.keys.any(game.canStillPlay);
   }
+
   List<TablePlayer> get humans => List.unmodifiable(_humans.values);
   void _notify() {
     _version++;
@@ -246,40 +282,65 @@ class GameSession {
     _automaticTimer?.cancel();
     _automaticTimer = null;
     final game = _game;
-    if (_closed || game == null || game.finished || !game.hasAutomaticStep) return;
+    if (_closed || game == null || game.finished || !game.hasAutomaticStep) {
+      return;
+    }
     _automaticTimer = Timer(const Duration(milliseconds: 1500), () {
-      if (_closed || !identical(game, _game) || game.finished || !game.hasAutomaticStep) return;
+      if (_closed ||
+          !identical(game, _game) ||
+          game.finished ||
+          !game.hasAutomaticStep) {
+        return;
+      }
       final epoch = game.actionEpoch;
       game.automaticStep();
       _notify();
       if (game.actionEpoch != epoch) _phaseVersion = _version;
     });
   }
+
   String join(String name, {String avatar = 'person'}) {
     require(!_closed && !started, 'The lobby is closed for this round');
-    require(_humans.length < definition.maxPlayers,
-        'Lobby is full (max ${definition.maxPlayers} players)');
+    require(
+      _humans.length < definition.maxPlayers,
+      'Lobby is full (max ${definition.maxPlayers} players)',
+    );
     name = name.trim();
-    require(name.isNotEmpty && name.length <= 24, 'Choose a name with 1–24 characters');
-    require(!_humans.values.any((p) => p.name.toLowerCase() == name.toLowerCase()), 'Name already in use');
+    require(
+      name.isNotEmpty && name.length <= 24,
+      'Choose a name with 1–24 characters',
+    );
+    require(
+      !_humans.values.any((p) => p.name.toLowerCase() == name.toLowerCase()),
+      'Name already in use',
+    );
     final id = 'player${_nextId++}';
     final token = _newSecret();
-    _humans[id] = TablePlayer(id, name, avatar: TablePlayer.normalizeAvatar(avatar));
+    _humans[id] = TablePlayer(
+      id,
+      name,
+      avatar: TablePlayer.normalizeAvatar(avatar),
+    );
     _tokens[token] = id;
     _lastSeen[id] = _clock();
     _notify();
     return token;
   }
+
   String authenticate(String token) {
     final id = _tokens[token];
-    require(!_closed && id != null && _humans.containsKey(id), 'Session expired. Join again.');
+    require(
+      !_closed && id != null && _humans.containsKey(id),
+      'Session expired. Join again.',
+    );
     final playerId = id!;
     _lastSeen[playerId] = _clock();
     // If the original client has returned, an outstanding request must not
     // be able to take over that now-connected seat.
     var changed = false;
     for (final request in _reconnections.values) {
-      if (request.playerId == playerId && request._token == null &&
+      if (request.playerId == playerId &&
+          request._token == null &&
           request._decision != ReconnectionDecision.denied) {
         request._decision = ReconnectionDecision.denied;
         changed = true;
@@ -291,28 +352,41 @@ class GameSession {
     if (changed) _reconnectionChanges.add(null);
     return playerId;
   }
+
   void leave(String id) {
-    require(!started && id != hostId && _humans.containsKey(id), 'Cannot leave during a round');
-    _humans.remove(id); _tokens.removeWhere((_, v) => v == id);
+    require(
+      !started && id != hostId && _humans.containsKey(id),
+      'Cannot leave during a round',
+    );
+    _humans.remove(id);
+    _tokens.removeWhere((_, v) => v == id);
     _lastSeen.remove(id);
     _reconnections.removeWhere((_, request) => request.playerId == id);
     _reconnectionChanges.add(null);
     _notify();
   }
+
   void start({int initialHandSize = 5}) {
     final blocker = startBlockReason;
     require(blocker == null, blocker ?? 'Cannot start game');
     final players = [...humans, ...lobbyBots];
     final handMax = definition.initialHandLimit(players.length);
     if (handMax != null) {
-      require(initialHandSize >= 0 && initialHandSize <= handMax,
-          'Choose between 0 and $handMax starting cards');
+      require(
+        initialHandSize >= 0 && initialHandSize <= handMax,
+        'Choose between 0 and $handMax starting cards',
+      );
     }
-    _game = definition.createGame(players, _random, initialHandSize: initialHandSize);
+    _game = definition.createGame(
+      players,
+      _random,
+      initialHandSize: initialHandSize,
+    );
     _notify();
     _phaseVersion = _version;
     _lastActionVersion.clear();
   }
+
   // Switch games without replacing the room or invalidating player tokens.
   void selectGame(GameDefinition definition) {
     require(!_closed && !started, 'End the current game first');
@@ -320,6 +394,7 @@ class GameSession {
     _definition = definition;
     _notify();
   }
+
   void reset() {
     _game = null;
     _lastActionVersion.clear();
@@ -338,7 +413,10 @@ class GameSession {
     final minimum = currentGame.allowsConcurrentActions
         ? max(_phaseVersion, _lastActionVersion[id] ?? _phaseVersion)
         : _version;
-    require(version >= minimum && version <= _version, 'State changed. Try again.');
+    require(
+      version >= minimum && version <= _version,
+      'State changed. Try again.',
+    );
     final epoch = currentGame.actionEpoch;
     currentGame.apply(id, action);
     _notify();
@@ -350,13 +428,20 @@ class GameSession {
     require(_humans.containsKey(id), 'Unknown player');
     final game = _game;
     if (game != null) return game.view(id).withVersion(_version);
-    return GameViewState(gameType: type, phase: GamePhase.lobby,
-      title: definition.name, status: startBlockReason ?? 'Waiting for the host to start the game',
-      you: id, version: _version,
+    return GameViewState(
+      gameType: type,
+      phase: GamePhase.lobby,
+      title: definition.name,
+      status: startBlockReason ?? 'Waiting for the host to start the game',
+      you: id,
+      version: _version,
       // The selected bots are previews; they join the actual game at start.
       info: '${humans.length + botsNeeded} players · $botsNeeded bots',
-      players: [for (final p in [...humans, ...lobbyBots]) PlayerView.fromPlayer(p)],
-      gameData: {'botCount': botsNeeded, 'humanCount': humans.length});
+      players: [
+        for (final p in [...humans, ...lobbyBots]) PlayerView.fromPlayer(p),
+      ],
+      gameData: {'botCount': botsNeeded, 'humanCount': humans.length},
+    );
   }
 
   // Compatibility adapter: GameMessageHandler can keep its existing calls.

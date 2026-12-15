@@ -89,6 +89,17 @@ const _details = <GameType, GalleryDetails>{
       'sv': 'Slå tärningen och flytta en av dina fyra pjäser runt brädet till mål. En sexa låter dig ta ut en pjäs. Landar du på en motståndare kan dennes pjäs skickas tillbaka till start. Först med alla fyra pjäser i mål vinner.',
     },
   ),
+  GameType.poker: GalleryDetails(
+    Color(0xff17473d),
+    Color(0xff43816a),
+    Color(0xffebcc83),
+    {
+      'en': "No-limit Texas Hold'em with virtual chips. Each player gets two private cards. Bet, check, call, raise, fold or go all-in through four betting rounds. Make the best five-card hand using your cards and the five community cards. Side pots keep all-in players eligible only for matched contributions. Blinds stay constant and rotate. Chips carry over between hands until one player remains.",
+      'de': 'No-Limit Texas Hold’em mit virtuellen Chips. Jeder erhält zwei private Karten. In vier Setzrunden könnt ihr setzen, checken, mitgehen, erhöhen, passen oder All-in gehen. Die besten fünf aus den eigenen und fünf Gemeinschaftskarten zählen. Nebenpots begrenzen die Gewinne von All-in-Spielern auf gedeckte Einsätze. Die Blinds bleiben konstant und rotieren. Die Chips bleiben bis zum Turniersieg erhalten.',
+      'sv': 'No-limit Texas Hold’em med virtuella marker. Alla får två privata kort. Satsa, checka, syna, höj, lägg dig eller gå all-in under fyra satsningsrundor. Den bästa femkortshanden vinner. Sidopotter fördelas efter matchade insatser. Mörkarna är konstanta och roterar. Markerna behålls mellan händerna tills en spelare återstår.',
+    },
+    otherNames: ["Texas Hold'em"],
+  ),
   GameType.explodingKittens: GalleryDetails(
     Color(0xff834337),
     Color(0xffc77758),

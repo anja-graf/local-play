@@ -121,6 +121,48 @@ class _GameArtworkPainter extends CustomPainter {
         );
         _text(canvas, '21', const Offset(0, 38), 18, ink);
         break;
+
+      case GameType.poker:
+        // Royal flush in hearts, with the original chips in front.
+        const heartRed = Color(0xffb64e52);
+        _card(canvas, -76, -8, -.24, ivory, '10', heartRed, suit: '♥');
+        _card(canvas, -38, -15, -.12, ivory, 'J', heartRed, suit: '♥');
+        _card(canvas, 0, -18, 0, ivory, 'Q', heartRed, suit: '♥');
+        _card(canvas, 38, -15, .12, ivory, 'K', heartRed, suit: '♥');
+        _card(canvas, 76, -8, .24, ivory, 'A', heartRed, suit: '♥');
+        for (final (x, y, color) in <(double, double, Color)>[
+          (-29, 34, const Color(0xffb64e52)),
+          (29, 34, const Color(0xff397bad)),
+          (0, 42, details.accent),
+        ]) {
+          final at = Offset(x, y);
+          canvas.drawCircle(
+            at + const Offset(1, 3),
+            20,
+            Paint()..color = Colors.black38,
+          );
+          canvas.drawCircle(at, 20, Paint()..color = color);
+          canvas.drawCircle(
+            at,
+            15,
+            Paint()
+              ..color = ivory
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.8,
+          );
+          for (var i = 0; i < 8; i++) {
+            final a = i * math.pi / 4;
+            final v = Offset(math.cos(a), math.sin(a));
+            canvas.drawLine(
+              at + v * 16,
+              at + v * 20,
+              Paint()
+                ..color = ivory
+                ..strokeWidth = 3.5,
+            );
+          }
+        }
+        break;
       case GameType.werewolf:
         _wolf(canvas, details.accent);
         break;

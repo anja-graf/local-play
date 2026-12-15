@@ -27,33 +27,45 @@ void main() {
   });
 
   Future<void> openGame(WidgetTester tester, GameSession session) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(builder: (context) => Scaffold(
-        body: TextButton(
-          onPressed: () async {
-            await Navigator.push<void>(context, MaterialPageRoute<void>(
-              builder: (_) => GamePage(session: session),
-            ));
-            // Mirror HostPage's handling of the round after navigation.
-            session.reset();
-          },
-          child: const Text('Open game'),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                await Navigator.push<void>(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => GamePage(session: session),
+                  ),
+                );
+                // Mirror HostPage's handling of the round after navigation.
+                session.reset();
+              },
+              child: const Text('Open game'),
+            ),
+          ),
         ),
-      )),
-    ));
+      ),
+    );
     await tester.tap(find.text('Open game'));
     await pumpNavigation(tester);
     expect(find.byType(GamePage), findsOneWidget);
   }
 
-  testWidgets('Finished round returns directly without confirmation', (tester) async {
+  testWidgets('Finished round returns directly without confirmation', (
+    tester,
+  ) async {
     final session = GameSession(const BlackjackDefinition(), random: Random(7));
     addTearDown(session.close);
     session.start();
     const host = GameSession.hostId;
     if (session.hasRemainingHumanPlayers) {
-      session.apply(host, const TableAction('stand'),
-          version: session.viewState(host).version);
+      session.apply(
+        host,
+        const TableAction('stand'),
+        version: session.viewState(host).version,
+      );
     }
     expect(session.hasRemainingHumanPlayers, isFalse);
     await openGame(tester, session);

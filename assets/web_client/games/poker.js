@@ -1,0 +1,92 @@
+import { $, text, show, renderPrivate, renderPlayers, renderCards } from '../widgets.js';
+
+// State and allowed amounts come from the host. A forged range input cannot
+// bypass the authoritative server-side betting rules.
+export function createPokerView() {
+  let version = null;
+  let target = null;
+  return {
+    reset() { version = null; target = null; },
+    render(state, { busy, onAction }) {
+      const data = state.gameData ?? {};
+      if (version !== state.version) { version = state.version; target = null; }
+      renderPrivate(state);
+      renderPlayers(state.players, state.you);
+      show('cardSection', true);
+      text('tableLabel', `${data.street ?? ''} · Pot: ${data.pot ?? 0} chips`);
+      renderCards('table', state.table);
+      renderCards('hand', state.hand);
+      const actions = $('actions');
+      const box = document.createElement('div');
+      box.style.width = '100%';
+      box.style.display = 'flex';
+      box.style.flexWrap = 'wrap';
+      box.style.gap = '8px';
+      box.style.alignItems = 'center';
+      actions.replaceChildren(box);
+      const name = id => state.players.find(p => p.id === id)?.name ?? id;
+      const line = value => {
+        const el = document.createElement('p');
+        el.textContent = value;
+        el.style.flexBasis = '100%';
+        el.style.margin = '4px 0';
+        box.append(el);
+        return el;
+      };
+      const button = (label, callback) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = label; b.disabled = busy; b.onclick = callback;
+        box.append(b);
+        return b;
+      };
+      const send = id => onAction({ id, cards: [] });
+      line(`Your chips: ${data.stacks?.[state.you] ?? 0}`);
+      const bets = Object.entries(data.streetBets ?? {}).filter(([, n]) => n > 0);
+      if (bets.length) line(bets.map(([id,n]) => `${name(id)}: ${n}`).join(' · '));
+      if ((data.pots?.length ?? 0) > 1) line(data.pots.map((p,i) => `${i ? `Side ${i}` : 'Main'}: ${p.amount}`).join(' · '));
+      if (data.handOver) {
+        for (const [id,n] of Object.entries(data.payouts ?? {})) line(`${name(id)} wins ${n} chips`);
+        for (const [id,n] of Object.entries(data.refunds ?? {})) line(`${name(id)}: ${n} uncalled chips returned`);
+        for (const [id,cards] of Object.entries(data.revealedHands ?? {})) {
+          const panel = document.createElement('div');
+          panel.style.flexBasis = '100%';
+          const title = document.createElement('p');
+          title.textContent = `${name(id)} · ${data.resultHands?.[id] ?? ''}`;
+          panel.append(title);
+          for (const card of cards) {
+            const img = document.createElement('img');
+            img.src = '/cards/' + encodeURIComponent(card) + '.svg';
+            img.alt = card.replaceAll('_',' ');
+            img.width = 48; img.height = 68;
+            panel.append(img);
+          }
+          box.append(panel);
+        }
+      }
+      if (state.actions.some(a => a.id === 'raise')) {
+        const min = data.minRaiseTo, max = data.maxRaiseTo;
+        const label = data.betLabel ?? 'Raise';
+        target = Math.max(min, Math.min(max, target ?? min));
+        const info = line('');
+        const input = document.createElement('input');
+        input.type = 'range'; input.min = String(min); input.max = String(max); input.step = '1';
+        input.value = String(target); input.disabled = busy || min === max;
+        input.setAttribute('aria-label', `${label} total chips`);
+        input.style.width = '100%';
+        box.append(input);
+        const refresh = () => {
+          info.textContent = `${label} to ${target} · ${target - (data.yourStreetBet ?? 0)} additional chips`;
+          submit.textContent = `${label} ${target}`;
+          input.value = String(target);
+        };
+        const submit = button('', () => send(`raise:${target}`));
+        input.oninput = () => { target = Number(input.value); refresh(); };
+        button('Min', () => { target = min; refresh(); });
+        button('Max', () => { target = max; refresh(); });
+        refresh();
+      }
+      for (const action of state.actions) if (action.id !== 'raise') button(action.label, () => send(action.id));
+      if (!state.actions.length && state.phase === 'playing') line(data.handOver ? 'Waiting for the next hand' : 'Waiting for players');
+    },
+  };
+}

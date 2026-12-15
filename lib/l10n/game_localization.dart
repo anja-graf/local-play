@@ -1,6 +1,7 @@
 import '../core/game/game_definition.dart';
 import '../core/game/models/game_type.dart';
 import 'app_localizations.dart';
+import '../features/play_game/games/poker/poker_localization.dart';
 
 /// Keep localized UI metadata separate from the network and game rules.
 extension LocalizedGameDefinition on GameDefinition {
@@ -11,6 +12,7 @@ extension LocalizedGameDefinition on GameDefinition {
     GameType.werewolf => l10n.werewolfDescription,
     GameType.uno => l10n.unoDescription,
     GameType.ludo => l10n.ludoDescription,
+    GameType.poker => pokerDescription(l10n.localeName),
     GameType.explodingKittens => l10n.kittensDescription,
   };
 
@@ -21,6 +23,7 @@ extension LocalizedGameDefinition on GameDefinition {
     GameType.werewolf => l10n.werewolfLobby(minPlayers),
     GameType.uno => l10n.unoLobby,
     GameType.ludo => l10n.ludoLobby,
+    GameType.poker => pokerLobbyInfo(l10n.localeName),
     GameType.explodingKittens => l10n.kittensLobby,
   };
 

@@ -8,6 +8,7 @@ import { createWerewolfView } from './games/werewolf.js';
 import { createUnoView } from './games/uno.js';
 import { createLudoView } from './games/ludo.js';
 import { createExplodingKittensView } from './games/exploding_kittens.js';
+import { createPokerView } from './games/poker.js';
 
 const api = new ClientApi();
 const profile = initProfile();
@@ -19,6 +20,8 @@ const gameViews = {
   werewolf: createWerewolfView,
   uno: createUnoView,
   ludo: createLudoView,
+
+  poker: createPokerView,
   explodingKittens: createExplodingKittensView,
 };
 let state = null;

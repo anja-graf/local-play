@@ -14,6 +14,8 @@ import 'games/ludo/ludo_definition.dart';
 import 'games/ludo/ludo_view.dart';
 import 'games/exploding_kittens/exploding_kittens_definition.dart';
 import 'games/exploding_kittens/exploding_kittens_view.dart';
+import 'games/poker/poker_definition.dart';
+import 'games/poker/poker_view.dart';
 
 typedef GameViewBuilder = Widget Function(
   GameViewState view,
@@ -29,16 +31,17 @@ class _GameRegistration {
 /// Registers game logic and its UI together, outside the core layer.
 class GameRegistry {
   static final _entries = <_GameRegistration>[
-    _GameRegistration(const FreePlayDefinition(), _freePlayView),
-    _GameRegistration(const PresidentDefinition(), _defaultView),
-    _GameRegistration(const BlackjackDefinition(), _blackjackView),
-    _GameRegistration(const WerewolfDefinition(), _werewolfView),
     _GameRegistration(const UnoDefinition(), _unoView),
-    _GameRegistration(const LudoDefinition(), _ludoView),
+    _GameRegistration(const PokerDefinition(), _pokerView),
+    _GameRegistration(const BlackjackDefinition(), _blackjackView),
+    _GameRegistration(const PresidentDefinition(), _defaultView),
     _GameRegistration(
       const ExplodingKittensDefinition(),
       _explodingKittensView,
     ),
+    _GameRegistration(const WerewolfDefinition(), _werewolfView),
+    _GameRegistration(const LudoDefinition(), _ludoView),
+    _GameRegistration(const FreePlayDefinition(), _freePlayView),
   ];
 
   static List<GameDefinition> get games =>
@@ -98,6 +101,10 @@ class GameRegistry {
     GameViewState view,
     bool Function(TableAction) onAction,
   ) => LudoView(view: view, onAction: onAction);
+  static Widget _pokerView(
+    GameViewState view,
+    bool Function(TableAction) onAction,
+  ) => PokerView(view: view, onAction: onAction);
   static Widget _explodingKittensView(
     GameViewState view,
     bool Function(TableAction) onAction,

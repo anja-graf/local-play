@@ -235,7 +235,14 @@ class UnoTableGame extends TableGame {
         count: count > 0 ? count : 1,
       );
     } else if (action.id == 'play' || action.id.startsWith('play_')) {
-      announce(playerId, 'play', 'Played a card', publicCards: action.cards);
+      announce(
+        playerId,
+        'play',
+        action.id.startsWith('play_')
+            ? 'Played a card (chose ${_game.activeColor.name})'
+            : 'Played a card',
+        publicCards: action.cards,
+      );
     } else {
       announce(
         playerId,
@@ -347,7 +354,7 @@ class UnoTableGame extends TableGame {
     announce(
       players[index].id,
       'play',
-      'Played a card',
+      chosen != null ? 'Played a card (chose ${chosen.name})' : 'Played a card',
       publicCards: [card.id],
     );
     _record();
@@ -401,9 +408,13 @@ class UnoTableGame extends TableGame {
       info: info,
       hand: [for (final card in _game.players[index].hand) card.id],
       table: [_game.topCard.id],
-      tableLabel: 'Discard pile',
+      tableLabel:
+          'Discard pile${_game.topCard.isWild ? ' · ${_game.activeColor.name.toUpperCase()}' : ''} ${_game.direction == 1 ? '↻' : '↺'}',
       actions: _actions(index),
       gameData: {
+        'compactTableStatus': true,
+        'drawCount': _game.drawPile.length,
+        if (!finished && _pendingUno) 'activityHeadline': turnStatus,
         if (_game.placements.isNotEmpty)
           'winnerIds': [players[_game.placements.first].id],
         'resultNotice': ?resultNotice,

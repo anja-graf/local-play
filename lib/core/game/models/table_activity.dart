@@ -23,7 +23,7 @@ class TableActivity {
         'kind': kind,
         'label': label,
         'count': count,
-        if (target != null) 'target': target,
+        'target': ?target,
         if (publicCards.isNotEmpty) 'cards': List.unmodifiable(publicCards),
       }),
     );

@@ -429,7 +429,7 @@ class GameSession {
   GameViewState viewState(String id) {
     require(_humans.containsKey(id), 'Unknown player');
     final game = _game;
-    if (game != null)
+    if (game != null) {
       return game
           .view(id)
           .withVersion(
@@ -437,6 +437,7 @@ class GameSession {
             activity: game.activity.events,
             activityRound: _activityRound,
           );
+    }
     return GameViewState(
       gameType: type,
       phase: GamePhase.lobby,

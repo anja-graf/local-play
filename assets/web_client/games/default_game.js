@@ -4,7 +4,7 @@ import { chooseTableAction } from '../table_activity.js';
 // Selection is local UI state, not session or networking state.
 export function createDefaultView() {
   const selected = new Set();
-  let showGestureButtons = true;
+  let showGestureButtons = false;
   return {
     reset() { selected.clear(); },
     render(state, { busy, onAction, rerender }) {
@@ -12,7 +12,7 @@ export function createDefaultView() {
       if (state.phase !== 'playing') selected.clear();
       renderPrivate(state);
       renderPlayers(state.players, state.you);
-      show('cardSection', state.hand.length > 0 || state.table.length > 0);
+      show('cardSection', state.hand.length > 0 || state.table.length > 0 || Number.isInteger(state.gameData?.drawCount));
       text('tableLabel', state.tableLabel);
       renderCards('table', state.table);
       const tableOptions = state.actions.filter(a => ['take','flip'].includes(a.id));
@@ -38,14 +38,16 @@ export function createDefaultView() {
         } else toggle();
       } : undefined });
       const redundant = a => ['draw', 'hit'].includes(a.id) ||
-        (['play','playHidden'].includes(a.id) && !selected.size) || ['take','flip'].includes(a.id);
+        (['play','playHidden'].includes(a.id) && !selected.size && state.hand.length > 0) ||
+        (a.id.startsWith('give:') && !selected.size && state.actions.some(a => a.id === 'playHidden')) ||
+        ['take','flip','shuffle','deal','collect'].includes(a.id);
       const canHide = state.actions.some(a => redundant(a));
       renderActions(showGestureButtons || !canHide ? state : {...state,
         actions: state.actions.filter(a => !redundant(a))}, { busy, selected, onAction });
       if (canHide) {
         if (!showGestureButtons && state.actions.every(redundant)) $('actions').replaceChildren();
         const toggle = document.createElement('button'); toggle.type = 'button';
-        toggle.textContent = showGestureButtons ? 'Hide gesture buttons' : 'Show gesture buttons';
+        toggle.textContent = showGestureButtons ? 'Hide action buttons' : 'Show action buttons';
         toggle.onclick = () => { showGestureButtons = !showGestureButtons; rerender(); };
         $('actions').prepend(toggle);
       }

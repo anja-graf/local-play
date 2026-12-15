@@ -13,10 +13,14 @@ export function turnPresentation(state) {
   const turns = state.players.filter(p => p.turn);
   const ready = state.phase === 'playing' && state.actions.some(a =>
     !a.id.startsWith('difficulty_') && a.id !== 'bot_step');
-  return { ready, text: state.phase === 'finished' ? state.status : ready
+  return { ready, text: typeof state.gameData?.activityHeadline === 'string' ? state.gameData.activityHeadline : state.phase === 'finished' ? state.status : ready
     ? (turns.some(p => p.id === state.you) ? 'Your turn' : 'You can act')
     : turns.length === 1 ? `${turns[0].name}’s turn` : 'Waiting for players' };
 }
+// Only local presentation coordinates, never sent to the server.
+let playOrigin = null;
+export function rememberPlayOrigin(point) { playOrigin = point; }
+export function consumePlayOrigin() { const point = playOrigin; playOrigin = null; return point; }
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => {
   const node = document.createElement(tag); if (cls) node.className = cls;
@@ -29,52 +33,99 @@ const point = node => {
   const r = node.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   return x >= 0 && x <= innerWidth && y >= 0 && y <= innerHeight ? { x, y } : null;
 };
+// Public IDs only; do not infer a drawn or face-down card from a hand.
+export function historyCardName(id) {
+  const suits = {heart:'hearts', diamond:'diamonds', club:'clubs', spade:'spades'};
+  const parts = id.split('_');
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+  if (parts.length === 2 && Object.hasOwn(suits, parts[0])) return `${cap(parts[1])} of ${suits[parts[0]]}`;
+  const face = parts[0];
+  if (face === 'WC') return 'Wild';
+  if (face === 'W4') return 'Wild Draw Four';
+  const uno = /^([RYGB])([0-9]|A2|S|R)$/.exec(face);
+  if (uno) {
+    const colors = {R:'Red', Y:'Yellow', G:'Green', B:'Blue'};
+    const values = {A2:'Draw Two', S:'Skip', R:'Reverse'};
+    return `${colors[uno[1]]} ${values[uno[2]] ?? uno[2]}`;
+  }
+  return id.replace(/_\d+$/, '').split('_').filter(Boolean).map(cap).join(' ');
+}
+export function activityHistoryText(state, event) {
+  const name = id => state.players.find(p => p.id === id)?.name ?? '';
+  let label = String(event.label ?? '');
+  if (Number.isInteger(event.count)) label = label.replaceAll('card(s)', event.count === 1 ? 'card' : 'cards');
+  const cards = Array.isArray(event.cards) ? event.cards.filter(c => typeof c === 'string') : [];
+  if (cards.length) label += `: ${cards.map(historyCardName).join(', ')}`;
+  else if (event.kind === 'play' && Number.isInteger(event.count) && label === 'Played face down')
+    label = `Played ${event.count} ${event.count === 1 ? 'card' : 'cards'} face down`;
+  const target = name(event.target);
+  if (target) label += ` to ${target}`;
+  return `${name(event.actor)} ${label}`.trim();
+}
+
 export function createTableActivity() {
-  let cursor = { key: null, id: 0 }, header, queue = [], running = null, historyOpen = false;
-  let generation = 0, latestState = null;
+  let cursor = { key: null, id: 0 }, header, queue = [], running = null;
+  let generation = 0, latestState = null, controls = {};
   const players = new Map();
   function clear() {
-    generation++; running?.cancel(); running = null; queue = [];
+    generation++; playOrigin = null; running?.cancel(); running = null; queue = [];
     document.querySelectorAll('.table-flight').forEach(n => n.remove());
-    header?.remove(); header = null; players.clear(); historyOpen = false;
+    header?.remove(); header = null; players.clear(); $('activityHistory')?.remove();
     cursor = { key: null, id: 0 }; latestState = null;
     if ($('players')) $('players').hidden = false;
   }
   function renderHeader(state) {
     if (!header) { header = el('section', 'table-activity'); $('status').before(header); }
-    const scroll = header.querySelector('.activity-players')?.scrollLeft ?? 0;
     header.replaceChildren(); players.clear(); $('players').hidden = true;
     const turn = turnPresentation(state);
-    const banner = el('div', `activity-turn${turn.ready ? ' ready' : ''}`, turn.text);
-    banner.setAttribute('role', 'status'); header.append(banner);
+    const banner = el('div', `activity-turn${turn.ready ? ' ready' : ''}`);
+    const title = el('span', 'activity-center', turn.text); title.setAttribute('role', 'status');
+    const history = el('button', 'activity-history-toggle', '◷');
+    history.type = 'button'; history.title = 'Recent actions'; history.setAttribute('aria-label', 'Recent actions');
+    history.onclick = () => showHistory(state);
+    banner.append(title, history); header.append(banner);
     const strip = el('div', 'activity-players');
-    const events = state.gameData?.activity ?? [], recent = new Map();
-    for (const e of events) { if (e.kind === 'nextHand') recent.clear(); recent.set(e.actor, e.label); }
+    const difficulty = state.actions.filter(a => a.id.startsWith('difficulty_'));
     for (const p of state.players) {
-      const card = el('div', `activity-player${p.turn || (p.id === state.you && turn.ready) ? ' current' : ''}`);
-      const avatar = p.bot ? '🤖' : p.avatar && p.avatar !== 'person' ? p.avatar : '👤';
-      card.append(el('div', 'activity-avatar', avatar + (p.id !== state.you && p.count > 0 ? `  ▤ ${p.count}` : '')),
-        el('strong', '', p.name + (p.id === state.you ? ' (you)' : '')),
-        el('small', '', p.note ?? ''), el('small', 'activity-last', recent.get(p.id) ?? (p.turn ? 'Playing' : '')));
-      strip.append(card); players.set(p.id, card);
+      const seat = el('div', `activity-player${p.turn || (p.id === state.you && turn.ready) ? ' current' : ''}`);
+      const icon = p.bot ? '🤖' : p.avatar && p.avatar !== 'person' ? p.avatar : '👤';
+      const canConfigure = p.bot && difficulty.length && typeof controls.onAction === 'function';
+      const avatar = el(canConfigure ? 'button' : 'span', 'activity-avatar', icon);
+      if (canConfigure) {
+        avatar.type = 'button'; avatar.disabled = !!controls.busy;
+        avatar.title = 'Bot difficulty (all bots)'; avatar.setAttribute('aria-label', `${p.name}: bot difficulty`);
+        avatar.append(el('span', 'activity-settings', '⚙'));
+        const send = controls.onAction;
+        avatar.onclick = () => chooseTableAction('Bot difficulty · Applies to all bots', difficulty,
+          id => send({ id, cards: [] }));
+      }
+      seat.append(avatar, el('strong', '', p.name + (p.id === state.you ? ' (you)' : '')));
+      if (p.id !== state.you && Number.isInteger(p.count)) {
+        const backs = el('div', 'opponent-hand'); backs.setAttribute('aria-label', `${p.count} cards`);
+        const visible = Math.min(7, Math.max(0, p.count));
+        for (let i=0; i<visible; i++) { const back = el('span', 'opponent-back', '◇'); back.setAttribute('aria-hidden', 'true'); backs.append(back); }
+        if (p.count > visible) backs.append(el('small', 'opponent-overflow', `+${p.count-visible}`));
+        seat.append(backs);
+      }
+      if (p.note) seat.append(el('small', '', p.note));
+      strip.append(seat); players.set(p.id, avatar);
     }
-    header.append(strip); strip.scrollLeft = scroll;
-    const name = id => state.players.find(p => p.id === id)?.name ?? '';
-    const latest = events.at(-1);
-    const line = el('div', 'activity-line');
-    const last = el('span', 'activity-center', latest ? `${name(latest.actor)} ${latest.label}`.trim() : state.status);
-    last.setAttribute('role', 'status'); line.append(last);
-    if (events.length) {
-      const button = el('button', 'activity-history-toggle', historyOpen ? 'Hide history' : 'History');
-      button.type = 'button'; button.onclick = () => { historyOpen = !historyOpen; renderHeader(state); };
-      line.append(button);
+    header.append(strip);
+  }
+  function showHistory(state) {
+    $('activityHistory')?.remove();
+    const dialog = el('dialog', 'table-action-menu'); dialog.id = 'activityHistory';
+    dialog.append(el('h3', '', 'Recent actions'));
+    const list = el('ol', 'activity-history');
+    const events = state.gameData?.activity ?? [];
+    for (const event of [...events].reverse()) {
+      list.append(el('li', '', activityHistoryText(state, event)));
     }
-    header.append(line);
-    if (historyOpen && events.length) {
-      const log = el('ol', 'activity-history');
-      for (const e of [...events].reverse()) log.append(el('li', '', `${name(e.actor)} ${e.label}`.trim()));
-      header.append(log);
-    }
+    if (!events.length) list.append(el('li', '', 'No actions yet'));
+    dialog.append(list);
+    const close = el('button', '', 'Close'); close.type = 'button'; close.onclick = () => dialog.remove();
+    dialog.append(close); dialog.addEventListener('cancel', () => dialog.remove()); document.body.append(dialog);
+    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
   }
   function flight(event) {
     if (reduced()) return;
@@ -83,16 +134,16 @@ export function createTableActivity() {
     const player = own ? $('hand') : actor;
     const target = event.target === state.you ? $('hand') : players.get(event.target);
     const pot = $('tableLabel'), deck = $('drawDeck'), table = $('table');
+    const discard = table?.lastElementChild ?? table;
     const kind = event.kind;
     const endpoints = {
       draw: [deck, player], take: [table, player], give: [player, target],
-      play: [player, table], chips: [actor, pot], payout: [pot, actor],
+      play: [player, discard], chips: [actor, pot], payout: [pot, actor],
       roll: [actor, document.querySelector('.ludo-dice')], move: [actor, document.querySelector('.ludo-board')],
     }[kind];
     if (!endpoints) return;
-    const fallback = header?.querySelector('.activity-center');
-    const from = point(endpoints[0]) ?? point(actor) ?? point(fallback);
-    const to = point(endpoints[1]) ?? point(fallback);
+    const from = event.localOrigin ?? point(endpoints[0]) ?? point(actor);
+    const to = point(endpoints[1]) ?? (kind === 'play' ? point(table) : null);
     if (!from || !to) return;
     const chip = kind === 'chips' || kind === 'payout';
     const node = el('div', `table-flight${chip ? ' chip-flight' : ''}`, chip || kind === 'roll' ? String(event.count) : kind === 'move' ? '●' : '▤');
@@ -124,13 +175,15 @@ export function createTableActivity() {
     if (reduced()) { queue = []; return; }
     while (queue.length && !running) flight(queue.shift());
   }
-  function update(state) {
+  function update(state, callbacks = {}) {
+    controls = callbacks;
     if (!state || state.phase === 'lobby') { clear(); return; }
     const next = freshEvents(state, cursor);
     if (cursor.key !== next.cursor.key) { clear(); }
     cursor = next.cursor; latestState = state;
     renderHeader(state);
-    queue.push(...next.events);
+    queue.push(...next.events.map(event => event.actor === state.you && event.kind === 'play'
+      ? {...event, localOrigin: consumePlayOrigin()} : event));
     queue = queue.slice(-8); drain();
   }
   return { update, clear };

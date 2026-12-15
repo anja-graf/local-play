@@ -44,7 +44,10 @@ export function renderPlayers(players, you) {
 export function renderCards(id, values, { selected = new Set(), onToggle, assetResolver, labelResolver, state, busy = false, onAction } = {}) {
   const box = $(id);
   box.replaceChildren();
-  if (id === 'hand') show('swipeHint', false);
+  if (id === 'hand') {
+    document.querySelectorAll?.('.drag-card').forEach(node => node.remove());
+    show('swipeHint', false);
+  }
   if (!values.length) { box.textContent = t(id === 'hand' ? 'noCards' : 'emptyPile'); return; }
   for (const value of values) {
     const plan = id === 'hand' && state && !busy && onAction ? swipePlan(state, value, selected) : null;
@@ -83,6 +86,7 @@ export function renderCards(id, values, { selected = new Set(), onToggle, assetR
     }
     box.append(el);
   }
+  if (id === 'table') box.scrollLeft = box.scrollWidth;
 }
 
 export function renderActions(state, { busy, selected = new Set(), onAction }) {

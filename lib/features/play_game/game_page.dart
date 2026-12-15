@@ -138,6 +138,7 @@ class _GamePageState extends State<GamePage> {
               : (won ? '🏆' : '🏁'),
           child: TableActivityLayer(
             view: current,
+            onAction: (action) => perform(action, current.version),
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [

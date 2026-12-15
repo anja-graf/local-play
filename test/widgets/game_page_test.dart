@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:localplay/core/game/game_session.dart';
 import 'package:localplay/core/game/game_model.dart';
 import 'package:localplay/features/play_game/game_page.dart';
+import 'package:localplay/features/play_game/widgets/game_animation.dart';
 import 'package:localplay/features/play_game/games/free_play/free_play_definition.dart';
 
 void main() {
@@ -25,8 +26,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Alice drew a card.'), findsOneWidget);
-    await tester.ensureVisible(find.text('Draw card'));
-    await tester.tap(find.text('Draw card'));
+    final deck = find.byType(DeckPile);
+    expect(deck, findsOneWidget);
+    await tester.ensureVisible(deck);
+    await tester.pump();
+    await tester.tap(deck);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(session.viewState(GameSession.hostId).hand.length, 1);

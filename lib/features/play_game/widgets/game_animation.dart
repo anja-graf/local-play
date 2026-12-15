@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/game/game_model.dart';
+import 'table_activity_layer.dart';
 
 // ======================================================
 // SWIPE UP TO PLAY
@@ -30,87 +31,149 @@ class SwipeToPlay extends StatefulWidget {
 }
 
 class _SwipeToPlayState extends State<SwipeToPlay> {
-  double _dy = 0;
-  bool _dragging = false;
-  bool _flying = false;
+  OverlayEntry? _drag;
+  Offset _offset = Offset.zero;
+  Offset _origin = Offset.zero;
+  Offset _pointerStart = Offset.zero;
+  Size _size = Size.zero;
+  bool _sending = false;
+  bool _held = false;
+  Future<bool> Function()? _playAtStart;
 
-  void _onUpdate(DragUpdateDetails details) {
-    if (_flying) return;
-
-    setState(() {
-      _dragging = true;
-      _dy = (_dy + details.delta.dy).clamp(-260.0, 0.0).toDouble();
-    });
+  void _begin({required Offset pointer, bool held = false}) {
+    if (_sending || _drag != null || !widget.enabled) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final overlayBox = overlay.context.findRenderObject() as RenderBox;
+    _held = held;
+    _pointerStart = pointer;
+    _playAtStart = widget.onPlay;
+    _origin = box.localToGlobal(Offset.zero);
+    _size = box.size;
+    _offset = Offset.zero;
+    _drag = OverlayEntry(
+      builder: (_) {
+        final position = overlayBox.globalToLocal(_origin + _offset);
+        return Positioned(
+          left: position.dx,
+          top: position.dy,
+          width: _size.width,
+          height: _size.height,
+          child: IgnorePointer(
+            child: Material(
+              type: MaterialType.transparency,
+              child: widget.child,
+            ),
+          ),
+        );
+      },
+    );
+    overlay.insert(_drag!);
+    setState(() {});
   }
 
-  Future<void> _onEnd(DragEndDetails details) async {
-    if (_flying) return;
+  void _move(Offset pointer) {
+    if (_drag == null) return;
+    _offset = pointer - _pointerStart;
+    _drag!.markNeedsBuild();
+  }
 
-    final fast = details.velocity.pixelsPerSecond.dy < -700;
-    final shouldPlay = _dy <= -widget.threshold || (fast && _dy < -20);
+  void _removeDrag() {
+    final drag = _drag;
+    _drag = null;
+    drag?.remove();
+    drag?.dispose();
+  }
 
-    if (!shouldPlay) {
-      _reset();
+  void _cancel() {
+    _removeDrag();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _end(Offset velocity) async {
+    if (_drag == null || _sending) return;
+    final center = _origin + _offset + _size.center(Offset.zero);
+    final target = ActivityAnchor.tableRect(context);
+    final hit =
+        _offset.distance > 12 &&
+        (target?.inflate(24).contains(center) ?? false);
+    final swipe =
+        _offset.dy <= -widget.threshold ||
+        (velocity.dy < -700 && _offset.dy < -20);
+    final play = _playAtStart ?? widget.onPlay;
+    _removeDrag();
+    if (!widget.enabled || (!hit && !swipe)) {
+      setState(() {});
       return;
     }
-
-    // Capture the callback belonging to the displayed state. A poll or bot
-    // update during the animation must not silently change the intended action.
-    final play = widget.onPlay;
+    // The accepted public event owns the flight, starting at the release point.
+    final clearOrigin = ActivityAnchor.rememberPlayOrigin(context, center);
+    setState(() => _sending = true);
     HapticFeedback.mediumImpact();
-
-    setState(() {
-      _dragging = false;
-      _flying = true;
-      _dy = -240;
-    });
-
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    if (!mounted) return;
-
-    final ok = widget.enabled && await play();
-    if (!mounted) return;
-
-    if (!ok) {
-      HapticFeedback.vibrate();
-    } else {
-      await Future<void>.delayed(const Duration(milliseconds: 350));
-      if (!mounted) return;
+    try {
+      final ok = await play();
+      if (!ok) {
+        clearOrigin();
+        HapticFeedback.vibrate();
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback((_) => clearOrigin());
+      }
+    } catch (_) {
+      clearOrigin();
+      rethrow;
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
-
-    _reset();
-  }
-
-  void _reset() {
-    setState(() {
-      _dragging = false;
-      _flying = false;
-      _dy = 0;
-    });
   }
 
   @override
-  Widget build(BuildContext context) {
-    final progress = (-_dy / widget.threshold).clamp(0.0, 1.0).toDouble();
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onTap,
-      onVerticalDragUpdate: widget.enabled ? _onUpdate : null,
-      onVerticalDragEnd: widget.enabled ? _onEnd : null,
-      onVerticalDragCancel: widget.enabled && !_flying ? _reset : null,
-      child: AnimatedContainer(
-        duration: _dragging ? Duration.zero : const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-        transform: Matrix4.translationValues(0, _dy, 0),
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 150),
-          opacity: _flying ? 0 : 1 - 0.3 * progress,
-          child: widget.child,
-        ),
-      ),
-    );
+  void didUpdateWidget(covariant SwipeToPlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.enabled) _removeDrag();
   }
+
+  @override
+  void dispose() {
+    _removeDrag();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: _sending ? null : widget.onTap,
+    onVerticalDragStart: widget.enabled
+        ? (d) => _begin(pointer: d.globalPosition)
+        : null,
+    onVerticalDragUpdate: widget.enabled
+        ? (d) => _move(d.globalPosition)
+        : null,
+    onVerticalDragEnd: widget.enabled
+        ? (d) => _end(d.velocity.pixelsPerSecond)
+        : null,
+    onVerticalDragCancel: widget.enabled
+        ? () {
+            if (!_held) _cancel();
+          }
+        : null,
+    onLongPressStart: widget.enabled
+        ? (d) => _begin(pointer: d.globalPosition, held: true)
+        : null,
+    onLongPressMoveUpdate: widget.enabled
+        ? (d) {
+            _offset = d.offsetFromOrigin;
+            _drag?.markNeedsBuild();
+          }
+        : null,
+    onLongPressEnd: widget.enabled ? (_) => _end(Offset.zero) : null,
+    onLongPressCancel: widget.enabled
+        ? () {
+            if (_held) _cancel();
+          }
+        : null,
+    child: Opacity(opacity: _drag != null ? .18 : 1, child: widget.child),
+  );
 }
 
 // ======================================================
@@ -187,7 +250,7 @@ class _TapToDrawState extends State<TapToDraw> with TickerProviderStateMixin {
     }
 
     HapticFeedback.selectionClick();
-    _fly.forward(from: 0);
+    if (!ActivityAnchor.hasHeader(context)) _fly.forward(from: 0);
   }
 
   @override

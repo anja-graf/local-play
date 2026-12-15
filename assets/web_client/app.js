@@ -2,7 +2,7 @@ import { initSettings, t, currentLanguage } from './settings.js';
 import { initProfile, avatarSymbol } from './profile.js';
 import { createGameAnimations, renderDeck, closeColour, captureAction, flyAccepted } from './animations.js';
 import { ClientApi, Poller } from './networking.js';
-import { createTableActivity, chooseTableAction } from './table_activity.js';
+import { createTableActivity, chooseTableAction, consumePlayOrigin } from './table_activity.js';
 import { $, text, show, clearGameWidgets, renderPlayers } from './widgets.js';
 import { createDefaultView } from './games/default_game.js';
 import { createWerewolfView } from './games/werewolf.js';
@@ -170,6 +170,7 @@ function reset() {
 function acceptState(next) {
   if (!state || next.version >= state.version) {
     if (!state || next.version !== state.version) {
+      if (document.getElementById('swipeColour')?.open) consumePlayOrigin();
       closeColour();
       document.getElementById('tableActionMenu')?.remove();
     }
@@ -192,8 +193,11 @@ function render() {
   show('leave', state.phase === 'lobby');
   $('leave').disabled = busy;
   text('title', state.title);
+  const compactTableStatus = state.phase !== 'lobby' && state.gameData?.compactTableStatus === true;
+  show('status', !compactTableStatus);
+  show('info', !compactTableStatus);
   text('status', state.status);
-  text('info', state.info);
+  text('info', Array.isArray(state.gameData?.eventLog) ? (state.info ?? '').split('\n')[0] : state.info);
   show('botSpinner', state.phase === 'playing' && state.gameData?.botThinking === true);
   if (state.phase === 'lobby') {
     activeView?.reset();
@@ -216,13 +220,24 @@ function render() {
   activeView.render(state, { busy, rerender: render, onAction });
   renderDeck(state, busy, onAction, t);
   const deckOptions = state.actions.filter(a => ['shuffle','deal','collect'].includes(a.id));
-  $('drawDeck').oncontextmenu = !busy && deckOptions.length ? e => {
-    e.preventDefault();
-    chooseTableAction('Draw pile', deckOptions, id => onAction({ id, cards: [] }));
-  } : null;
+  const openDeckMenu = () => chooseTableAction('Draw pile', deckOptions, id => onAction({ id, cards: [] }));
+  $('drawDeck').oncontextmenu = !busy && deckOptions.length ? e => { e.preventDefault(); openDeckMenu(); } : null;
+  $('deckActions')?.remove();
+  if (deckOptions.length && !$('drawSection').hidden) {
+    const menu = document.createElement('button'); menu.type = 'button'; menu.id = 'deckActions';
+    menu.textContent = '⋯'; menu.title = 'Deck actions'; menu.setAttribute('aria-label', 'Deck actions');
+    menu.disabled = busy; menu.onclick = openDeckMenu; $('drawSection').append(menu);
+  }
+  const hint = [];
+  if (!$('swipeHint').hidden) hint.push('Swipe up or drag a card to the table.');
+  if (state.actions.some(a => ['draw','hit'].includes(a.id))) hint.push('Tap the deck to draw.');
+  if (state.actions.some(a => a.id === 'playHidden')) hint.push('Tap a card for options.');
+  if (deckOptions.length) hint.push('Tap ⋯ for deck actions.');
+  if (state.actions.some(a => ['take','flip'].includes(a.id))) hint.push('Tap the top table card for options.');
+  $('swipeHint').textContent = hint.join('  '); show('swipeHint', hint.length > 0);
   if (!$('drawSection').hidden) show('cardSection', true);
   animations.update(state);
-  tableActivity.update(state);
+  tableActivity.update(state, {busy, onAction});
 }
 
 async function poll() {
@@ -243,7 +258,8 @@ async function poll() {
 }
 
 async function perform(action, version) {
-  if (busy || !state || state.version !== version) return;
+  if (busy || !state || state.version !== version) { consumePlayOrigin(); return; }
+  if (action.id !== 'play' && !action.id.startsWith('play_')) consumePlayOrigin();
   const flight = Array.isArray(state.gameData?.activity) ? [] : captureAction(action);
   let accepted = false;
   busy = true;
@@ -267,7 +283,7 @@ async function perform(action, version) {
         else setConnection('reconnecting');
       }
     }
-  } finally { busy = false; render(); if (accepted) flyAccepted(flight); }
+  } finally { busy = false; render(); consumePlayOrigin(); if (accepted) flyAccepted(flight); }
 }
 
 $('joinForm').onsubmit = async event => {

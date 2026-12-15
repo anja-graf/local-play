@@ -94,8 +94,9 @@ class Blackjack extends StandardCardGame {
         draw(p.id);
       }
       final drawn = handOf(p.id).length - before;
-      if (drawn > 0)
+      if (drawn > 0) {
         announce(p.id, 'draw', 'Drew $drawn card(s)', count: drawn);
+      }
       announce(p.id, 'stand', 'Stood');
       _stood.add(p.id);
     }

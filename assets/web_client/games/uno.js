@@ -1,4 +1,5 @@
 import { t } from '../settings.js';
+import { chooseColour } from '../animations.js';
 import { renderPrivate, renderPlayers, renderCards, renderActions, text, show, $ } from '../widgets.js';
 
 // Keep the full card ID for actions; only the image uses the face name.
@@ -9,6 +10,7 @@ export function unoAsset(cardId) {
 
 export function createUnoView() {
   const selected = new Set();
+  let showButtons = false;
   return {
     reset() { selected.clear(); },
     render(state, { busy, onAction, rerender }) {
@@ -24,6 +26,10 @@ export function createUnoView() {
         state, busy, onAction,
         selected, assetResolver: unoAsset,
         onToggle: canSelect ? id => {
+          if (/^(WC|W4)_/.test(id)) {
+            const colours = state.actions.filter(a => a.selection && a.id.startsWith('play_'));
+            if (colours.length) { chooseColour(colours, [id], onAction, t); return; }
+          }
           const wasSelected = selected.has(id);
           selected.clear();
           if (!wasSelected) selected.add(id);
@@ -32,33 +38,17 @@ export function createUnoView() {
       });
       const card = [...selected][0];
       const wild = card && /^(WC|W4)_/.test(card);
-      // Do not show the wrong type of play action for the selected card.
-      const actions = state.actions.filter(a => !a.id.startsWith('difficulty_') &&
-        (!card || !a.selection || (wild ? a.id.startsWith('play_') : a.id === 'play')));
-      renderActions({ ...state, actions }, { busy, selected, onAction });
-      renderDifficulty(state, { busy, onAction });
+      const actions = state.actions.filter(a => !a.id.startsWith('difficulty_') && !a.id.startsWith('play_') &&
+        !(wild && a.id === 'play'));
+      const redundant = a => (a.id === 'draw' && state.gameData?.drawCount !== 0 && !a.label.toLowerCase().includes('pass')) || (a.id === 'play' && !card);
+      renderActions({...state, actions: showButtons ? actions : actions.filter(a => !redundant(a))}, {busy, selected, onAction});
+      if (!showButtons && actions.length && actions.every(redundant)) $('actions').replaceChildren();
+      if (actions.some(redundant)) {
+        const toggle = document.createElement('button'); toggle.type = 'button';
+        toggle.textContent = showButtons ? 'Hide action buttons' : 'Show action buttons';
+        toggle.onclick = () => { showButtons = !showButtons; rerender(); };
+        $('actions').prepend(toggle);
+      }
     },
   };
-}
-
-// Keep difficulty controls separate from the actual game actions.
-function renderDifficulty(state, { busy, onAction }) {
-  const actions = state.actions.filter(a => a.id.startsWith('difficulty_'));
-  if (!actions.length) return;
-  const group = document.createElement('fieldset');
-  group.style.flexBasis = '100%';
-  const legend = document.createElement('legend');
-  legend.textContent = t('botDifficulty');
-  group.append(legend);
-  for (const action of actions) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    const active = action.id === `difficulty_${state.gameData?.botDifficulty}`;
-    button.textContent = action.label;
-    button.setAttribute('aria-pressed', String(active));
-    button.disabled = busy || active;
-    button.onclick = () => onAction({ id: action.id, cards: [] });
-    group.append(button);
-  }
-  $('actions').append(group);
 }

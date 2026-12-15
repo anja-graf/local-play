@@ -64,7 +64,7 @@ class DefaultGameView extends StatefulWidget {
 
 class _DefaultGameViewState extends State<DefaultGameView> {
   final selected = <String>{};
-  bool _showGestureButtons = true;
+  bool _showGestureButtons = false;
   GameViewState get view => widget.view;
   bool get _playing => view.phase == GamePhase.playing;
   bool get _canSelect => _playing && view.actions.any((a) => a.selection);
@@ -307,6 +307,10 @@ class _DefaultGameViewState extends State<DefaultGameView> {
   }
 
   Future<void> _tapCard(String card) async {
+    if (_isWild(card) && _canSwipe(card)) {
+      await _swipe(card, view.version);
+      return;
+    }
     if (view.actionById('playHidden') != null && _canSelect) {
       await _cardMenu(card);
       return;
@@ -378,6 +382,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
   List<ActionView> get _buttons => [
     for (final a in view.actions)
       if (!a.id.startsWith('difficulty_') &&
+          !a.id.startsWith('play_') &&
           a.id != 'bot_step' &&
           (widget.isWild == null ||
               selected.length != 1 ||
@@ -388,36 +393,45 @@ class _DefaultGameViewState extends State<DefaultGameView> {
         a,
   ];
 
-  Widget _info() {
-    if (!widget.showEventLog) return Text(view.info);
-    final lines = view.info.split('\n');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(lines.first, textAlign: TextAlign.center),
-        if (lines.length > 1)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 1; i < lines.length; i++)
-                    Text(
-                      lines[i],
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: i == lines.length - 1
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
-                ],
-              ),
+  Widget _info() => Text(
+    widget.showEventLog ? view.info.split('\n').first : view.info,
+    textAlign: TextAlign.center,
+  );
+
+  bool get _hasDeckMenu =>
+      view.actions.any((a) => ['shuffle', 'deal', 'collect'].contains(a.id));
+
+  bool _redundant(ActionView a, List<String> cards) =>
+      (a.id == widget.drawActionId &&
+          view.gameData['drawCount'] != 0 &&
+          !a.label.toLowerCase().contains('pass')) ||
+      (a.id == 'play' && selected.isEmpty && cards.any(_canSwipe)) ||
+      (a.id == 'playHidden' && selected.isEmpty) ||
+      (a.id.startsWith('give:') &&
+          selected.isEmpty &&
+          view.actionById('playHidden') != null) ||
+      ['take', 'flip', 'shuffle', 'deal', 'collect'].contains(a.id);
+
+  Widget _gestureHint(List<String> cards) {
+    final hints = <String>[
+      if (cards.any(_canSwipe))
+        'Swipe up or hold and drag a card to the table.',
+      if (view.actionById(widget.drawActionId) != null) 'Tap the deck to draw.',
+      if (view.actionById('playHidden') != null) 'Tap a card for options.',
+      if (_hasDeckMenu) 'Hold the deck or tap ⋯ for deck actions.',
+      if (view.actionById('take') != null || view.actionById('flip') != null)
+        'Tap the top table card for options.',
+    ];
+    return hints.isEmpty
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Text(
+              hints.join('  '),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
-          ),
-      ],
-    );
+          );
   }
 
   Widget _difficulty() {
@@ -452,6 +466,8 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     assetFor: widget.assetFor,
     labelFor: widget.labelFor,
     showNames: widget.showCardNames,
+    scroll: true,
+    lastAnchor: widget.showDiscardTop ? null : 'discard',
     onToggleCard:
         view.actionById('take') != null || view.actionById('flip') != null
         ? (id) {
@@ -469,8 +485,25 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final deckWidget = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          drawId == 'hit' ? context.l10n.drawPileHit : context.l10n.drawPile,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                drawId == 'hit'
+                    ? context.l10n.drawPileHit
+                    : context.l10n.drawPile,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            if (_hasDeckMenu)
+              IconButton(
+                tooltip: 'Deck actions',
+                visualDensity: VisualDensity.compact,
+                onPressed: _deckMenu,
+                icon: const Icon(Icons.more_horiz, size: 19),
+              ),
+          ],
         ),
         const SizedBox(height: 4),
         ActivityAnchor(
@@ -529,33 +562,45 @@ class _DefaultGameViewState extends State<DefaultGameView> {
         ActivityAnchor(
           name: 'table',
           assetFor: widget.assetFor ?? (id) => 'assets/cards/standard/$id.svg',
-          child: widget.showDiscardTop
-              ? AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 350),
-                  transitionBuilder: (child, animation) => ScaleTransition(
-                    scale: animation,
-                    child: FadeTransition(opacity: animation, child: child),
-                  ),
-                  child: KeyedSubtree(
-                    key: ValueKey(view.table.lastOrNull),
-                    child: table,
-                  ),
-                )
-              : table,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 112, minWidth: 80),
+            child: widget.showDiscardTop
+                ? AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 350),
+                    transitionBuilder: (child, animation) => ScaleTransition(
+                      scale: animation,
+                      child: FadeTransition(opacity: animation, child: child),
+                    ),
+                    child: KeyedSubtree(
+                      key: ValueKey(view.table.lastOrNull),
+                      child: table,
+                    ),
+                  )
+                : Center(child: table),
+          ),
         ),
       ],
     );
-    if (!showDeck) return tableWidget;
-    if (widget.showDiscardTop) {
-      return Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 24,
-        runSpacing: 12,
-        children: [deckWidget, tableWidget],
-      );
-    }
-    return Column(
-      children: [deckWidget, const SizedBox(height: 12), tableWidget],
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: !showDeck
+            ? tableWidget
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Flexible(flex: 2, child: deckWidget),
+                  const SizedBox(width: 8),
+                  Expanded(flex: 3, child: tableWidget),
+                ],
+              ),
+      ),
     );
   }
 
@@ -576,11 +621,15 @@ class _DefaultGameViewState extends State<DefaultGameView> {
               icon: const Icon(Icons.help_outline),
             ),
           ),
-        Text(
-          view.status,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        if (!ActivityAnchor.hasHeader(context) ||
+            view.gameData['compactTableStatus'] != true)
+          Text(
+            view.status,
+            textAlign: TextAlign.center,
+            style: ActivityAnchor.hasHeader(context)
+                ? Theme.of(context).textTheme.bodyMedium
+                : Theme.of(context).textTheme.titleLarge,
+          ),
         if (_playing && view.gameData['botThinking'] == true)
           const Padding(
             padding: EdgeInsets.all(8),
@@ -592,8 +641,11 @@ class _DefaultGameViewState extends State<DefaultGameView> {
               ),
             ),
           ),
-        const SizedBox(height: 8),
-        _info(),
+        if (!ActivityAnchor.hasHeader(context) ||
+            view.gameData['compactTableStatus'] != true) ...[
+          const SizedBox(height: 8),
+          _info(),
+        ],
         PrivateInfo(text: view.privateText, assetPath: view.privateCard),
         const SizedBox(height: 12),
         PlayerList(players: view.players, you: view.you),
@@ -622,27 +674,12 @@ class _DefaultGameViewState extends State<DefaultGameView> {
             onSwipePlay: (id) => _swipe(id, version),
           ),
         ),
-        if (_playing && cards.isNotEmpty && cards.any(_canSwipe))
-          Text(context.l10n.swipeCard, textAlign: TextAlign.center),
-        if (view.actionById('playHidden') != null)
-          const Text(
-            'Tap a card for options · Swipe up to play face up',
-            textAlign: TextAlign.center,
-          ),
+        if (_playing) _gestureHint(cards),
         if (selected.isNotEmpty)
           Text(context.l10n.cardsSelected(selected.length)),
-        const SizedBox(height: 12),
-        if (_playing &&
-            _buttons.any(
-              (a) =>
-                  a.id == widget.drawActionId ||
-                  a.id == 'play' ||
-                  a.id == 'playHidden' ||
-                  a.id == 'take' ||
-                  a.id == 'flip',
-            ))
+        if (_playing && _buttons.any((a) => _redundant(a, cards)))
           Align(
-            alignment: Alignment.centerRight,
+            alignment: Alignment.center,
             child: TextButton.icon(
               onPressed: () =>
                   setState(() => _showGestureButtons = !_showGestureButtons),
@@ -651,34 +688,22 @@ class _DefaultGameViewState extends State<DefaultGameView> {
               ),
               label: Text(
                 _showGestureButtons
-                    ? 'Hide gesture buttons'
-                    : 'Show gesture buttons',
+                    ? 'Hide action buttons'
+                    : 'Show action buttons',
               ),
             ),
           ),
         ActionButtons(
           actions: _showGestureButtons
               ? _buttons
-              : _buttons
-                    .where(
-                      (a) =>
-                          a.id != widget.drawActionId &&
-                          (a.id != 'play' ||
-                              selected.isNotEmpty ||
-                              !cards.any(_canSwipe)) &&
-                          (a.id != 'playHidden' || selected.isNotEmpty) &&
-                          a.id != 'take' &&
-                          a.id != 'flip',
-                    )
-                    .toList(),
+              : _buttons.where((a) => !_redundant(a, cards)).toList(),
           hasSelection: selected.isNotEmpty,
           waiting: _playing && view.actions.isEmpty,
           onAction: (action) {
             _perform(action);
           },
         ),
-        const SizedBox(height: 12),
-        _difficulty(),
+        if (!ActivityAnchor.hasHeader(context)) _difficulty(),
       ],
     );
   }

@@ -1,4 +1,5 @@
 // Presentation only: never advance the game or infer hidden cards.
+import { rememberPlayOrigin, consumePlayOrigin } from './table_activity.js';
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const $ = id => document.getElementById(id);
 const cardGames = new Set(['freePlay', 'president', 'blackjack', 'uno', 'explodingKittens']);
@@ -33,32 +34,43 @@ export function addedCards(before, after) {
 
 // Pointer gestures preserve the existing tap and keyboard actions. A rerender
 // removes the old node, so a gesture cannot accidentally use a newer version.
+export function dropPlays(start, end, target, elapsed) {
+  const dx = Math.abs(end.x - start.x), dy = start.y - end.y;
+  const hit = target && end.x >= target.left - 24 && end.x <= target.right + 24 &&
+    end.y >= target.top - 24 && end.y <= target.bottom + 24 && Math.hypot(dx, dy) > 12;
+  return !!hit || (dy > dx * .65 && (dy >= 70 || (dy > 20 && dy / Math.max(1, elapsed) > .7)));
+}
 export function bindSwipe(el, play) {
   el.classList.add('swipe-card');
   let drag = null, suppressClick = false;
-  const reset = () => { drag = null; el.style.translate = ''; el.style.opacity = ''; };
+  const reset = () => { drag?.ghost?.remove(); drag = null; el.style.opacity = ''; };
   el.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     suppressClick = false;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: performance.now() };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: performance.now(), rect: el.getBoundingClientRect() };
     el.setPointerCapture?.(e.pointerId);
   });
   el.addEventListener('pointermove', e => {
     if (drag?.id !== e.pointerId) return;
-    const dy = Math.min(0, e.clientY - drag.y);
-    if (!reduced() && dy < -8) {
-      el.style.translate = `0 ${Math.max(-180, dy)}px`;
-      el.style.opacity = String(1 - Math.min(.3, -dy / 240));
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.ghost && Math.hypot(dx,dy) > 8) {
+      const ghost = el.cloneNode(true); ghost.removeAttribute('id'); ghost.classList.add('drag-card');
+      ghost.setAttribute('aria-hidden','true'); ghost.tabIndex = -1;
+      Object.assign(ghost.style, {left:`${drag.rect.left}px`,top:`${drag.rect.top}px`,width:`${drag.rect.width}px`,height:`${drag.rect.height}px`});
+      document.body.append(ghost); drag.ghost = ghost; el.style.opacity = '.18';
     }
+    if (drag.ghost) drag.ghost.style.transform = `translate(${dx}px, ${dy}px)`;
   });
   el.addEventListener('pointerup', e => {
     if (drag?.id !== e.pointerId) return;
-    const dy = drag.y - e.clientY, dx = Math.abs(e.clientX - drag.x);
-    const elapsed = Math.max(1, performance.now() - drag.time);
-    const swiped = dy > dx && (dy >= 70 || (dy > 20 && dy / elapsed > .7));
-    suppressClick = swiped || Math.abs(dy) > 15 || dx > 15;
+    const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+    const start = {x:drag.x,y:drag.y}, end={x:e.clientX,y:e.clientY};
+    const target = $('table')?.getBoundingClientRect();
+    const swiped = dropPlays(start, end, target, performance.now()-drag.time);
+    const origin = {x:drag.rect.left+drag.rect.width/2+dx,y:drag.rect.top+drag.rect.height/2+dy};
+    suppressClick = swiped || Math.hypot(dx,dy)>12;
     reset();
-    if (swiped && el.isConnected) play();
+    if (swiped && el.isConnected) { rememberPlayOrigin(origin); play(); }
   });
   el.addEventListener('pointercancel', reset);
   el.addEventListener('lostpointercapture', reset);
@@ -84,7 +96,8 @@ export function chooseColour(choices, cards, onAction, t) {
     button.onclick = () => { closeColour(); onAction({ id: choice.id, cards }); };
     content.append(button);
   }
-  $('swipeColourClose').onclick = () => closeColour();
+  $('swipeColourClose').onclick = () => { closeColour(); consumePlayOrigin(); };
+  dialog.oncancel = () => consumePlayOrigin();
   if (typeof dialog.showModal === 'function') dialog.showModal();
   else dialog.setAttribute('open', '');
 }
@@ -97,7 +110,7 @@ export function renderDeck(state, busy, onAction, t) {
   const box = $('drawSection'), button = $('drawDeck');
   const drawId = state?.gameType === 'blackjack' ? 'hit' : 'draw';
   const action = state?.phase === 'playing' ? actionById(state, drawId) : null;
-  const show = state && cardGames.has(state.gameType) && state.phase !== 'lobby' && (action || ['uno', 'explodingKittens'].includes(state.gameType));
+  const show = state && cardGames.has(state.gameType) && state.phase !== 'lobby' && (action || Number.isInteger(state.gameData?.drawCount) || ['uno', 'explodingKittens'].includes(state.gameType));
   box.hidden = !show;
   if (!show) return;
   const label = t(drawId === 'hit' ? 'drawPileHit' : 'drawPile');

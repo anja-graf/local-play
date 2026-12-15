@@ -119,7 +119,14 @@ class FreePlay extends StandardCardGame {
         'deal': 'Dealt cards',
         'collect': 'Collected cards',
       };
-      announce(playerId, id, labels[id] ?? 'Updated table');
+      announce(
+        playerId,
+        id,
+        labels[id] ?? 'Updated table',
+        publicCards: id == 'flip' && _pile.isNotEmpty && _pile.last.faceUp
+            ? [_pile.last.id]
+            : const [],
+      );
     }
   }
 

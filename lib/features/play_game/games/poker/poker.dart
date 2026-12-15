@@ -41,6 +41,7 @@ class Poker extends TableGame {
   final _board = <String>[];
   final _deck = <String>[];
   final _resultHands = <String, String>{};
+  final _bestCards = <String, List<String>>{};
   Map<String, int> _payouts = {};
   Map<String, int> _refunds = {};
   List<Map<String, dynamic>> _settledPots = [];
@@ -103,12 +104,14 @@ class Poker extends TableGame {
     }
     final previousBigBlind = _bb;
     _hand++;
+    announce('', 'nextHand', 'Hand $_hand');
     _epoch++;
     _handOver = false;
     _showdown = false;
     _stage = 0;
     _result = '';
     _resultHands.clear();
+    _bestCards.clear();
     _payouts = {};
     _refunds = {};
     _settledPots = [];
@@ -210,6 +213,7 @@ class Poker extends TableGame {
     }
     require(playerId == _turn && _able.contains(playerId), 'Not your turn');
     final id = playerId;
+    final stackBefore = _stacks[id]!;
     final call = _toCall(id);
     final target = action.id.startsWith('raise:')
         ? int.tryParse(action.id.substring(6))
@@ -246,6 +250,20 @@ class Poker extends TableGame {
     } else {
       throw const RuleError('Unknown poker action');
     }
+    final paid = stackBefore - _stacks[id]!;
+    final label = switch (action.id) {
+      'fold' => 'Folded',
+      'check' => 'Checked',
+      'call' => 'Called $paid',
+      'allIn' => 'All-in $paid',
+      _ => 'Raised to $target',
+    };
+    announce(
+      id,
+      paid > 0 ? 'chips' : 'notice',
+      label,
+      count: paid > 0 ? paid : 1,
+    );
     _actedAt[id] = _bet;
     _pending.remove(id);
     _advance(_seat(id));
@@ -299,7 +317,13 @@ class Poker extends TableGame {
       scores[id] = showdown
           ? PokerHandEvaluator.best([..._hands[id]!, ..._board])
           : 0;
-      if (showdown) _resultHands[id] = PokerHandEvaluator.label(scores[id]!);
+      if (showdown) {
+        _resultHands[id] = PokerHandEvaluator.label(scores[id]!);
+        _bestCards[id] = PokerHandEvaluator.bestCards([
+          ..._hands[id]!,
+          ..._board,
+        ]);
+      }
     }
     final order = [
       for (var i = 1; i <= players.length; i++)
@@ -316,6 +340,14 @@ class Poker extends TableGame {
     _settledPots = settlement.pots;
     for (final entry in [..._payouts.entries, ..._refunds.entries]) {
       _stacks[entry.key] = _stacks[entry.key]! + entry.value;
+    }
+    for (final entry in _payouts.entries) {
+      announce(
+        entry.key,
+        'payout',
+        'Won ${entry.value} chips',
+        count: entry.value,
+      );
     }
     _result = _payouts.entries
         .map((e) => '${nameOf(e.key)} wins ${e.value}')
@@ -397,6 +429,7 @@ class Poker extends TableGame {
           PlayerView.fromPlayer(
             p,
             turn: _turn == p.id,
+            count: _hands[p.id]?.length ?? 0,
             note:
                 '${_stacks[p.id]} chips'
                 '${p.id == _id(_dealer) ? ' · D' : ''}'
@@ -435,6 +468,9 @@ class Poker extends TableGame {
         'payouts': Map<String, int>.of(_payouts),
         'refunds': Map<String, int>.of(_refunds),
         'resultHands': Map<String, String>.of(_resultHands),
+        'bestCards': {
+          for (final e in _bestCards.entries) e.key: List<String>.of(e.value),
+        },
         'revealedHands': _showdown
             ? {for (final id in _live) id: List<String>.of(_hands[id]!)}
             : <String, List<String>>{},

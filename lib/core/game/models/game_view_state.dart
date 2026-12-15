@@ -87,7 +87,11 @@ class GameViewState {
        actions = List.unmodifiable(actions);
 
   /// The session, not the game, owns the globally increasing wire version.
-  GameViewState withVersion(int value) => GameViewState(
+  GameViewState withVersion(
+    int value, {
+    List<Map<String, dynamic>>? activity,
+    int? activityRound,
+  }) => GameViewState(
     gameType: gameType,
     phase: phase,
     title: title,
@@ -102,7 +106,9 @@ class GameViewState {
     privateCard: privateCard,
     players: players,
     actions: actions,
-    gameData: gameData,
+    gameData: activity == null
+        ? gameData
+        : {...gameData, 'activity': activity, 'activityRound': activityRound},
   );
 
   Map<String, dynamic> toJson() => {

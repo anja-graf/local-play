@@ -31,14 +31,14 @@ class ClientApi {
   }
 }
 const noop = () => {};
-const context = vm.createContext({ console, Date, document: {createElement: element},
+const context = vm.createContext({ console, Date, document: {createElement: element, getElementById: () => null},
   sessionStorage: {getItem: k => storage.get(k), setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
   $, text:(id,v)=>{$(id).textContent=v},show:(id,v)=>{$(id).hidden=!v},
   ClientApi, Poller: class {constructor(callback){poll=callback;}start(){}},
   initSettings:noop,t:k=>k,currentLanguage:()=> 'en',initProfile:()=>({joinPayload:()=>({})}),avatarSymbol:v=>v,
-  createGameAnimations:()=>({clear:noop,update:noop}),renderDeck:noop,closeColour:noop,captureAction:noop,flyAccepted:noop,
+  createGameAnimations:()=>({clear:noop,update:noop}),createTableActivity:()=>({clear:noop,update:noop}),renderDeck:noop,closeColour:noop,captureAction:noop,flyAccepted:noop,
   clearGameWidgets:noop,renderPlayers:noop,
-  createDefaultView:noop,createWerewolfView:noop,createUnoView:noop,createLudoView:noop,createExplodingKittensView:noop });
+  createDefaultView:noop,createWerewolfView:noop,createUnoView:noop,createLudoView:noop,createExplodingKittensView:noop,createPokerView:noop });
 vm.runInContext(source, context);
 await poll();
 assert.equal($('joinSection').hidden, true);

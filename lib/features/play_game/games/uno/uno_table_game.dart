@@ -187,6 +187,7 @@ class UnoTableGame extends TableGame {
       return;
     }
 
+    final beforeCount = _game.players[index].hand.length;
     switch (action.id) {
       case 'call_uno':
         require(action.cards.isEmpty, 'No card selection expected');
@@ -225,6 +226,27 @@ class UnoTableGame extends TableGame {
         break;
     }
 
+    if (action.id == 'draw') {
+      final count = _game.players[index].hand.length - beforeCount;
+      announce(
+        playerId,
+        count > 0 ? 'draw' : 'pass',
+        count > 0 ? 'Drew $count card(s)' : 'Passed',
+        count: count > 0 ? count : 1,
+      );
+    } else if (action.id == 'play' || action.id.startsWith('play_')) {
+      announce(playerId, 'play', 'Played a card', publicCards: action.cards);
+    } else {
+      announce(
+        playerId,
+        'notice',
+        action.id == 'call_uno'
+            ? 'UNO!'
+            : action.id == 'catch_uno'
+            ? 'Caught UNO!'
+            : 'UNO penalty',
+      );
+    }
     _record();
   }
 
@@ -297,7 +319,15 @@ class UnoTableGame extends TableGame {
     final playable = hand.where(_game.canPlay).toList();
 
     if (playable.isEmpty) {
+      final before = hand.length;
       _game.drawCard();
+      final count = _game.players[index].hand.length - before;
+      announce(
+        players[index].id,
+        count > 0 ? 'draw' : 'pass',
+        count > 0 ? 'Drew $count card(s)' : 'Passed',
+        count: count > 0 ? count : 1,
+      );
       _record();
       return;
     }
@@ -314,11 +344,18 @@ class UnoTableGame extends TableGame {
     }
 
     _game.playCard(card, chosenColor: chosen);
+    announce(
+      players[index].id,
+      'play',
+      'Played a card',
+      publicCards: [card.id],
+    );
     _record();
 
     // Bots never forget to call UNO.
     if (!finished && _game.unoPlayerIndex == index && !_game.unoCalled) {
       _game.callUno(index);
+      announce(players[index].id, 'notice', 'UNO!');
       _record();
     }
   }

@@ -10,6 +10,7 @@ import '../lobby/widgets/invite_players_sheet.dart';
 import '../lobby/widgets/reconnection_requests_button.dart';
 import 'game_registry.dart';
 import 'widgets/game_animation.dart';
+import 'widgets/table_activity_layer.dart';
 
 class GamePage extends StatefulWidget {
   final GameSession session;
@@ -135,29 +136,34 @@ class _GamePageState extends State<GamePage> {
           emoji: isUno
               ? (notice['emoji'] as String? ?? '🏁')
               : (won ? '🏆' : '🏁'),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (error != null) ...[
-                Text(
-                  error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+          child: TableActivityLayer(
+            view: current,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (error != null) ...[
+                  Text(
+                    error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                GameRegistry.buildView(
+                  type: current.gameType,
+                  view: current,
+                  onAction: (action) => perform(action, current.version),
                 ),
-                const SizedBox(height: 12),
+                if (finished) ...[
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _returnToLobby,
+                    child: Text(context.l10n.lobbyTitle),
+                  ),
+                ],
               ],
-              GameRegistry.buildView(
-                type: current.gameType,
-                view: current,
-                onAction: (action) => perform(action, current.version),
-              ),
-              if (finished) ...[
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: _returnToLobby,
-                  child: Text(context.l10n.lobbyTitle),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

@@ -4,12 +4,32 @@ import 'models/game_type.dart';
 import 'models/table_player.dart';
 import 'models/table_action.dart';
 import 'models/game_view_state.dart';
+import 'models/table_activity.dart';
 
 abstract class TableGame {
   final List<TablePlayer> players;
   final Random random;
   TableGame(List<TablePlayer> players, this.random)
     : players = List.unmodifiable(players);
+  final activity = TableActivity();
+
+  /// Only call after a successful, publicly observable action.
+  void announce(
+    String actor,
+    String kind,
+    String label, {
+    int count = 1,
+    String? target,
+    List<String> publicCards = const [],
+  }) => activity.add(
+    actor,
+    kind,
+    label,
+    count: count,
+    target: target,
+    publicCards: publicCards,
+  );
+
   GameType get type;
   String get title;
   bool get finished;

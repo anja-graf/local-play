@@ -2,6 +2,7 @@ import { initSettings, t, currentLanguage } from './settings.js';
 import { initProfile, avatarSymbol } from './profile.js';
 import { createGameAnimations, renderDeck, closeColour, captureAction, flyAccepted } from './animations.js';
 import { ClientApi, Poller } from './networking.js';
+import { createTableActivity, chooseTableAction } from './table_activity.js';
 import { $, text, show, clearGameWidgets, renderPlayers } from './widgets.js';
 import { createDefaultView } from './games/default_game.js';
 import { createWerewolfView } from './games/werewolf.js';
@@ -13,6 +14,7 @@ import { createPokerView } from './games/poker.js';
 const api = new ClientApi();
 const profile = initProfile();
 const animations = createGameAnimations();
+const tableActivity = createTableActivity();
 const gameViews = {
   freePlay: createDefaultView,
   president: createDefaultView,
@@ -155,6 +157,7 @@ function reset() {
   roomStarted = false; recoveryPlayers = []; setRecoveryRequest(''); recoveryNotice = ''; nextDiscovery = 0;
   state = null;
   animations.clear();
+  tableActivity.clear();
   activeView?.reset();
   activeView = null;
   activeType = null;
@@ -166,7 +169,10 @@ function reset() {
 
 function acceptState(next) {
   if (!state || next.version >= state.version) {
-    if (!state || next.version !== state.version) closeColour();
+    if (!state || next.version !== state.version) {
+      closeColour();
+      document.getElementById('tableActionMenu')?.remove();
+    }
     state = next;
   }
 }
@@ -178,6 +184,7 @@ function render() {
   show('gameSection', !!state);
   if (!state) {
     animations.update(null);
+    tableActivity.update(null);
     renderDeck(null, busy, () => {}, t);
     show('botSpinner', false);
     return;
@@ -195,6 +202,7 @@ function render() {
     clearGameWidgets();
     renderPlayers(state.players, state.you);
     animations.update(state);
+    tableActivity.update(state);
     renderDeck(state, busy, () => {}, t);
     return;
   }
@@ -207,8 +215,14 @@ function render() {
   const onAction = action => perform(action, displayedVersion);
   activeView.render(state, { busy, rerender: render, onAction });
   renderDeck(state, busy, onAction, t);
+  const deckOptions = state.actions.filter(a => ['shuffle','deal','collect'].includes(a.id));
+  $('drawDeck').oncontextmenu = !busy && deckOptions.length ? e => {
+    e.preventDefault();
+    chooseTableAction('Draw pile', deckOptions, id => onAction({ id, cards: [] }));
+  } : null;
   if (!$('drawSection').hidden) show('cardSection', true);
   animations.update(state);
+  tableActivity.update(state);
 }
 
 async function poll() {
@@ -230,7 +244,7 @@ async function poll() {
 
 async function perform(action, version) {
   if (busy || !state || state.version !== version) return;
-  const flight = captureAction(action);
+  const flight = Array.isArray(state.gameData?.activity) ? [] : captureAction(action);
   let accepted = false;
   busy = true;
   operation++;

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/game/game_model.dart';
 import '../../widgets/playing_card.dart';
 import '../../widgets/player_list.dart';
+import '../../widgets/table_activity_layer.dart';
 
 class PokerView extends StatefulWidget {
   const PokerView({super.key, required this.view, required this.onAction});
@@ -20,13 +21,18 @@ class _PokerViewState extends State<PokerView> {
     if (oldWidget.view.version != widget.view.version) _target = null;
   }
 
-  Widget _card(String id, {double width = 54, double height = 76}) =>
-      PlayingCard(
-        assetPath: 'assets/cards/standard/$id.svg',
-        label: id.replaceAll('_', ' '),
-        width: width,
-        height: height,
-      );
+  Widget _card(
+    String id, {
+    double width = 54,
+    double height = 76,
+    bool highlight = false,
+  }) => PlayingCard(
+    selected: highlight,
+    assetPath: 'assets/cards/standard/$id.svg',
+    label: id.replaceAll('_', ' '),
+    width: width,
+    height: height,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +54,14 @@ class _PokerViewState extends State<PokerView> {
       data['resultHands'] as Map? ?? {},
     );
     final pots = data['pots'] as List? ?? const [];
+    final bestCards = Map<String, dynamic>.from(
+      data['bestCards'] as Map? ?? {},
+    );
+    final winningCards = <String>{
+      for (final id in payouts.keys)
+        for (final card in (bestCards[id] as List? ?? const []))
+          if (card is String) card,
+    };
     final handOver = data['handOver'] == true;
     final canRaise = view.actions.any((a) => a.id == 'raise');
     final betLabel = data['betLabel'] as String? ?? 'Raise';
@@ -84,9 +98,12 @@ class _PokerViewState extends State<PokerView> {
                   '${data['street'] ?? ''}',
                   style: theme.textTheme.labelLarge,
                 ),
-                Text(
-                  'Pot: ${data['pot'] ?? 0} chips',
-                  style: theme.textTheme.headlineSmall,
+                ActivityAnchor(
+                  name: 'pot',
+                  child: Text(
+                    'Pot: ${data['pot'] ?? 0} chips',
+                    style: theme.textTheme.headlineSmall,
+                  ),
                 ),
                 if (pots.length > 1)
                   Text(
@@ -103,7 +120,10 @@ class _PokerViewState extends State<PokerView> {
                     children: [
                       for (var i = 0; i < 5; i++)
                         if (i < view.table.length)
-                          _card(view.table[i])
+                          _card(
+                            view.table[i],
+                            highlight: winningCards.contains(view.table[i]),
+                          )
                         else
                           Container(
                             width: 64,
@@ -137,7 +157,33 @@ class _PokerViewState extends State<PokerView> {
         if (handOver) ...[
           const SizedBox(height: 8),
           for (final e in payouts.entries)
-            Text('${name(e.key)} wins ${e.value} chips'),
+            Card(
+              color: theme.colorScheme.primaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  children: [
+                    Text(
+                      '${name(e.key)} wins ${e.value} chips',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    if (resultHands[e.key] != null)
+                      Text('${resultHands[e.key]}'),
+                    if (bestCards[e.key] is List)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          children: [
+                            for (final id
+                                in (bestCards[e.key] as List).cast<String>())
+                              _card(id, highlight: true),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           for (final e in refunds.entries)
             Text('${name(e.key)}: ${e.value} uncalled chips returned'),
           for (final e in shown.entries)
@@ -165,11 +211,22 @@ class _PokerViewState extends State<PokerView> {
           style: theme.textTheme.titleMedium,
         ),
         if (view.hand.isNotEmpty)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (final id in view.hand) _card(id, width: 70, height: 99),
-            ],
+          ActivityAnchor(
+            name: 'hand',
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final id in view.hand)
+                  _card(
+                    id,
+                    width: 70,
+                    height: 99,
+                    highlight:
+                        winningCards.contains(id) &&
+                        payouts.containsKey(view.you),
+                  ),
+              ],
+            ),
           ),
         if (view.privateText.isNotEmpty)
           Text(view.privateText, textAlign: TextAlign.center),

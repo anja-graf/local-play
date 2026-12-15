@@ -62,7 +62,33 @@ class ExplodingKittensTableGame extends TableGame {
   bool get hasAutomaticStep => _game.botToAct != null;
 
   @override
-  void automaticStep() => _game.botStep();
+  void automaticStep() {
+    final actor = _game.botToAct;
+    if (actor == null) return;
+    final before = _game.handOf(actor).length;
+    final discard = _game.discardTop;
+    _game.botStep();
+    _announceMove(actor, before, discard);
+  }
+
+  void _announceMove(int actor, int before, String discard, [String? action]) {
+    final delta = _game.handOf(actor).length - before;
+    final top = _game.discardTop;
+    final id = players[actor].id;
+    if (action == 'give') {
+      announce(id, 'give', 'Gave a card');
+    } else if (top.isNotEmpty && top != discard) {
+      announce(id, 'play', 'Played a card', publicCards: [top]);
+    } else if (delta > 0 || action == 'draw') {
+      announce(id, 'draw', 'Drew a card', count: delta > 0 ? delta : 1);
+    } else if (action == 'pass') {
+      announce(id, 'pass', 'Passed');
+    } else {
+      // A target, a reinsert position and a seen future card are not public
+      // payloads. Do not copy the raw action or the player's hand here.
+      announce(id, 'notice', 'Action completed');
+    }
+  }
 
   @override
   void apply(String playerId, TableAction action) {
@@ -70,7 +96,10 @@ class ExplodingKittensTableGame extends TableGame {
 
     require(!players[index].bot, 'Human players cannot control bots.');
 
+    final before = _game.handOf(index).length;
+    final discard = _game.discardTop;
     _game.apply(index, action);
+    _announceMove(index, before, discard, action.id);
   }
 
   List<ActionView> _actions(int i) {

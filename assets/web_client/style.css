@@ -312,3 +312,28 @@ select { padding: .5em; border: 1px solid var(--border); border-radius: 9px; max
   #confetti { display:none; }
   .deck-card:not(:disabled) { outline:2px solid var(--accent); }
 }
+
+/* Shared game activity and gestures. No input-blocking animation overlays. */
+.table-activity { position: sticky; top: 0; z-index: 3; background: var(--surface, #f8f0e2); color: var(--ink, #273b36); padding: 8px; border-radius: 14px; box-shadow: 0 2px 9px #0002; margin-bottom: 12px; }
+.activity-turn { padding: 9px; text-align: center; border: 1px solid currentColor; border-radius: 12px; font-size: 1.1rem; font-weight: 750; }
+.activity-turn.ready { background: #d3ead5; color: #1c462c; border-color: #42865b; }
+.activity-players { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; padding: 2px; }
+.activity-player { flex: 0 0 108px; min-width: 0; border: 1px solid #87978b; border-radius: 11px; text-align: center; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.activity-player.current { background: #d3ead5; color: #1c462c; border: 2px solid #42865b; }
+.activity-player strong,.activity-player small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-avatar { font-size: 1.1rem; }
+.activity-last { font-weight: 700; }
+.activity-line { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.activity-center { flex: 1; text-align: center; font-weight: 600; }
+.activity-history-toggle { padding: 4px 8px; font-size: .8rem; }
+.activity-history { max-height: 120px; overflow-y: auto; text-align: left; font-size: .85rem; margin: 6px 0; }
+.table-flight { position: fixed; z-index: 9999; pointer-events: none; width: 48px; height: 56px; display: grid; place-items: center; background: #30443c; color: white; font-size: 23px; border: 2px solid #fff; border-radius: 8px; box-shadow: 0 4px 12px #0005; overflow: hidden; }
+.table-flight img { width: 100%; height: 100%; object-fit: contain; }
+.table-flight.chip-flight { border-radius: 50%; width: 48px; height: 48px; background: #d5a223; font-size: 14px; }
+.table-action-menu { padding: 16px; max-width: min(90vw, 360px); max-height: 80vh; border: 0; border-radius: 18px; }
+.table-action-menu button { display: block; width: 100%; margin: 6px 0; }
+.table-action-menu::backdrop { background: #0007; }
+.poker-winning-card { outline: 3px solid #d5a223; outline-offset: -2px; border-radius: 8px; }
+.poker-winning-result { background: #d3ead5; color: #1c462c; border-radius: 12px; padding: 9px; font-weight: 700; }
+@media (max-height: 520px) { .table-activity { position: static; } }
+@media (prefers-color-scheme: dark) { .table-activity { background: var(--surface, #202d29); color: var(--ink, #f8f0e2); } }

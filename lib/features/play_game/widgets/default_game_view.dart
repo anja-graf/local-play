@@ -8,6 +8,7 @@ import 'game_animation.dart';
 import 'player_list.dart';
 import 'playing_card.dart';
 import 'private_info.dart';
+import 'table_activity_layer.dart';
 
 /// Configurable card-table UI. Game-specific views supply card art and rules;
 /// the host remains responsible for validating actions and advancing bots.
@@ -63,6 +64,7 @@ class DefaultGameView extends StatefulWidget {
 
 class _DefaultGameViewState extends State<DefaultGameView> {
   final selected = <String>{};
+  bool _showGestureButtons = true;
   GameViewState get view => widget.view;
   bool get _playing => view.phase == GamePhase.playing;
   bool get _canSelect => _playing && view.actions.any((a) => a.selection);
@@ -194,7 +196,121 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     return _perform(action, cards);
   }
 
+  Future<void> _cardMenu(String card) async {
+    final version = view.version;
+    final options = view.actions
+        .where(
+          (a) =>
+              a.selection &&
+              (a.id == 'play' ||
+                  a.id == 'playHidden' ||
+                  a.id.startsWith('give:')),
+        )
+        .toList();
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(_label(card)),
+                subtitle: const Text('Card actions'),
+              ),
+              for (final action in options)
+                ListTile(
+                  leading: Icon(
+                    action.id == 'playHidden'
+                        ? Icons.visibility_off
+                        : action.id.startsWith('give:')
+                        ? Icons.person_add_alt_1
+                        : Icons.style,
+                  ),
+                  title: Text(action.label),
+                  onTap: () => Navigator.pop(context, action.id),
+                ),
+              ListTile(
+                leading: const Icon(Icons.check_box_outlined),
+                title: Text(
+                  selected.contains(card)
+                      ? context.l10n.deselect
+                      : context.l10n.selectCard,
+                ),
+                onTap: () => Navigator.pop(context, 'select'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || choice == null || version != view.version) return;
+    if (choice == 'select') {
+      _toggle(card);
+    } else {
+      final action = view.actionById(choice);
+      if (action != null) _perform(action, [card]);
+    }
+  }
+
+  Future<void> _deckMenu() async {
+    final version = view.version;
+    final choices = view.actions
+        .where((a) => ['shuffle', 'deal', 'collect'].contains(a.id))
+        .toList();
+    if (choices.isEmpty) return;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final action in choices)
+              ListTile(
+                title: Text(action.label),
+                onTap: () => Navigator.pop(context, action.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null || version != view.version) return;
+    final action = view.actionById(choice);
+    if (action != null) _perform(action);
+  }
+
+  Future<void> _tableMenu() async {
+    final version = view.version;
+    final choices = view.actions
+        .where((a) => a.id == 'take' || a.id == 'flip')
+        .toList();
+    if (choices.isEmpty) return;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final action in choices)
+              ListTile(
+                leading: Icon(action.id == 'flip' ? Icons.flip : Icons.style),
+                title: Text(action.label),
+                onTap: () => Navigator.pop(context, action.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null || version != view.version) return;
+    final action = view.actionById(choice);
+    if (action != null) _perform(action);
+  }
+
   Future<void> _tapCard(String card) async {
+    if (view.actionById('playHidden') != null && _canSelect) {
+      await _cardMenu(card);
+      return;
+    }
     final description = widget.descriptionFor;
     if (description == null) {
       _toggle(card);
@@ -336,6 +452,12 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     assetFor: widget.assetFor,
     labelFor: widget.labelFor,
     showNames: widget.showCardNames,
+    onToggleCard:
+        view.actionById('take') != null || view.actionById('flip') != null
+        ? (id) {
+            if (id == view.table.lastOrNull) _tableMenu();
+          }
+        : null,
   );
 
   Widget _piles() {
@@ -351,37 +473,49 @@ class _DefaultGameViewState extends State<DefaultGameView> {
           drawId == 'hit' ? context.l10n.drawPileHit : context.l10n.drawPile,
         ),
         const SizedBox(height: 4),
-        DeckPile(
-          view: view,
-          onAction: (action) => draw != null && _perform(draw, action.cards),
-          actionId: drawId,
-          back: back == null && widget.deckLabel == null
-              ? null
-              : Container(
-                  width: 72,
-                  height: 102,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Colors.black87,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.white70),
-                  ),
-                  child: back != null
-                      ? Image.asset(
-                          back,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) =>
-                              const Icon(Icons.style, color: Colors.white),
-                        )
-                      : Text(
-                          widget.deckLabel!,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                ),
+        ActivityAnchor(
+          name: 'deck',
+          child: GestureDetector(
+            onLongPress:
+                view.actions.any(
+                  (a) => ['shuffle', 'deal', 'collect'].contains(a.id),
+                )
+                ? _deckMenu
+                : null,
+            child: DeckPile(
+              view: view,
+              onAction: (action) =>
+                  draw != null && _perform(draw, action.cards),
+              actionId: drawId,
+              back: back == null && widget.deckLabel == null
+                  ? null
+                  : Container(
+                      width: 72,
+                      height: 102,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.black87,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.white70),
+                      ),
+                      child: back != null
+                          ? Image.asset(
+                              back,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) =>
+                                  const Icon(Icons.style, color: Colors.white),
+                            )
+                          : Text(
+                              widget.deckLabel!,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                    ),
+            ),
+          ),
         ),
         if (view.gameData['drawCount'] case final int count)
           Text(context.l10n.cardsCount(count)),
@@ -392,20 +526,23 @@ class _DefaultGameViewState extends State<DefaultGameView> {
       children: [
         Text(view.tableLabel, textAlign: TextAlign.center),
         const SizedBox(height: 4),
-        if (widget.showDiscardTop)
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 350),
-            transitionBuilder: (child, animation) => ScaleTransition(
-              scale: animation,
-              child: FadeTransition(opacity: animation, child: child),
-            ),
-            child: KeyedSubtree(
-              key: ValueKey(view.table.lastOrNull),
-              child: table,
-            ),
-          )
-        else
-          table,
+        ActivityAnchor(
+          name: 'table',
+          assetFor: widget.assetFor ?? (id) => 'assets/cards/standard/$id.svg',
+          child: widget.showDiscardTop
+              ? AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  transitionBuilder: (child, animation) => ScaleTransition(
+                    scale: animation,
+                    child: FadeTransition(opacity: animation, child: child),
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey(view.table.lastOrNull),
+                    child: table,
+                  ),
+                )
+              : table,
+        ),
       ],
     );
     if (!showDeck) return tableWidget;
@@ -467,28 +604,73 @@ class _DefaultGameViewState extends State<DefaultGameView> {
           context.l10n.yourHand,
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        CardHand(
-          cards: cards,
-          emptyText: context.l10n.noCards,
-          selected: selected,
-          assetFor: widget.assetFor,
-          labelFor: widget.labelFor,
-          showNames: widget.showCardNames,
-          scroll: widget.scrollHand,
-          animate: true,
-          onToggleCard: _canSelect || widget.descriptionFor != null
-              ? _tapCard
-              : null,
-          canSwipe: _canSwipe,
-          onSwipePlay: (id) => _swipe(id, version),
+        ActivityAnchor(
+          name: 'hand',
+          child: CardHand(
+            cards: cards,
+            emptyText: context.l10n.noCards,
+            selected: selected,
+            assetFor: widget.assetFor,
+            labelFor: widget.labelFor,
+            showNames: widget.showCardNames,
+            scroll: widget.scrollHand,
+            animate: true,
+            onToggleCard: _canSelect || widget.descriptionFor != null
+                ? _tapCard
+                : null,
+            canSwipe: _canSwipe,
+            onSwipePlay: (id) => _swipe(id, version),
+          ),
         ),
         if (_playing && cards.isNotEmpty && cards.any(_canSwipe))
           Text(context.l10n.swipeCard, textAlign: TextAlign.center),
+        if (view.actionById('playHidden') != null)
+          const Text(
+            'Tap a card for options · Swipe up to play face up',
+            textAlign: TextAlign.center,
+          ),
         if (selected.isNotEmpty)
           Text(context.l10n.cardsSelected(selected.length)),
         const SizedBox(height: 12),
+        if (_playing &&
+            _buttons.any(
+              (a) =>
+                  a.id == widget.drawActionId ||
+                  a.id == 'play' ||
+                  a.id == 'playHidden' ||
+                  a.id == 'take' ||
+                  a.id == 'flip',
+            ))
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () =>
+                  setState(() => _showGestureButtons = !_showGestureButtons),
+              icon: Icon(
+                _showGestureButtons ? Icons.expand_less : Icons.expand_more,
+              ),
+              label: Text(
+                _showGestureButtons
+                    ? 'Hide gesture buttons'
+                    : 'Show gesture buttons',
+              ),
+            ),
+          ),
         ActionButtons(
-          actions: _buttons,
+          actions: _showGestureButtons
+              ? _buttons
+              : _buttons
+                    .where(
+                      (a) =>
+                          a.id != widget.drawActionId &&
+                          (a.id != 'play' ||
+                              selected.isNotEmpty ||
+                              !cards.any(_canSwipe)) &&
+                          (a.id != 'playHidden' || selected.isNotEmpty) &&
+                          a.id != 'take' &&
+                          a.id != 'flip',
+                    )
+                    .toList(),
           hasSelection: selected.isNotEmpty,
           waiting: _playing && view.actions.isEmpty,
           onAction: (action) {

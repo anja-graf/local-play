@@ -16,6 +16,16 @@ export function createPokerView() {
       text('tableLabel', `${data.street ?? ''} · Pot: ${data.pot ?? 0} chips`);
       renderCards('table', state.table);
       renderCards('hand', state.hand);
+      const winners = new Set(Object.keys(data.payouts ?? {}));
+      const winning = new Set([...winners].flatMap(id => data.bestCards?.[id] ?? []));
+      if (data.handOver) {
+        [...$('table').children].forEach((node, i) => {
+          if (winning.has(state.table[i])) node.classList.add('poker-winning-card');
+        });
+        [...$('hand').children].forEach((node, i) => {
+          if (winners.has(state.you) && winning.has(state.hand[i])) node.classList.add('poker-winning-card');
+        });
+      }
       const actions = $('actions');
       const box = document.createElement('div');
       box.style.width = '100%';
@@ -45,7 +55,16 @@ export function createPokerView() {
       if (bets.length) line(bets.map(([id,n]) => `${name(id)}: ${n}`).join(' · '));
       if ((data.pots?.length ?? 0) > 1) line(data.pots.map((p,i) => `${i ? `Side ${i}` : 'Main'}: ${p.amount}`).join(' · '));
       if (data.handOver) {
-        for (const [id,n] of Object.entries(data.payouts ?? {})) line(`${name(id)} wins ${n} chips`);
+        for (const [id,n] of Object.entries(data.payouts ?? {})) {
+          const result = line(`${name(id)} wins ${n} chips`);
+          result.className = 'poker-winning-result';
+          if (data.bestCards?.[id]?.length) line(data.resultHands?.[id] ?? 'Winning hand');
+          for (const card of data.bestCards?.[id] ?? []) {
+            const img = document.createElement('img');
+            img.src = '/cards/' + encodeURIComponent(card) + '.svg'; img.alt = card.replaceAll('_',' ');
+            img.width = 42; img.height = 59; img.className = 'poker-winning-card'; result.append(img);
+          }
+        }
         for (const [id,n] of Object.entries(data.refunds ?? {})) line(`${name(id)}: ${n} uncalled chips returned`);
         for (const [id,cards] of Object.entries(data.revealedHands ?? {})) {
           const panel = document.createElement('div');

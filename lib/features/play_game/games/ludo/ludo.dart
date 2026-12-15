@@ -65,22 +65,35 @@ class LudoGame extends TableGame {
     require(action.cards.isEmpty, 'No cards expected');
     require(_actions(i).any((a) => a.id == action.id), 'Action not available');
     if (action.id == 'roll') {
-      _state = _engine.roll(_state, random.nextInt(6) + 1).state;
+      _rollPublic();
     } else {
       final id = int.parse(action.id.substring(5));
-      _state = _engine.move(_state, id).state;
+      _movePublic(id);
     }
     _runBots();
+  }
+
+  void _rollPublic() {
+    final actor = players[_turn].id;
+    final value = random.nextInt(6) + 1;
+    _state = _engine.roll(_state, value).state;
+    announce(actor, 'roll', 'Rolled $value', count: value);
+  }
+
+  void _movePublic(int pieceId) {
+    final actor = players[_turn].id;
+    _state = _engine.move(_state, pieceId).state;
+    announce(actor, 'move', 'Moved piece ${pieceId % 4 + 1}');
   }
 
   void _runBots() {
     while (!finished && players[_turn].bot) {
       if (_canRoll) {
-        _state = _engine.roll(_state, random.nextInt(6) + 1).state;
+        _rollPublic();
       } else if (_canMove && _state.legalMoves.isNotEmpty) {
         final moves = _state.legalMoves;
         final move = moves[random.nextInt(moves.length)];
-        _state = _engine.move(_state, move.pieceId).state;
+        _movePublic(move.pieceId);
       } else {
         throw StateError('Unexpected Ludo bot phase');
       }

@@ -75,9 +75,11 @@ class Blackjack extends StandardCardGame {
     require(_canAct(playerId), 'Your hand is already complete');
     if (action.id == 'hit') {
       draw(playerId);
+      announce(playerId, 'draw', 'Hit');
       if (blackjackScore(handOf(playerId)) >= 21) _stood.add(playerId);
     } else if (action.id == 'stand') {
       _stood.add(playerId);
+      announce(playerId, 'stand', 'Stood');
     } else {
       throw const RuleError('Unknown action');
     }
@@ -87,9 +89,14 @@ class Blackjack extends StandardCardGame {
   void _advance() {
     // Each player has an independent hand. Bots (if any) act automatically.
     for (final p in players.where((p) => p.bot && _canAct(p.id))) {
+      final before = handOf(p.id).length;
       while (blackjackScore(handOf(p.id)) < 17 && deck.isNotEmpty) {
         draw(p.id);
       }
+      final drawn = handOf(p.id).length - before;
+      if (drawn > 0)
+        announce(p.id, 'draw', 'Drew $drawn card(s)', count: drawn);
+      announce(p.id, 'stand', 'Stood');
       _stood.add(p.id);
     }
     if (players.any((p) => _canAct(p.id))) return;

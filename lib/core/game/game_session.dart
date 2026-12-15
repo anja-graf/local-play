@@ -237,6 +237,7 @@ class GameSession {
 
   TableGame? _game;
   int _nextId = 1;
+  int _activityRound = 0;
   int _version = 0;
   int _phaseVersion = 0;
   final Map<String, int> _lastActionVersion = {};
@@ -382,6 +383,7 @@ class GameSession {
       _random,
       initialHandSize: initialHandSize,
     );
+    _activityRound = _version + 1;
     _notify();
     _phaseVersion = _version;
     _lastActionVersion.clear();
@@ -427,7 +429,14 @@ class GameSession {
   GameViewState viewState(String id) {
     require(_humans.containsKey(id), 'Unknown player');
     final game = _game;
-    if (game != null) return game.view(id).withVersion(_version);
+    if (game != null)
+      return game
+          .view(id)
+          .withVersion(
+            _version,
+            activity: game.activity.events,
+            activityRound: _activityRound,
+          );
     return GameViewState(
       gameType: type,
       phase: GamePhase.lobby,

@@ -15,32 +15,39 @@ class PokerHandEvaluator {
   ];
   static const _factor = 759375; // 15^5
 
-  static int best(List<String> cards) {
+  static int best(List<String> cards) => _five(bestCards(cards));
+
+  static List<String> bestCards(List<String> cards) {
     if (cards.length < 5 ||
         cards.length > 7 ||
         cards.toSet().length != cards.length) {
       throw ArgumentError('Expected five to seven distinct cards');
     }
     var result = -1;
+    var combination = <String>[];
     for (var a = 0; a < cards.length - 4; a++) {
       for (var b = a + 1; b < cards.length - 3; b++) {
         for (var c = b + 1; c < cards.length - 2; c++) {
           for (var d = c + 1; d < cards.length - 1; d++) {
             for (var e = d + 1; e < cards.length; e++) {
-              final score = _five([
+              final candidate = [
                 cards[a],
                 cards[b],
                 cards[c],
                 cards[d],
                 cards[e],
-              ]);
-              if (score > result) result = score;
+              ];
+              final score = _five(candidate);
+              if (score > result) {
+                result = score;
+                combination = candidate;
+              }
             }
           }
         }
       }
     }
-    return result;
+    return List.unmodifiable(combination);
   }
 
   static String label(int score) {

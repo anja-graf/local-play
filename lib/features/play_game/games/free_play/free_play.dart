@@ -94,6 +94,33 @@ class FreePlay extends StandardCardGame {
     } else {
       throw const RuleError('Unknown action');
     }
+    if (id == 'play' || id == 'playHidden') {
+      announce(
+        playerId,
+        'play',
+        id == 'play' ? 'Played face up' : 'Played face down',
+        count: cards.length,
+        publicCards: id == 'play' ? cards : const [],
+      );
+    } else if (id.startsWith('give:')) {
+      announce(
+        playerId,
+        'give',
+        'Gave ${cards.length} card(s)',
+        count: cards.length,
+        target: id.substring(5),
+      );
+    } else {
+      const labels = {
+        'draw': 'Drew a card',
+        'take': 'Took a table card',
+        'flip': 'Flipped a card',
+        'shuffle': 'Shuffled',
+        'deal': 'Dealt cards',
+        'collect': 'Collected cards',
+      };
+      announce(playerId, id, labels[id] ?? 'Updated table');
+    }
   }
 
   @override
@@ -109,6 +136,7 @@ class FreePlay extends StandardCardGame {
         .toList(),
     tableLabel: 'Table · ${_pile.length} cards (top at right)',
     info: 'Draw pile: ${deck.length}',
+    gameData: {'drawCount': deck.length},
     publicPlayers: cardPlayers(),
     actions: [
       if (deck.isNotEmpty) actionButton('draw', 'Draw card'),

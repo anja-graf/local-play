@@ -47,7 +47,9 @@ export function createLudoView() {
           for (const piece of cell.children) piece.style.width = width;
         }
       }
-      const dice = document.createElement('p');
+      const dice = document.createElement('button');
+      dice.type = 'button'; dice.disabled = busy || !legal.has('roll');
+      dice.onclick = () => onAction({ id: 'roll', cards: [] });
       dice.className = 'ludo-dice'; dice.textContent = `${t('dice')}: ${data.dice ?? '–'}`;
       boardSection.append(board, dice);
       renderActions(state, { busy, onAction });

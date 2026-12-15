@@ -89,6 +89,13 @@ class President extends StandardCardGame {
       removeCards(id, cards);
       _table = List.of(cards);
       _leader = id;
+      announce(
+        id,
+        'play',
+        'Played ${cards.length} card(s)',
+        count: cards.length,
+        publicCards: cards,
+      );
       _status =
           '${nameOf(id)} played ${cards.length} × ${rankOf(cards.first)}.';
       if (handOf(id).isEmpty) {
@@ -102,6 +109,7 @@ class President extends StandardCardGame {
       }
     } else if (action.id == 'pass') {
       require(_table.isNotEmpty, 'You must lead with a card');
+      announce(id, 'pass', 'Passed');
       _passed.add(id);
       _status = '${nameOf(id)} passed.';
     } else {

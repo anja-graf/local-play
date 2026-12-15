@@ -8,6 +8,8 @@ import 'game_animation.dart';
 import 'player_list.dart';
 import 'playing_card.dart';
 import 'private_info.dart';
+import 'turn_banner.dart'; // NEW
+import 'callout_overlay.dart';
 
 /// Configurable card-table UI. Game-specific views supply card art and rules;
 /// the host remains responsible for validating actions and advancing bots.
@@ -422,11 +424,45 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  // NEW: your hand sits in a green glowing frame on your turn,
+  // and is slightly dimmed while you wait.
+  Widget _handFrame({required bool mine, required Widget child}) {
+    const green = Color(0xFF43A047);
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 400),
+      opacity: (mine || !_playing) ? 1 : 0.75,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 400),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: mine ? green : Colors.transparent,
+            width: 2,
+          ),
+          boxShadow: [
+            if (mine)
+              BoxShadow(
+                color: green.withAlpha(90),
+                blurRadius: 14,
+                spreadRadius: 1,
+              ),
+          ],
+        ),
+        child: child,
+      ),
+    );
+  }
+
+    @override
+      Widget build(BuildContext context) =>
+      CalloutOverlay(view: view, child: _content(context));
+
+       Widget _content(BuildContext context) {
     final cards = [...view.hand];
     if (widget.sortHand) cards.sort((a, b) => _label(a).compareTo(_label(b)));
     final version = view.version;
+    final mine = TurnBanner.isMine(view); // NEW
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -439,22 +475,8 @@ class _DefaultGameViewState extends State<DefaultGameView> {
               icon: const Icon(Icons.help_outline),
             ),
           ),
-        Text(
-          view.status,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        if (_playing && view.gameData['botThinking'] == true)
-          const Padding(
-            padding: EdgeInsets.all(8),
-            child: Center(
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          ),
+        // NEW: replaces the plain status text and the bot spinner.
+        TurnBanner(view: view),
         const SizedBox(height: 8),
         _info(),
         PrivateInfo(text: view.privateText, assetPath: view.privateCard),
@@ -463,27 +485,37 @@ class _DefaultGameViewState extends State<DefaultGameView> {
         const Divider(height: 28),
         _piles(),
         const SizedBox(height: 16),
-        Text(
-          context.l10n.yourHand,
-          style: Theme.of(context).textTheme.titleMedium,
+        // NEW: the hand is wrapped in the glowing frame.
+        _handFrame(
+          mine: mine,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                context.l10n.yourHand,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              CardHand(
+                cards: cards,
+                emptyText: context.l10n.noCards,
+                selected: selected,
+                assetFor: widget.assetFor,
+                labelFor: widget.labelFor,
+                showNames: widget.showCardNames,
+                scroll: widget.scrollHand,
+                animate: true,
+                onToggleCard: _canSelect || widget.descriptionFor != null
+                    ? _tapCard
+                    : null,
+                canSwipe: _canSwipe,
+                onSwipePlay: (id) => _swipe(id, version),
+              ),
+              if (_playing && cards.isNotEmpty && cards.any(_canSwipe))
+                Text(context.l10n.swipeCard, textAlign: TextAlign.center),
+            ],
+          ),
         ),
-        CardHand(
-          cards: cards,
-          emptyText: context.l10n.noCards,
-          selected: selected,
-          assetFor: widget.assetFor,
-          labelFor: widget.labelFor,
-          showNames: widget.showCardNames,
-          scroll: widget.scrollHand,
-          animate: true,
-          onToggleCard: _canSelect || widget.descriptionFor != null
-              ? _tapCard
-              : null,
-          canSwipe: _canSwipe,
-          onSwipePlay: (id) => _swipe(id, version),
-        ),
-        if (_playing && cards.isNotEmpty && cards.any(_canSwipe))
-          Text(context.l10n.swipeCard, textAlign: TextAlign.center),
         if (selected.isNotEmpty)
           Text(context.l10n.cardsSelected(selected.length)),
         const SizedBox(height: 12),

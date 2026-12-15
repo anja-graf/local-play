@@ -93,3 +93,4 @@ class ExplodingKittensView extends StatelessWidget {
         explodingKittensCardType(card) == 'nope' ? 'nope' : null,
   );
 }
+

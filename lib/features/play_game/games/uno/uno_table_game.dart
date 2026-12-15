@@ -49,6 +49,10 @@ class UnoTableGame extends TableGame {
   /// Recent events, newest last.
   final List<String> _log = [];
 
+  // NEW: the last "UNO!" / "Caught!" pop-up, shown to every player.
+  int _calloutId = 0;
+  Map<String, dynamic>? _callout;
+
   UnoTableGame(List<TablePlayer> players, Random random)
     : super(players, random) {
     require(
@@ -103,6 +107,12 @@ class UnoTableGame extends TableGame {
     if (_log.length > 6) _log.removeAt(0);
   }
 
+  // NEW: sends a pop-up to every player's screen.
+  void _announce(String title, String subtitle) {
+    _calloutId++;
+    _callout = {'id': _calloutId, 'title': title, 'subtitle': subtitle};
+  }
+
   int _indexOf(String id) {
     final index = players.indexWhere((p) => p.id == id);
     require(index >= 0, 'Unknown player');
@@ -122,11 +132,10 @@ class UnoTableGame extends TableGame {
 
   List<ActionView> _mainActions(int index) {
     if (_pendingUno) {
+      // REMOVED: the 'miss_uno' button. The player must press UNO!,
+      // and everyone else may catch them first.
       return index == _game.unoPlayerIndex
-          ? const [
-              ActionView('call_uno', 'UNO!'),
-              ActionView('miss_uno', 'Continue without UNO (+2)'),
-            ]
+          ? const [ActionView('call_uno', 'UNO!')]
           : const [ActionView('catch_uno', 'Catch UNO')];
     }
     if (index != _game.currentPlayer) return const [];
@@ -190,15 +199,25 @@ class UnoTableGame extends TableGame {
     switch (action.id) {
       case 'call_uno':
         require(action.cards.isEmpty, 'No card selection expected');
+        final wasPending = _pendingUno;
         _game.callUno(index);
+        // NEW: everyone sees the pop-up.
+        if (wasPending && _game.unoCalled) {
+          _announce('UNO!', '${players[index].name} has one card left');
+        }
         break;
-      case 'miss_uno':
-        require(action.cards.isEmpty, 'No card selection expected');
-        _game.penalizeUno();
-        break;
+      // REMOVED: case 'miss_uno'
       case 'catch_uno':
         require(action.cards.isEmpty, 'No card selection expected');
+        final offender = _game.unoPlayerIndex;
         _game.catchUno(index);
+        // NEW: everyone sees who got caught.
+        if (offender != null && !_pendingUno) {
+          _announce(
+            'Caught!',
+            '${players[index].name} caught ${players[offender].name} – draws 2',
+          );
+        }
         break;
       case 'draw':
         require(action.cards.isEmpty, 'No card selection expected');
@@ -320,6 +339,8 @@ class UnoTableGame extends TableGame {
     if (!finished && _game.unoPlayerIndex == index && !_game.unoCalled) {
       _game.callUno(index);
       _record();
+      // NEW: everyone sees the pop-up when a bot says UNO.
+      _announce('UNO!', '${players[index].name} has one card left');
     }
   }
 
@@ -374,6 +395,8 @@ class UnoTableGame extends TableGame {
         'botThinking': _botCanAct,
         if (players.any((p) => p.bot)) 'botDifficulty': _difficulty.name,
         'eventLog': List<String>.unmodifiable(_log),
+        // NEW: the pop-up that every player sees.
+        if (_callout != null) 'callout': _callout,
       },
       publicPlayers: [
         for (var i = 0; i < players.length; i++)

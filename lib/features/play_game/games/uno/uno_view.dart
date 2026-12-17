@@ -22,8 +22,8 @@ class UnoView extends StatelessWidget {
       return face == 'WC' || face == 'W4';
     },
     singleSelection:
-      view.gameData['identicalNumbers'] != true ||
-      view.actions.any((a) => a.id == 'jumpIn'),
+        view.gameData['identicalNumbers'] != true ||
+        view.actions.any((a) => a.id == 'jumpIn'),
     fallbackSwipeAction: 'jumpIn',
     canSelectCard: (id) =>
         (view.gameData['playableCards'] as List?)?.contains(id) ?? true,

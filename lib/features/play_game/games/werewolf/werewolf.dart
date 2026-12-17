@@ -204,6 +204,13 @@ class Werewolf extends TableGame {
           ? 'Discuss together, then secretly vote for a player. A tie eliminates nobody.'
           : 'Werewolves choose a victim. The seer can inspect a player. Everyone else waits.',
       gameData: {
+        // Used by the day/night scene in the view.
+        'phase': _phase.name,
+        'round': _round,
+        'announcement': _announcement,
+        'winner': _villageWon == null
+            ? ''
+            : (_villageWon! ? 'village' : 'wolves'),
         if (finished)
           'winnerIds': [
             if (_villageWon != null)

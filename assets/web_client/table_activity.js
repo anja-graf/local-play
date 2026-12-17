@@ -81,7 +81,31 @@ export function createTableActivity() {
   let cursor = { key: null, id: 0 }, header, queue = [], running = null;
   let generation = 0, latestState = null, controls = {}, landingId = null;
   const players = new Map();
+  let noticeTimer;
+  function hideNotice() {
+    clearTimeout(noticeTimer);
+    $('tableCallout')?.remove();
+  }
+  function showNotice(state, event) {
+    hideNotice();
+    const name = state.players.find(p => p.id === event.actor)?.name ?? '';
+    const node = el('div', 'table-callout'); node.id = 'tableCallout';
+    node.setAttribute('role', 'status');
+    Object.assign(node.style, {
+      position:'fixed', left:'50%', top:'50%', transform:'translate(-50%, -50%)',
+      zIndex:'1000', pointerEvents:'none', background:'#c83c2e', color:'white',
+      border:'2px solid white', borderRadius:'24px', padding:'18px 24px',
+      width:'max-content', maxWidth:'calc(100vw - 48px)', textAlign:'center',
+      boxShadow:'0 8px 24px #0005', overflowWrap:'anywhere',
+    });
+    const title = el('strong', '', event.label); title.style.fontSize = '2rem';
+    node.append(title, el('div', '', event.label === 'UNO!' ? `${name} has one card left` : `${name} caught UNO`));
+    document.body.append(node);
+    if (!reduced() && node.animate) node.animate([{opacity:0},{opacity:1}], {duration:180});
+    noticeTimer = setTimeout(hideNotice, 3000);
+  }
   function clear() {
+    hideNotice();
     generation++; consumePlayOrigin(); running?.cancel(); running = null; landingId = null;
     if ($('table')?.lastElementChild) $('table').lastElementChild.style.visibility = '';
     for (const e of queue) removeGhost(e.localOrigin);
@@ -229,7 +253,9 @@ export function createTableActivity() {
     cursor = next.cursor; latestState = state;
     if (landingId !== null && state.table?.at(-1) === landingId && $('table')?.lastElementChild) $('table').lastElementChild.style.visibility = 'hidden';
     renderHeader(state);
-    queue.push(...next.events.map(event => event.actor === state.you && event.kind === 'play'
+    const notice = next.events.filter(e => e.kind === 'notice' && ['UNO!', 'Caught UNO!'].includes(e.label)).at(-1);
+    if (notice) showNotice(state, notice);
+    queue.push(...next.events.filter(event => event.kind !== 'notice').map(event => event.actor === state.you && event.kind === 'play'
       ? {...event, localOrigin: consumePlayOrigin({keepGhost:true})} : event));
     while (queue.length > 8) removeGhost(queue.shift().localOrigin);
     drain();

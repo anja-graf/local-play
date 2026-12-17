@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:localplay/l10n/localization.dart';
 
 import '../../../core/game/game_model.dart';
+import 'callout_overlay.dart';
 import 'player_avatar.dart';
 import 'playing_card.dart';
 
@@ -507,7 +508,10 @@ class _TableActivityLayerState extends State<TableActivityLayer>
   }
 
   @override
-  Widget build(BuildContext context) => _ActivityAnchors(
+  Widget build(BuildContext context) =>
+      CalloutOverlay(view: widget.view, child: _buildTable());
+
+  Widget _buildTable() => _ActivityAnchors(
     anchors: _anchors,
     hiddenCard: _hiddenCard,
     child: Stack(

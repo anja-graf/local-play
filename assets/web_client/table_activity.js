@@ -1,3 +1,5 @@
+import { freePlayAsset, freePlayBack } from './games/free_play_assets.js';
+
 // Presentation layer: the host publishes only public, accepted events.
 // A reconnect establishes a baseline rather than replaying old actions.
 export function freshEvents(state, cursor) {
@@ -19,8 +21,20 @@ export function turnPresentation(state) {
 }
 // Only local presentation coordinates, never sent to the server.
 let playOrigin = null;
-export function rememberPlayOrigin(point) { playOrigin = point; }
-export function consumePlayOrigin() { const point = playOrigin; playOrigin = null; return point; }
+function removeGhost(origin) {
+  origin?.ghost?.remove();
+  if (origin?.cardId && typeof document !== 'undefined') {
+    for (const card of document.getElementById('hand')?.children ?? []) {
+      if (card.dataset.cardId === origin.cardId) card.style.opacity = '';
+    }
+  }
+}
+export function rememberPlayOrigin(point) { removeGhost(playOrigin); playOrigin = point; }
+export function consumePlayOrigin({keepGhost = false} = {}) {
+  const point = playOrigin; playOrigin = null;
+  if (!keepGhost) removeGhost(point);
+  return point;
+}
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => {
   const node = document.createElement(tag); if (cls) node.className = cls;
@@ -65,10 +79,13 @@ export function activityHistoryText(state, event) {
 
 export function createTableActivity() {
   let cursor = { key: null, id: 0 }, header, queue = [], running = null;
-  let generation = 0, latestState = null, controls = {};
+  let generation = 0, latestState = null, controls = {}, landingId = null;
   const players = new Map();
   function clear() {
-    generation++; playOrigin = null; running?.cancel(); running = null; queue = [];
+    generation++; consumePlayOrigin(); running?.cancel(); running = null; landingId = null;
+    if ($('table')?.lastElementChild) $('table').lastElementChild.style.visibility = '';
+    for (const e of queue) removeGhost(e.localOrigin);
+    queue = [];
     document.querySelectorAll('.table-flight').forEach(n => n.remove());
     header?.remove(); header = null; players.clear(); $('activityHistory')?.remove();
     cursor = { key: null, id: 0 }; latestState = null;
@@ -103,7 +120,11 @@ export function createTableActivity() {
       if (p.id !== state.you && Number.isInteger(p.count)) {
         const backs = el('div', 'opponent-hand'); backs.setAttribute('aria-label', `${p.count} cards`);
         const visible = Math.min(7, Math.max(0, p.count));
-        for (let i=0; i<visible; i++) { const back = el('span', 'opponent-back', '◇'); back.setAttribute('aria-hidden', 'true'); backs.append(back); }
+        for (let i=0; i<visible; i++) {
+          const back = el('span', 'opponent-back', state.gameData?.cardBack ? '' : '◇');
+          if (state.gameData?.cardBack) back.style.backgroundImage = `url(${freePlayBack(state.gameData)})`;
+          back.setAttribute('aria-hidden', 'true'); backs.append(back);
+        }
         if (p.count > visible) backs.append(el('small', 'opponent-overflow', `+${p.count-visible}`));
         seat.append(backs);
       }
@@ -128,7 +149,7 @@ export function createTableActivity() {
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
   }
   function flight(event) {
-    if (reduced()) return;
+    if (reduced()) { removeGhost(event.localOrigin); return; }
     const state = latestState;
     const actor = players.get(event.actor), own = event.actor === state.you;
     const player = own ? $('hand') : actor;
@@ -137,42 +158,67 @@ export function createTableActivity() {
     const discard = table?.lastElementChild ?? table;
     const kind = event.kind;
     const endpoints = {
-      draw: [deck, player], take: [table, player], give: [player, target],
+      draw: [deck, player], drawTable: [deck, discard], take: [table, player], give: [player, target],
       play: [player, discard], chips: [actor, pot], payout: [pot, actor],
       roll: [actor, document.querySelector('.ludo-dice')], move: [actor, document.querySelector('.ludo-board')],
     }[kind];
-    if (!endpoints) return;
+    if (!endpoints) { removeGhost(event.localOrigin); return; }
     const from = event.localOrigin ?? point(endpoints[0]) ?? point(actor);
-    const to = point(endpoints[1]) ?? (kind === 'play' ? point(table) : null);
-    if (!from || !to) return;
+    const to = point(endpoints[1]) ?? (['play','drawTable'].includes(kind) ? point(table) : null);
+    if (!from || !to) { removeGhost(event.localOrigin); return; }
     const chip = kind === 'chips' || kind === 'payout';
     const node = el('div', `table-flight${chip ? ' chip-flight' : ''}`, chip || kind === 'roll' ? String(event.count) : kind === 'move' ? '●' : '▤');
     node.setAttribute('aria-hidden', 'true');
     // Clone only a card already visible on the public table, never from hand.
-    if (kind === 'play' && Array.isArray(event.cards) && event.cards.length) {
+    if (['play','drawTable','take'].includes(kind) && Array.isArray(event.cards) && event.cards.length) {
       const id = event.cards.at(-1);
       const card = [...(table?.children ?? [])].find(c => c.dataset.cardId === id);
       const img = card?.querySelector('img');
       if (img) { node.replaceChildren(img.cloneNode(false)); }
+      else if (state.gameType === 'uno' && /^(?:[RYGB](?:[0-9]|A2|S|R)|WC|W4)_\d+$/.test(id)) {
+        const image = el('img'); image.src = `/cards/uno/${id.split('_')[0]}.svg`; image.alt = ''; node.replaceChildren(image);
+      } else if (state.gameData?.cardSet) {
+        const src = freePlayAsset(id, state.gameData);
+        if (src) { const image = el('img'); image.src = src; image.alt = ''; node.replaceChildren(image); }
+      }
+    } else if (state.gameData?.cardBack && ['play','draw','take','give'].includes(kind)) {
+      const image = el('img'); image.src = freePlayBack(state.gameData); image.alt = ''; node.replaceChildren(image);
     }
-    node.style.left = `${from.x - 24}px`; node.style.top = `${from.y - 28}px`;
+    const isCard = ['play','draw','drawTable','take','give'].includes(kind);
+    const sourceRect = endpoints[0]?.getBoundingClientRect();
+    const targetRect = endpoints[1]?.getBoundingClientRect();
+    const width = isCard ? event.localOrigin?.width ?? (kind === 'draw' || kind === 'drawTable' ? sourceRect?.width || 65 : 48) : 48;
+    const height = isCard ? event.localOrigin?.height ?? (kind === 'draw' || kind === 'drawTable' ? sourceRect?.height || 92 : 66) : 48;
+    const arriving = ['play','drawTable'].includes(kind);
+    const targetWidth = arriving ? targetRect?.width || width : isCard ? 48 : width;
+    const targetHeight = arriving ? targetRect?.height || height : isCard ? 66 : height;
+    Object.assign(node.style, {left:`${from.x-width/2}px`,top:`${from.y-height/2}px`,width:`${width}px`,height:`${height}px`});
+    const last = state.table?.at(-1);
+    const hideDestination = arriving && discard && (event.cards?.at(-1) === last || (!event.cards?.length && last === 'back'));
+    if (hideDestination) { landingId = last; discard.style.visibility = 'hidden'; }
     document.body.append(node);
-    if (!node.animate) { node.remove(); return; }
+    removeGhost(event.localOrigin);
+    if (!node.animate) { node.remove(); if (hideDestination) { discard.style.visibility = ''; landingId = null; } return; }
     const dx = to.x - from.x, dy = to.y - from.y;
+    const arc = event.localOrigin ? 0 : Math.min(20, Math.hypot(dx,dy) * .08);
     const anim = node.animate([
-      { transform: 'translate(0,0) rotate(-8deg)', opacity: 1 },
-      { transform: `translate(${dx * .5}px, ${dy * .5 - 35}px) rotate(9deg)`, opacity: 1 },
-      { transform: `translate(${dx}px, ${dy}px) scale(.8)`, opacity: 0 },
-    ], { duration: 540, easing: 'ease-in-out', fill: 'forwards' });
+      { transform: 'translate(0,0)', opacity: 1 },
+      { transform: `translate(${dx * .5}px, ${dy * .5 - arc}px) scale(${(1+targetWidth/width)/2},${(1+targetHeight/height)/2})`, opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${targetWidth/width},${targetHeight/height})`, opacity: 1 },
+    ], { duration: 380, easing: event.localOrigin ? 'cubic-bezier(.2,.7,.25,1)' : 'ease-in-out', fill: 'forwards' });
     running = anim; const epoch = generation;
     anim.finished.catch(() => {}).then(() => {
-      node.remove(); if (epoch !== generation) return;
+      node.remove(); if (hideDestination) discard.style.visibility = ''; if (epoch !== generation) return;
+      if (hideDestination) {
+        if (latestState?.table?.at(-1) === landingId && $('table')?.lastElementChild) $('table').lastElementChild.style.visibility = '';
+        landingId = null;
+      }
       running = null; drain();
     });
   }
   function drain() {
     if (running) return;
-    if (reduced()) { queue = []; return; }
+    if (reduced()) { for (const e of queue) removeGhost(e.localOrigin); queue = []; return; }
     while (queue.length && !running) flight(queue.shift());
   }
   function update(state, callbacks = {}) {
@@ -181,10 +227,12 @@ export function createTableActivity() {
     const next = freshEvents(state, cursor);
     if (cursor.key !== next.cursor.key) { clear(); }
     cursor = next.cursor; latestState = state;
+    if (landingId !== null && state.table?.at(-1) === landingId && $('table')?.lastElementChild) $('table').lastElementChild.style.visibility = 'hidden';
     renderHeader(state);
     queue.push(...next.events.map(event => event.actor === state.you && event.kind === 'play'
-      ? {...event, localOrigin: consumePlayOrigin()} : event));
-    queue = queue.slice(-8); drain();
+      ? {...event, localOrigin: consumePlayOrigin({keepGhost:true})} : event));
+    while (queue.length > 8) removeGhost(queue.shift().localOrigin);
+    drain();
   }
   return { update, clear };
 }

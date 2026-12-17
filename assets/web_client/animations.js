@@ -1,5 +1,6 @@
 // Presentation only: never advance the game or infer hidden cards.
 import { rememberPlayOrigin, consumePlayOrigin } from './table_activity.js';
+import { freePlayBack } from './games/free_play_assets.js';
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const $ = id => document.getElementById(id);
 const cardGames = new Set(['freePlay', 'president', 'blackjack', 'uno', 'explodingKittens']);
@@ -7,6 +8,7 @@ const actionById = (state, id) => state.actions.find(a => a.id === id);
 
 export function swipePlan(state, card, selected = new Set()) {
   if (state.phase !== 'playing' || !cardGames.has(state.gameType) || !state.hand.includes(card)) return null;
+  if (state.gameType === 'uno' && Array.isArray(state.gameData?.playableCards) && !state.gameData.playableCards.includes(card)) return null;
   if (state.gameType === 'uno' && /^(WC|W4)_/.test(card)) {
     const choices = state.actions.filter(a => a.selection && /^play_(red|blue|green|yellow)$/.test(a.id));
     return choices.length ? { choices, cards: [card] } : null;
@@ -15,9 +17,10 @@ export function swipePlan(state, card, selected = new Set()) {
     if (/^exploding_kitten_\d+$/.test(card)) return null;
     if (/^nope_\d+$/.test(card) && actionById(state, 'nope')) return { id: 'nope', cards: [] };
   }
-  const action = actionById(state, 'play') ?? (state.gameType === 'explodingKittens' ? actionById(state, 'give') : null);
+  const action = actionById(state, 'play') ?? actionById(state, 'jumpIn') ?? (state.gameType === 'explodingKittens' ? actionById(state, 'give') : null);
   if (!action?.selection) return null;
-  const cards = action.id === 'play' && state.gameType !== 'uno' && selected.has(card)
+  if (action.id === 'jumpIn' && card.split('_')[0] !== state.table.at(-1)?.split('_')[0]) return null;
+  const cards = action.id === 'play' && (state.gameType !== 'uno' || state.gameData?.identicalNumbers === true) && selected.has(card)
     ? [...selected].filter(id => state.hand.includes(id)) : [card];
   return { id: action.id, cards };
 }
@@ -67,10 +70,19 @@ export function bindSwipe(el, play) {
     const start = {x:drag.x,y:drag.y}, end={x:e.clientX,y:e.clientY};
     const target = $('table')?.getBoundingClientRect();
     const swiped = dropPlays(start, end, target, performance.now()-drag.time);
-    const origin = {x:drag.rect.left+drag.rect.width/2+dx,y:drag.rect.top+drag.rect.height/2+dy};
+    const origin = {x:drag.rect.left+drag.rect.width/2+dx,y:drag.rect.top+drag.rect.height/2+dy,
+      width:drag.rect.width,height:drag.rect.height,cardId:el.dataset.cardId};
     suppressClick = swiped || Math.hypot(dx,dy)>12;
-    reset();
-    if (swiped && el.isConnected) { rememberPlayOrigin(origin); play(); }
+    if (swiped && el.isConnected && drag.ghost) {
+      origin.ghost = drag.ghost;
+      drag.ghost.classList.replace('drag-card','pending-card-flight');
+      drag.ghost.style.transform = `translate(${dx}px, ${dy}px)`;
+      drag = null;
+      rememberPlayOrigin(origin); play();
+    } else {
+      reset();
+      if (swiped && el.isConnected) { rememberPlayOrigin(origin); play(); }
+    }
   });
   el.addEventListener('pointercancel', reset);
   el.addEventListener('lostpointercapture', reset);
@@ -106,6 +118,36 @@ export function closeColour() {
   if (dialog.open) { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
 }
 
+function deckTableGesture(button, enabled, onAction) {
+  let start = null, ghost = null, moved = false;
+  const cleanup = () => { ghost?.remove(); ghost = null; start = null; };
+  button.onpointerdown = enabled ? e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    start = {id:e.pointerId,x:e.clientX,y:e.clientY,rect:button.getBoundingClientRect()};
+    moved = false; button.setPointerCapture?.(e.pointerId);
+  } : null;
+  button.onpointermove = enabled ? e => {
+    if (start?.id !== e.pointerId) return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;
+    if (!ghost && Math.hypot(dx,dy)>12) {
+      moved = true; ghost = button.cloneNode(true); ghost.removeAttribute('id');
+      for (const node of ghost.querySelectorAll('[id]')) node.removeAttribute('id');
+      ghost.classList.add('drag-card'); ghost.setAttribute('aria-hidden','true'); ghost.tabIndex=-1;
+      Object.assign(ghost.style,{left:`${start.rect.left}px`,top:`${start.rect.top}px`,width:`${start.rect.width}px`,height:`${start.rect.height}px`});
+      document.body.append(ghost);
+    }
+    if (ghost) ghost.style.transform=`translate(${dx}px,${dy}px)`;
+  } : null;
+  button.onpointerup = enabled ? e => {
+    if (start?.id !== e.pointerId) return;
+    const rect=($('tableSection') ?? $('table'))?.getBoundingClientRect();
+    const hit=moved && rect && e.clientX>=rect.left-20 && e.clientX<=rect.right+20 && e.clientY>=rect.top-20 && e.clientY<=rect.bottom+20;
+    cleanup(); if (hit) onAction({id:'drawTable',cards:[]});
+  } : null;
+  button.onpointercancel = cleanup; button.onlostpointercapture = cleanup;
+  return () => { const was=moved; moved=false; return was; };
+}
+
 export function renderDeck(state, busy, onAction, t) {
   const box = $('drawSection'), button = $('drawDeck');
   const drawId = state?.gameType === 'blackjack' ? 'hit' : 'draw';
@@ -118,13 +160,16 @@ export function renderDeck(state, busy, onAction, t) {
   button.setAttribute('aria-label', action?.label ?? label);
   button.disabled = busy || !action;
   const img = $('drawBack'), fallback = $('drawBackLabel');
-  const src = state.gameType === 'explodingKittens' ? '/cards/exploding_kittens/Back1.png' : state.gameType === 'uno' ? null : '/cards/back.svg';
+  const src = state.gameType === 'explodingKittens' ? '/cards/exploding_kittens/Back1.png' : state.gameType === 'uno' ? null : state.gameData?.cardBack ? freePlayBack(state.gameData) : '/cards/back.svg';
   img.onerror = () => { img.hidden = true; fallback.hidden = false; fallback.textContent = '🂠'; };
   if (src && img.getAttribute('src') !== src) { img.src = src; img.hidden = false; }
   if (!src) { img.removeAttribute('src'); img.hidden = true; }
   fallback.hidden = !img.hidden;
   fallback.textContent = state.gameType === 'uno' ? 'UNO' : '🂠';
-  button.onclick = action && !busy ? () => onAction({ id: action.id, cards: [] }) : null;
+  const canDrawTable = !busy && state.actions.some(a => a.id === 'drawTable');
+  button.style.touchAction = canDrawTable ? 'none' : '';
+  const consumedDrag = deckTableGesture(button, canDrawTable, onAction);
+  button.onclick = action && !busy ? () => { if (!consumedDrag()) onAction({ id: action.id, cards: [] }); } : null;
   $('drawCount').textContent = Number.isInteger(state.gameData?.drawCount) ? t('cardsCount', { count: state.gameData.drawCount }) : '';
 }
 
@@ -181,7 +226,7 @@ export function createGameAnimations() {
     if (!state || state.phase === 'lobby') { clear(); return; }
     if (previous && (previous.you !== state.you || previous.gameType !== state.gameType || (previous.phase === 'finished' && state.phase === 'playing'))) clear();
     const changed = !previous || previous.version !== state.version;
-    if (changed && cardGames.has(state.gameType)) {
+    if (changed && cardGames.has(state.gameType) && !Array.isArray(state.gameData?.activity)) {
       const flags = addedCards(previous?.hand ?? [], state.hand);
       [...$('hand').children].forEach((el, i) => {
         if (el.dataset.cardId && flags[i]) animate(el, [{ opacity: 0, transform: 'translateY(24px) scale(.88)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i * 35, 175), easing: 'ease-out', fill: 'backwards' });

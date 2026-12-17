@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../../../core/game/game_model.dart';
 import 'uno.dart';
+import 'uno_rules.dart';
 
 /// Stable, viewer-specific result milestone. The first winner is announced
 /// immediately; subsequent placements are personal, not another winner event.
@@ -49,8 +50,11 @@ class UnoTableGame extends TableGame {
   /// Recent events, newest last.
   final List<String> _log = [];
 
-  UnoTableGame(List<TablePlayer> players, Random random)
-    : super(players, random) {
+  UnoTableGame(
+    List<TablePlayer> players,
+    Random random, {
+    UnoRules rules = const UnoRules(),
+  }) : super(players, random) {
     require(
       players.length >= minPlayers && players.length <= maxPlayers,
       'UNO requires $minPlayers–$maxPlayers players',
@@ -64,6 +68,7 @@ class UnoTableGame extends TableGame {
       players.map((p) => p.name).toList(),
       random: random,
       continueAfterWin: true,
+      rules: rules,
       botPlayers: {
         for (var i = 0; i < players.length; i++)
           if (players[i].bot) i,
@@ -129,7 +134,11 @@ class UnoTableGame extends TableGame {
             ]
           : const [ActionView('catch_uno', 'Catch UNO')];
     }
-    if (index != _game.currentPlayer) return const [];
+    if (index != _game.currentPlayer) {
+      return _game.players[index].hand.any((c) => _game.canJumpIn(index, c))
+          ? const [ActionView('jumpIn', 'Jump in', selection: true)]
+          : const [];
+    }
     final playable = _game.players[index].hand.where(_game.canPlay);
     return [
       if (playable.any((c) => !c.isWild))
@@ -141,7 +150,14 @@ class UnoTableGame extends TableGame {
             'Play wild: ${color.name}',
             selection: true,
           ),
-      ActionView('draw', _game.canDraw ? 'Draw card' : 'Pass (empty pile)'),
+      ActionView(
+        'draw',
+        _game.pendingDraw > 0
+            ? 'Draw ${_game.pendingDraw} cards'
+            : _game.canDraw
+            ? 'Draw card'
+            : 'Pass (empty pile)',
+      ),
     ];
   }
 
@@ -188,6 +204,7 @@ class UnoTableGame extends TableGame {
     }
 
     final beforeCount = _game.players[index].hand.length;
+    final beforeHands = [for (final p in _game.players) p.hand.length];
     switch (action.id) {
       case 'call_uno':
         require(action.cards.isEmpty, 'No card selection expected');
@@ -205,23 +222,50 @@ class UnoTableGame extends TableGame {
         require(action.cards.isEmpty, 'No card selection expected');
         _game.drawCard();
         break;
-      default:
-        require(action.cards.length == 1, 'Select exactly one card');
-        final matches = _game.players[index].hand.where(
+      case 'jumpIn':
+        require(action.cards.length == 1, 'Select one identical card');
+        final matching = _game.players[index].hand.where(
           (c) => c.id == action.cards.single,
         );
-        require(matches.isNotEmpty, 'You do not own this card');
-        final card = matches.first;
-        require(_game.canPlay(card), 'This card cannot be played');
+        require(
+          matching.isNotEmpty && _game.canJumpIn(index, matching.first),
+          'Cannot jump in with this card',
+        );
+        _game.jumpIn(index, matching.first);
+        break;
+      default:
+        final hand = _game.players[index].hand;
+        require(
+          action.cards.isNotEmpty &&
+              action.cards.toSet().length == action.cards.length,
+          'Select unique cards',
+        );
+        require(
+          action.cards.every((id) => hand.any((c) => c.id == id)),
+          'You do not own these cards',
+        );
+        final cards = [
+          for (final id in action.cards) hand.firstWhere((c) => c.id == id),
+        ];
+        require(
+          _game.canPlayCards(cards),
+          'Select one playable card or identical number cards',
+        );
         if (action.id == 'play') {
-          require(!card.isWild, 'Choose a colour for a wild card');
-          _game.playCard(card);
+          require(
+            cards.every((c) => !c.isWild),
+            'Choose a colour for a wild card',
+          );
+          _game.playCards(cards);
         } else {
-          require(card.isWild, 'Only wild cards can choose a colour');
+          require(
+            cards.length == 1 && cards.single.isWild,
+            'Only one wild card can choose a colour',
+          );
           final color = _colors.firstWhere(
             (c) => action.id == 'play_${c.name}',
           );
-          _game.playCard(card, chosenColor: color);
+          _game.playCards(cards, chosenColor: color);
         }
         break;
     }
@@ -234,15 +278,21 @@ class UnoTableGame extends TableGame {
         count > 0 ? 'Drew $count card(s)' : 'Passed',
         count: count > 0 ? count : 1,
       );
-    } else if (action.id == 'play' || action.id.startsWith('play_')) {
+    } else if (action.id == 'play' ||
+        action.id == 'jumpIn' ||
+        action.id.startsWith('play_')) {
       announce(
         playerId,
         'play',
         action.id.startsWith('play_')
             ? 'Played a card (chose ${_game.activeColor.name})'
+            : action.id == 'jumpIn'
+            ? 'Jumped in'
             : 'Played a card',
+        count: action.cards.length,
         publicCards: action.cards,
       );
+      _announcePenaltyDraws(index, beforeHands);
     } else {
       announce(
         playerId,
@@ -320,6 +370,20 @@ class UnoTableGame extends TableGame {
     return _game.nextActiveIndex(_game.currentPlayer);
   }
 
+  void _announcePenaltyDraws(int actor, List<int> before) {
+    for (var i = 0; i < before.length; i++) {
+      final count = _game.players[i].hand.length - before[i];
+      if (i != actor && count > 0) {
+        announce(
+          players[i].id,
+          'draw',
+          'Drew $count card(s) (penalty)',
+          count: count,
+        );
+      }
+    }
+  }
+
   void _botMove() {
     final index = _game.currentPlayer;
     final hand = _game.activePlayer.hand;
@@ -350,6 +414,7 @@ class UnoTableGame extends TableGame {
           : _bestColor(rest);
     }
 
+    final beforeHands = [for (final p in _game.players) p.hand.length];
     _game.playCard(card, chosenColor: chosen);
     announce(
       players[index].id,
@@ -357,6 +422,7 @@ class UnoTableGame extends TableGame {
       chosen != null ? 'Played a card (chose ${chosen.name})' : 'Played a card',
       publicCards: [card.id],
     );
+    _announcePenaltyDraws(index, beforeHands);
     _record();
 
     // Bots never forget to call UNO.
@@ -409,7 +475,7 @@ class UnoTableGame extends TableGame {
       hand: [for (final card in _game.players[index].hand) card.id],
       table: [_game.topCard.id],
       tableLabel:
-          'Discard pile${_game.topCard.isWild ? ' · ${_game.activeColor.name.toUpperCase()}' : ''} ${_game.direction == 1 ? '↻' : '↺'}',
+          'Discard pile${_game.topCard.isWild ? ' · ${_game.activeColor.name.toUpperCase()}' : ''} ${_game.direction == 1 ? '↻' : '↺'}${_game.pendingDraw > 0 ? ' · Draw ${_game.pendingDraw} or stack' : ''}',
       actions: _actions(index),
       gameData: {
         'compactTableStatus': true,
@@ -419,6 +485,16 @@ class UnoTableGame extends TableGame {
           'winnerIds': [players[_game.placements.first].id],
         'resultNotice': ?resultNotice,
         'placements': [for (final i in _game.placements) players[i].id],
+        'identicalNumbers': _game.rules.identicalNumbers,
+        'pendingDraw': _game.pendingDraw,
+        'playableCards': [
+          if (!finished && !_pendingUno && _game.isActive(index))
+            for (final card in _game.players[index].hand)
+              if (index == current
+                  ? _game.canPlay(card)
+                  : _game.canJumpIn(index, card))
+                card.id,
+        ],
         'botThinking': _botCanAct,
         if (players.any((p) => p.bot)) 'botDifficulty': _difficulty.name,
         'eventLog': List<String>.unmodifiable(_log),

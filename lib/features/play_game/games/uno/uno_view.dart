@@ -21,7 +21,16 @@ class UnoView extends StatelessWidget {
       final face = id.split('_').first;
       return face == 'WC' || face == 'W4';
     },
-    singleSelection: true,
+    singleSelection:
+      view.gameData['identicalNumbers'] != true ||
+      view.actions.any((a) => a.id == 'jumpIn'),
+    fallbackSwipeAction: 'jumpIn',
+    canSelectCard: (id) =>
+        (view.gameData['playableCards'] as List?)?.contains(id) ?? true,
+    resetSelectionFor: (id, selected) =>
+        selected.isNotEmpty &&
+        (!RegExp(r'^[RYGB][0-9]$').hasMatch(id.split('_').first) ||
+            selected.first.split('_').first != id.split('_').first),
     showDrawPile: true,
     deckLabel: 'UNO',
     showEventLog: true,

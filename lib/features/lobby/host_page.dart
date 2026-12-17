@@ -7,8 +7,7 @@ import 'package:flutter/services.dart';
 import '../../core/game/game_session.dart';
 import '../../core/game/hosting_room.dart';
 import '../play_game/game_page.dart';
-import '../play_game/games/poker/poker_definition.dart';
-import '../play_game/games/poker/poker_lobby_settings.dart';
+import '../play_game/game_registry.dart';
 import '../../core/services/app_settings.dart';
 import '../select_game/widgets/game_gallery_card.dart';
 import '../select_game/widgets/game_artwork_hero.dart';
@@ -234,11 +233,10 @@ class _HostPageState extends State<HostPage> {
                   : null,
             ),
 
-            if (session.definition is PokerDefinition)
-              PokerLobbySettings(
-                definition: session.definition as PokerDefinition,
-                onChanged: busy || session.started ? null : session.selectGame,
-              ),
+            GameRegistry.buildLobbySettings(
+              session.definition,
+              busy || session.started ? null : session.selectGame,
+            ),
             if (session.definition.configurableHandSize) ...[
               const SizedBox(height: 24),
               Text(

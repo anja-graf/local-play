@@ -10,7 +10,7 @@ class TableAction {
     final cards = json['cards'] ?? const [];
     require(id is String && id.length <= 100, 'Invalid action');
     require(
-      cards is List && cards.length <= 52 && cards.every((c) => c is String),
+      cards is List && cards.length <= 54 && cards.every((c) => c is String),
       'Invalid cards',
     );
     return TableAction(id as String, List<String>.from(cards as List));

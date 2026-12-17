@@ -360,3 +360,9 @@ select { padding: .5em; border: 1px solid var(--border); border-radius: 9px; max
 .swipe-card { touch-action: none; }
 .drag-card { position: fixed !important; z-index: 9998; pointer-events: none; margin: 0; opacity: 1; }
 .activity-history { max-height: 55vh; overflow-y: auto; }
+
+/* Continuous release-to-table flight; Free Play card backs are host-selected. */
+.pending-card-flight { position: fixed !important; z-index: 9998; pointer-events: none; margin: 0; opacity: 1; }
+.opponent-back { background-size: 100% 100%; background-repeat: no-repeat; }
+.table-flight { transform-origin: center; will-change: transform; }
+.table-flight:has(img) { background: transparent; border: 0; box-shadow: none; }

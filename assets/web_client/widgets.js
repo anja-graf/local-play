@@ -54,6 +54,7 @@ export function renderCards(id, values, { selected = new Set(), onToggle, assetR
     const selectable = typeof onToggle === 'function';
     const el = document.createElement(selectable || plan ? 'button' : 'span');
     el.dataset.cardId = value;
+    if (id === 'hand' && [...(document.querySelectorAll?.('.pending-card-flight') ?? [])].some(n => n.dataset.cardId === value)) el.style.opacity = '.12';
     el.className = 'card' + (selectable && selected.has(value) ? ' selected' : '');
     const label = labelResolver ? labelResolver(value) : value.replaceAll('_', ' ');
     const src = assetResolver ? assetResolver(value) : '/cards/' + encodeURIComponent(value) + '.svg';

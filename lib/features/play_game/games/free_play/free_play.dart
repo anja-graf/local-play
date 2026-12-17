@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../../../../core/game/game_model.dart';
+import 'free_play_options.dart';
 
 class _TableCard {
   final String id;
@@ -14,8 +15,20 @@ class FreePlay extends StandardCardGame {
   static const maxPlayers = 12;
   final List<_TableCard> _pile = [];
   String _status = 'Free play: agree on your own rules.';
-  FreePlay(List<TablePlayer> players, Random random, int initialHandSize)
-    : super(players, random) {
+  final FreePlayOptions options;
+  FreePlay(
+    List<TablePlayer> players,
+    Random random,
+    int initialHandSize, {
+    this.options = const FreePlayOptions(),
+  }) : super(players, random) {
+    require(options.valid, 'Invalid Free Play deck options');
+    if (options.lowestRank != 2 || options.jokers != 0) {
+      deck
+        ..clear()
+        ..addAll(options.cards())
+        ..shuffle(random);
+    }
     require(
       players.length >= minPlayers && players.length <= maxPlayers,
       'Invalid number of Free Play players',
@@ -44,19 +57,59 @@ class FreePlay extends StandardCardGame {
     if (id == 'draw') {
       draw(playerId);
       _status = '$name drew a card.';
+    } else if (id == 'drawTable') {
+      require(
+        cards.isEmpty && deck.isNotEmpty,
+        'The draw pile is empty or selection is invalid',
+      );
+      final card = deck.removeLast();
+      _pile.add(_TableCard(card, true));
+      _status = '$name drew a card to the table.';
+      announce(playerId, 'drawTable', 'Drew to table', publicCards: [card]);
+      return;
     } else if (id == 'play' || id == 'playHidden') {
       checkSelection(playerId, cards);
       removeCards(playerId, cards);
       _pile.addAll(cards.map((c) => _TableCard(c, id == 'play')));
       _status = '$name played ${cards.length} card(s).';
-    } else if (id == 'take') {
-      require(_pile.isNotEmpty, 'The table is empty');
-      handOf(playerId).add(_pile.removeLast().id);
-      _status = '$name took a table card.';
-    } else if (id == 'flip') {
-      require(_pile.isNotEmpty, 'The table is empty');
-      _pile.last.faceUp = !_pile.last.faceUp;
-      _status = '$name flipped the top card.';
+    } else if (id == 'take' ||
+        id == 'flip' ||
+        id.startsWith('take:') ||
+        id.startsWith('flip:')) {
+      require(
+        cards.isEmpty && _pile.isNotEmpty,
+        'The table is empty or selection is invalid',
+      );
+      final slot = id.contains(':')
+          ? int.tryParse(id.split(':').last)
+          : _pile.length - 1;
+      require(
+        slot != null && slot >= 0 && slot < _pile.length,
+        'Unknown table slot',
+      );
+      final index = slot!;
+      if (id.startsWith('take')) {
+        final card = _pile.removeAt(index);
+        handOf(playerId).add(card.id);
+        _status = '$name took a table card.';
+        announce(
+          playerId,
+          'take',
+          'Took a table card',
+          publicCards: card.faceUp ? [card.id] : const [],
+        );
+      } else {
+        final card = _pile[index];
+        card.faceUp = !card.faceUp;
+        _status = '$name flipped a table card.';
+        announce(
+          playerId,
+          'flip',
+          'Flipped a card',
+          publicCards: card.faceUp ? [card.id] : const [],
+        );
+      }
+      return;
     } else if (id.startsWith('give:')) {
       final target = id.substring(5);
       require(
@@ -135,18 +188,22 @@ class FreePlay extends StandardCardGame {
     playerId: playerId,
     status: _status,
     hand: List.of(handOf(playerId)),
-    table: _pile.reversed
-        .take(8)
-        .toList()
-        .reversed
-        .map((c) => c.faceUp ? c.id : 'back')
-        .toList(),
+    table: _pile.map((c) => c.faceUp ? c.id : 'back').toList(),
     tableLabel: 'Table · ${_pile.length} cards (top at right)',
     info: 'Draw pile: ${deck.length}',
-    gameData: {'drawCount': deck.length},
+    gameData: {
+      'drawCount': deck.length,
+      'cardBack': options.cardBack,
+      'cardSet': options.cardSet,
+      'cardBackAsset': options.asset('back'),
+      'tableSlots': [for (var i = 0; i < _pile.length; i++) i],
+    },
     publicPlayers: cardPlayers(),
     actions: [
-      if (deck.isNotEmpty) actionButton('draw', 'Draw card'),
+      if (deck.isNotEmpty) ...[
+        actionButton('draw', 'Draw card'),
+        actionButton('drawTable', 'Draw face up to table'),
+      ],
       if (handOf(playerId).isNotEmpty) ...[
         actionButton('play', 'Play face up', selection: true),
         actionButton('playHidden', 'Play face down', selection: true),
@@ -157,6 +214,10 @@ class FreePlay extends StandardCardGame {
       if (_pile.isNotEmpty) ...[
         actionButton('take', 'Take top card'),
         actionButton('flip', 'Flip top card'),
+        for (var i = 0; i < _pile.length; i++) ...[
+          actionButton('take:$i', 'Take card into hand'),
+          actionButton('flip:$i', 'Flip card'),
+        ],
       ],
       if (playerId == 'host') ...[
         if (deck.isNotEmpty) actionButton('shuffle', 'Shuffle draw pile'),

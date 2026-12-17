@@ -12,6 +12,8 @@ const Map<String, String> webClientAssets = {
   '/web/localizations.js': 'assets/web_client/localizations.js',
 
   '/web/games/default_game.js': 'assets/web_client/games/default_game.js',
+  '/web/games/free_play_assets.js':
+      'assets/web_client/games/free_play_assets.js',
 
   '/web/games/werewolf.js': 'assets/web_client/games/werewolf.js',
   '/web/games/uno.js': 'assets/web_client/games/uno.js',

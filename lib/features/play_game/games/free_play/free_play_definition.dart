@@ -3,9 +3,13 @@ import 'dart:math';
 import '../../../../core/game/game_definition.dart';
 import '../../../../core/game/game_model.dart';
 import 'free_play.dart';
+import 'free_play_options.dart';
 
 class FreePlayDefinition extends GameDefinition {
-  const FreePlayDefinition();
+  const FreePlayDefinition({this.options = const FreePlayOptions()});
+
+  final FreePlayOptions options;
+
   @override
   GameType get type => GameType.freePlay;
   @override
@@ -25,14 +29,12 @@ class FreePlayDefinition extends GameDefinition {
   @override
   int get maxInitialHandSize => 8;
   @override
-  int initialHandLimit(int playerCount) => min(
-    maxInitialHandSize,
-    suits.length * ranks.length ~/ max(1, playerCount),
-  );
+  int initialHandLimit(int playerCount) =>
+      min(maxInitialHandSize, options.deckSize ~/ max(1, playerCount));
   @override
   TableGame createGame(
     List<TablePlayer> players,
     Random random, {
     int initialHandSize = 5,
-  }) => FreePlay(players, random, initialHandSize);
+  }) => FreePlay(players, random, initialHandSize, options: options);
 }

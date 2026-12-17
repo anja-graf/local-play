@@ -219,7 +219,7 @@ function render() {
   const onAction = action => perform(action, displayedVersion);
   activeView.render(state, { busy, rerender: render, onAction });
   renderDeck(state, busy, onAction, t);
-  const deckOptions = state.actions.filter(a => ['shuffle','deal','collect'].includes(a.id));
+  const deckOptions = state.actions.filter(a => ['shuffle','deal','collect','drawTable'].includes(a.id));
   const openDeckMenu = () => chooseTableAction('Draw pile', deckOptions, id => onAction({ id, cards: [] }));
   $('drawDeck').oncontextmenu = !busy && deckOptions.length ? e => { e.preventDefault(); openDeckMenu(); } : null;
   $('deckActions')?.remove();
@@ -233,7 +233,9 @@ function render() {
   if (state.actions.some(a => ['draw','hit'].includes(a.id))) hint.push('Tap the deck to draw.');
   if (state.actions.some(a => a.id === 'playHidden')) hint.push('Tap a card for options.');
   if (deckOptions.length) hint.push('Tap ⋯ for deck actions.');
-  if (state.actions.some(a => ['take','flip'].includes(a.id))) hint.push('Tap the top table card for options.');
+  if (state.actions.some(a => a.id === 'drawTable')) hint.push('Drag the deck to the table, or use its menu.');
+  if (state.gameData?.identicalNumbers) hint.push('Tap identical number cards, then swipe one to play them together.');
+  if (state.actions.some(a => ['take','flip'].includes(a.id))) hint.push('Tap a table card to take or flip it.');
   $('swipeHint').textContent = hint.join('  '); show('swipeHint', hint.length > 0);
   if (!$('drawSection').hidden) show('cardSection', true);
   animations.update(state);
@@ -259,7 +261,7 @@ async function poll() {
 
 async function perform(action, version) {
   if (busy || !state || state.version !== version) { consumePlayOrigin(); return; }
-  if (action.id !== 'play' && !action.id.startsWith('play_')) consumePlayOrigin();
+  if (action.id !== 'play' && action.id !== 'jumpIn' && !action.id.startsWith('play_')) consumePlayOrigin();
   const flight = Array.isArray(state.gameData?.activity) ? [] : captureAction(action);
   let accepted = false;
   busy = true;

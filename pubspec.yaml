@@ -64,6 +64,7 @@ flutter:
   assets:
     - assets/web_client/games/
     - assets/cards/standard/
+    - assets/cards/free_play/
     - assets/cards/werewolf/
     - assets/web_client/
     - assets/cards/uno/

@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'uno_rules.dart';
+
 enum RobotDifficulty { easy, medium, hard }
 
 enum UnoColor { red, yellow, green, blue, wild }
@@ -67,6 +69,13 @@ class UnoGame {
   // Ranked mode keeps the first winner but lets the remaining seats play on.
   // The original single-winner mode remains available for direct callers.
   final bool continueAfterWin;
+  final UnoRules rules;
+  int pendingDraw = 0;
+  int drawPenalty(UnoCard card) => card.value == '+2'
+      ? 2
+      : card.value == '+4'
+      ? 4
+      : 0;
   final List<int> _placements = [];
   List<int> get placements => List.unmodifiable(_placements);
   String? winner;
@@ -84,15 +93,21 @@ class UnoGame {
     List<String> playerNames, {
     Set<int> botPlayers = const {},
     this.continueAfterWin = false,
+    this.rules = const UnoRules(),
     Random? random,
   }) : random = random ?? Random(),
        players = playerNames.asMap().entries.map((entry) {
          return UnoPlayer(entry.value, isBot: botPlayers.contains(entry.key));
        }).toList() {
+    if (rules.startingCards < 1 ||
+        rules.startingCards > 15 ||
+        rules.startingCards * players.length >= 76) {
+      throw ArgumentError('Invalid UNO starting hand size');
+    }
     _createDeck();
     _shuffle(drawPile);
 
-    for (var i = 0; i < 7; i++) {
+    for (var i = 0; i < rules.startingCards; i++) {
       for (final player in players) {
         player.hand.add(_drawFromPile());
       }
@@ -173,6 +188,7 @@ class UnoGame {
   }
 
   bool canPlay(UnoCard card) {
+    if (pendingDraw > 0) return drawPenalty(card) > 0;
     return card.isWild ||
         card.color == activeColor ||
         card.value == topCard.value;
@@ -219,6 +235,13 @@ class UnoGame {
     // The next player has taken their turn.
     _clearUno();
 
+    if (pendingDraw > 0) {
+      final count = _drawForPlayer(currentPlayer, pendingDraw);
+      pendingDraw = 0;
+      message = '${activePlayer.name} drew $count cards';
+      if (rules.skipAfterPenalty) _advanceTurn();
+      return;
+    }
     if (canDraw) {
       activePlayer.hand.add(_drawFromPile());
       message = '${activePlayer.name} drew a card';
@@ -228,10 +251,45 @@ class UnoGame {
     _advanceTurn();
   }
 
-  void playCard(UnoCard card, {UnoColor? chosenColor}) {
-    if (finished || !activePlayer.hand.contains(card) || !canPlay(card)) {
-      return;
+  bool canJumpIn(int index, UnoCard card) =>
+      rules.jumpIn &&
+      pendingDraw == 0 &&
+      (unoPlayerIndex == null || unoCalled) &&
+      isActive(index) &&
+      index != currentPlayer &&
+      players[index].hand.contains(card) &&
+      int.tryParse(card.value) != null &&
+      card.color == topCard.color &&
+      card.value == topCard.value;
+
+  void jumpIn(int index, UnoCard card) {
+    if (!canJumpIn(index, card)) return;
+    currentPlayer = index;
+    playCard(card);
+  }
+
+  bool canPlayCards(List<UnoCard> cards) {
+    if (finished ||
+        cards.isEmpty ||
+        cards.toSet().length != cards.length ||
+        !cards.every(activePlayer.hand.contains) ||
+        !canPlay(cards.first)) {
+      return false;
     }
+    if (cards.length == 1) return true;
+    final first = cards.first;
+    return rules.identicalNumbers &&
+        pendingDraw == 0 &&
+        int.tryParse(first.value) != null &&
+        cards.every((c) => c.color == first.color && c.value == first.value);
+  }
+
+  void playCard(UnoCard card, {UnoColor? chosenColor}) =>
+      playCards([card], chosenColor: chosenColor);
+
+  void playCards(List<UnoCard> cards, {UnoColor? chosenColor}) {
+    if (!canPlayCards(cards)) return;
+    final card = cards.first;
 
     // Playing or drawing ends the previous player's UNO opportunity.
     _clearUno();
@@ -240,8 +298,10 @@ class UnoGame {
     final player = activePlayer;
     final activeBeforePlay = activeCount;
 
-    player.hand.remove(card);
-    discardPile.add(card);
+    for (final item in cards) {
+      player.hand.remove(item);
+      discardPile.add(item);
+    }
 
     activeColor = card.isWild ? (chosenColor ?? UnoColor.red) : card.color;
 
@@ -262,6 +322,7 @@ class UnoGame {
         );
       }
       if (finished) {
+        pendingDraw = 0;
         message =
             '${player.name} finished #${_placements.indexOf(playerIndex) + 1}! '
             'All placements decided.';
@@ -275,7 +336,8 @@ class UnoGame {
       unoCalled = false;
     }
 
-    message = '${player.name} played ${card.label}';
+    message =
+        '${player.name} played ${cards.length > 1 ? '${cards.length} × ' : ''}${card.label}';
     if (placed) {
       message += _placements.length == 1
           ? ' — ${player.name} wins!'
@@ -301,17 +363,17 @@ class UnoGame {
         break;
 
       case '+2':
-        final target = _nextIndex(currentPlayer);
-        final count = _drawForPlayer(target, 2);
-        steps = 2;
-        message += ' - ${players[target].name} draws $count';
-        break;
-
       case '+4':
-        final targetFour = _nextIndex(currentPlayer);
-        final countFour = _drawForPlayer(targetFour, 4);
-        steps = 2;
-        message += ' - ${players[targetFour].name} draws $countFour';
+        final amount = drawPenalty(card);
+        if (rules.stackDrawCards) {
+          pendingDraw += amount;
+          message += ' - draw $pendingDraw or stack';
+        } else {
+          final target = _nextIndex(currentPlayer);
+          final count = _drawForPlayer(target, amount);
+          steps = rules.skipAfterPenalty ? 2 : 1;
+          message += ' - ${players[target].name} draws $count';
+        }
         break;
     }
 

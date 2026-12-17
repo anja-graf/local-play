@@ -8,6 +8,7 @@ class CardHand extends StatelessWidget {
   final List<String> cards;
   final Set<String> selected;
   final ValueChanged<String>? onToggleCard;
+  final ValueChanged<int>? onTapIndex;
   final String emptyText;
   final String Function(String)? assetFor;
   final String Function(String)? labelFor;
@@ -23,6 +24,7 @@ class CardHand extends StatelessWidget {
     required this.cards,
     this.selected = const <String>{},
     this.onToggleCard,
+    this.onTapIndex,
     this.emptyText = 'No cards',
     this.assetFor,
     this.labelFor,
@@ -59,9 +61,17 @@ class CardHand extends StatelessWidget {
     final faces = <Widget>[
       for (var i = 0; i < cards.length; i++)
         GestureDetector(
-          onTap: onToggleCard == null ? null : () => onToggleCard!(cards[i]),
+          onTap: onTapIndex != null
+              ? () => onTapIndex!(i)
+              : onToggleCard == null
+              ? null
+              : () => onToggleCard!(cards[i]),
           child: i == cards.length - 1 && lastAnchor != null
-              ? ActivityAnchor(name: lastAnchor!, child: _face(cards[i]))
+              ? ActivityAnchor(
+                  name: lastAnchor!,
+                  cardId: cards[i],
+                  child: _face(cards[i]),
+                )
               : _face(cards[i]),
         ),
     ];

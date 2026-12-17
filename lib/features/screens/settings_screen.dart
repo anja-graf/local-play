@@ -219,46 +219,6 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
 
-              // GAME PREFERENCES
-              sectionTitle(context, context.l10n.gamePreferences),
-              settingCard(
-                context: context,
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.style),
-                    title: Text(context.l10n.cardBack),
-                    trailing: dropdown<String>(
-                      context: context,
-                      value: settings.cardBack,
-                      items: [
-                        DropdownMenuItem(
-                          value: 'classic',
-                          child: Text(context.l10n.classic),
-                        ),
-                        DropdownMenuItem(
-                          value: 'blue',
-                          child: Text(context.l10n.blue),
-                        ),
-                        DropdownMenuItem(
-                          value: 'red',
-                          child: Text(context.l10n.red),
-                        ),
-                        DropdownMenuItem(
-                          value: 'green',
-                          child: Text(context.l10n.green),
-                        ),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          settings.setCardBack(value);
-                          dismissDropdownFocus();
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-
               // ACCESSIBILITY
               sectionTitle(context, context.l10n.accessibility),
               settingCard(
@@ -309,6 +269,30 @@ class SettingsScreen extends StatelessWidget {
                             style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(height: 1.5),
                           ),
+                          const SizedBox(height: 24),
+                          const Divider(),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Made with ♥ by',
+                            style: Theme.of(context).textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Anja Graf\nSarah Wattar\nTaiba Abdul Karim\n',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.5,
+                                ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Örebro University · 2026',
+                            style: Theme.of(context).textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
                         ],
                       );
                     },
@@ -319,10 +303,27 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 30),
 
               Center(
-                child: Text(
-                  'Local Play ♥',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: colors.onSurfaceVariant),
+                child: Column(
+                  children: [
+                    Text(
+                      'Made with ♥ by',
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Anja · Sarah · Taiba',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Örebro University · 2026',
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
+                    ),
+                  ],
                 ),
               ),
 

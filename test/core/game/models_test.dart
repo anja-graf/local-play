@@ -33,7 +33,7 @@ void main() {
         'id': 'play',
         'cards': [1],
       },
-      {'id': 'play', 'cards': List.filled(53, 'heart_ace')},
+      {'id': 'play', 'cards': List.filled(55, 'heart_ace')},
     ]) {
       expect(() => TableAction.fromJson(payload), throwsA(isA<RuleError>()));
     }

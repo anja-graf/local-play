@@ -3,9 +3,11 @@ import 'dart:math';
 import '../../../../core/game/game_definition.dart';
 import '../../../../core/game/game_model.dart';
 import 'uno_table_game.dart';
+import 'uno_rules.dart';
 
 class UnoDefinition extends GameDefinition {
-  const UnoDefinition();
+  const UnoDefinition({this.rules = const UnoRules()});
+  final UnoRules rules;
 
   @override
   GameType get type => GameType.uno;
@@ -37,6 +39,6 @@ class UnoDefinition extends GameDefinition {
     Random random, {
     int initialHandSize = 5,
   }) {
-    return UnoTableGame(players, random);
+    return UnoTableGame(players, random, rules: rules);
   }
 }

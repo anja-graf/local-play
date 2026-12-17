@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:localplay/l10n/localization.dart';
 
 import '../../../core/game/game_model.dart';
@@ -10,19 +11,37 @@ import 'playing_card.dart';
 // The layer is presentation only: it never submits a game action. All clients
 // consume the same bounded, public events, independently of polling frequency.
 class _ActivityAnchors extends InheritedWidget {
-  const _ActivityAnchors({required this.anchors, required super.child});
+  const _ActivityAnchors({
+    required this.anchors,
+    this.hiddenCard,
+    required super.child,
+  });
+  final String? hiddenCard;
   final _AnchorStore anchors;
   static _AnchorStore? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ActivityAnchors>()?.anchors;
   @override
   bool updateShouldNotify(_ActivityAnchors oldWidget) =>
-      anchors != oldWidget.anchors;
+      anchors != oldWidget.anchors || hiddenCard != oldWidget.hiddenCard;
+}
+
+class _PlayRelease {
+  _PlayRelease(this.point, this.size, this.onHandoff);
+  final Offset point;
+  final Size? size;
+  final VoidCallback? onHandoff;
+  bool _done = false;
+  void finish() {
+    if (_done) return;
+    _done = true;
+    onHandoff?.call();
+  }
 }
 
 class _AnchorStore {
   final keys = <String, GlobalKey>{};
   String Function(String)? cardAsset;
-  Offset? playOrigin;
+  _PlayRelease? playRelease;
   GlobalKey keyFor(String name) => keys.putIfAbsent(name, () => GlobalKey());
 }
 
@@ -33,6 +52,7 @@ class ActivityAnchor extends StatelessWidget {
     required this.name,
     required this.child,
     this.assetFor,
+    this.cardId,
   });
   static bool hasHeader(BuildContext context) =>
       _ActivityAnchors.of(context) != null;
@@ -45,23 +65,42 @@ class ActivityAnchor extends StatelessWidget {
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
-  static VoidCallback rememberPlayOrigin(BuildContext context, Offset point) {
+  static VoidCallback rememberPlayOrigin(
+    BuildContext context,
+    Offset point, {
+    Size? size,
+    VoidCallback? onHandoff,
+  }) {
     final store = _ActivityAnchors.of(context);
-    store?.playOrigin = point;
+    final release = _PlayRelease(point, size, onHandoff);
+    store?.playRelease?.finish();
+    store?.playRelease = release;
+    // If consumed by a public event, the activity layer owns cleanup.
     return () {
-      if (store?.playOrigin == point) store?.playOrigin = null;
+      if (store == null || identical(store.playRelease, release)) {
+        if (store != null) store.playRelease = null;
+        release.finish();
+      }
     };
   }
 
   final String name;
+  final String? cardId;
   final Widget child;
   final String Function(String)? assetFor;
   @override
   Widget build(BuildContext context) {
-    final store = _ActivityAnchors.of(context);
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<_ActivityAnchors>();
+    final store = scope?.anchors;
     if (store == null) return child;
     if (assetFor != null) store.cardAsset = assetFor;
-    return KeyedSubtree(key: store.keyFor(name), child: child);
+    final hide =
+        name == 'discard' && cardId != null && scope?.hiddenCard == cardId;
+    return KeyedSubtree(
+      key: store.keyFor(name),
+      child: hide ? Opacity(opacity: 0, child: child) : child,
+    );
   }
 }
 
@@ -154,6 +193,26 @@ class _TableActivityLayerState extends State<TableActivityLayer>
   late final AnimationController _animation;
   Map<String, dynamic>? _flight;
   Offset _from = Offset.zero, _to = Offset.zero;
+  Size _fromSize = const Size(82, 112), _toSize = const Size(82, 112);
+  String? _hiddenCard;
+  int? _hiddenEvent;
+
+  void _clearQueue() {
+    for (final event in _queue) {
+      (event['_release'] as _PlayRelease?)?.finish();
+    }
+    _queue.clear();
+    _anchors.playRelease?.finish();
+    _anchors.playRelease = null;
+  }
+
+  void _finishLanding(Map<String, dynamic>? event) {
+    if (event != null && event['id'] == _hiddenEvent) {
+      _hiddenCard = null;
+      _hiddenEvent = null;
+    }
+  }
+
   int _seen = 0;
   bool _scheduled = false;
 
@@ -164,11 +223,14 @@ class _TableActivityLayerState extends State<TableActivityLayer>
     _seen = events.isEmpty ? 0 : events.last['id'] as int;
     _animation = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 540),
+      duration: const Duration(milliseconds: 380),
     );
     _animation.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted) {
-        setState(() => _flight = null);
+        setState(() {
+          _finishLanding(_flight);
+          _flight = null;
+        });
         _schedule();
       }
     });
@@ -182,13 +244,43 @@ class _TableActivityLayerState extends State<TableActivityLayer>
             widget.view.gameData['activityRound'] ||
         oldWidget.view.you != widget.view.you ||
         oldWidget.view.gameType != widget.view.gameType) {
-      _queue.clear();
+      _clearQueue();
+      (_flight?['_release'] as _PlayRelease?)?.finish();
       _animation.stop();
       _flight = null;
+      _hiddenCard = null;
+      _hiddenEvent = null;
       _anchors.cardAsset = null;
-      _anchors.playOrigin = null;
       _seen = events.isEmpty ? 0 : events.last['id'] as int;
       return;
+    }
+    if (oldWidget.view.table.lastOrNull != widget.view.table.lastOrNull) {
+      _hiddenCard = null;
+      _hiddenEvent = null;
+    }
+    final latest = events.lastOrNull;
+    if (latest != null &&
+        latest['id'] is int &&
+        (latest['id'] as int) > _seen) {
+      // A penalty draw may follow a play in the same version. Hide only the
+      // latest actually visible destination, not a stale card in the queue.
+      final arrivals = events
+          .where(
+            (e) =>
+                (e['id'] as int) > _seen &&
+                (e['kind'] == 'play' || e['kind'] == 'drawTable'),
+          )
+          .toList();
+      if (arrivals.isNotEmpty && widget.view.table.isNotEmpty) {
+        final arrival = arrivals.last;
+        final cards = (arrival['cards'] as List? ?? const []);
+        final visible = widget.view.table.last;
+        if (cards.lastOrNull == visible ||
+            (cards.isEmpty && visible == 'back')) {
+          _hiddenCard = visible;
+          _hiddenEvent = arrival['id'] as int;
+        }
+      }
     }
     for (final event in events) {
       final id = event['id'] as int;
@@ -197,6 +289,7 @@ class _TableActivityLayerState extends State<TableActivityLayer>
         if ([
           'play',
           'draw',
+          'drawTable',
           'give',
           'take',
           'chips',
@@ -205,14 +298,18 @@ class _TableActivityLayerState extends State<TableActivityLayer>
           'move',
         ].contains(event['kind'])) {
           if (event['kind'] == 'play' && event['actor'] == widget.view.you) {
-            event['_localOrigin'] = _anchors.playOrigin;
-            _anchors.playOrigin = null;
+            event['_release'] = _anchors.playRelease;
+            _anchors.playRelease = null;
           }
           _queue.add(event);
         }
       }
     }
-    if (_queue.length > 8) _queue.removeRange(0, _queue.length - 8);
+    while (_queue.length > 8) {
+      final discarded = _queue.removeAt(0);
+      (discarded['_release'] as _PlayRelease?)?.finish();
+      _finishLanding(discarded);
+    }
     _schedule();
   }
 
@@ -223,8 +320,11 @@ class _TableActivityLayerState extends State<TableActivityLayer>
       _scheduled = false;
       if (!mounted || _queue.isEmpty || _flight != null) return;
       if (MediaQuery.disableAnimationsOf(context)) {
-        _queue.clear();
-        _anchors.playOrigin = null;
+        _clearQueue();
+        setState(() {
+          _hiddenCard = null;
+          _hiddenEvent = null;
+        });
         return;
       }
       final event = _queue.removeAt(0);
@@ -236,6 +336,7 @@ class _TableActivityLayerState extends State<TableActivityLayer>
       final kind = event['kind'];
       final (source, destination) = switch (kind) {
         'draw' => ('deck', player),
+        'drawTable' => ('deck', 'table'),
         'take' => ('table', player),
         'give' => (player, target),
         'chips' => (actor, 'pot'),
@@ -244,7 +345,8 @@ class _TableActivityLayerState extends State<TableActivityLayer>
         'move' => (actor, 'board'),
         _ => (player, 'table'),
       };
-      final origin = event['_localOrigin'] as Offset?;
+      final release = event['_release'] as _PlayRelease?;
+      final origin = release?.point;
       final root = _root.currentContext?.findRenderObject();
       final localOrigin = origin != null && root is RenderBox
           ? root.globalToLocal(origin)
@@ -259,17 +361,49 @@ class _TableActivityLayerState extends State<TableActivityLayer>
           ? _point('discard') ?? _point('table')
           : _point(destination);
       if (start == null || end == null) {
+        release?.finish();
+        setState(() => _finishLanding(event));
         _schedule();
         return;
       }
+      final baseSize = const Size(82, 112);
+      final isCard = [
+        'play',
+        'draw',
+        'drawTable',
+        'take',
+        'give',
+      ].contains(kind);
+      final actualSource = _anchorSize(source);
+      final actualTarget = _anchorSize(
+        destination == 'table' ? 'discard' : destination,
+      );
       setState(() {
         _from = start;
         _to = end;
         _flight = event;
+        _fromSize = !isCard
+            ? baseSize
+            : release?.size ??
+                  (source == 'deck'
+                      ? actualSource ?? baseSize
+                      : const Size(48, 65));
+        _toSize = !isCard
+            ? baseSize
+            : destination == 'table'
+            ? actualTarget ?? baseSize
+            : const Size(48, 65);
       });
+      // The first flight frame replaces the finger's ghost, without a gap.
+      WidgetsBinding.instance.addPostFrameCallback((_) => release?.finish());
       _animation.forward(from: 0);
     });
     WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  Size? _anchorSize(String name) {
+    final box = _anchors.keys[name]?.currentContext?.findRenderObject();
+    return box is RenderBox && box.attached && box.hasSize ? box.size : null;
   }
 
   Offset? _point(String name) {
@@ -306,6 +440,8 @@ class _TableActivityLayerState extends State<TableActivityLayer>
 
   @override
   void dispose() {
+    _clearQueue();
+    (_flight?['_release'] as _PlayRelease?)?.finish();
     _animation.dispose();
     super.dispose();
   }
@@ -314,7 +450,7 @@ class _TableActivityLayerState extends State<TableActivityLayer>
     final kind = event['kind'];
     final cards = event['cards'];
     final asset = _anchors.cardAsset;
-    if (kind == 'play' &&
+    if (['play', 'drawTable', 'take'].contains(kind) &&
         cards is List &&
         cards.isNotEmpty &&
         cards.last is String &&
@@ -323,8 +459,18 @@ class _TableActivityLayerState extends State<TableActivityLayer>
       return PlayingCard(
         assetPath: asset(id),
         label: id,
-        width: 42,
-        height: 58,
+        width: 72,
+        height: 102,
+      );
+    }
+    if (['play', 'draw', 'take', 'give'].contains(kind) &&
+        widget.view.gameData['cardBack'] != null &&
+        asset != null) {
+      return PlayingCard(
+        assetPath: asset('back'),
+        label: 'Card back',
+        width: 72,
+        height: 102,
       );
     }
     final chips = kind == 'chips' || kind == 'payout';
@@ -339,8 +485,8 @@ class _TableActivityLayerState extends State<TableActivityLayer>
         ],
       ),
       child: SizedBox(
-        width: chips ? 52 : 42,
-        height: chips ? 52 : 58,
+        width: chips ? 52 : 72,
+        height: chips ? 52 : 102,
         child: Center(
           child: chips || roll
               ? Text(
@@ -363,6 +509,7 @@ class _TableActivityLayerState extends State<TableActivityLayer>
   @override
   Widget build(BuildContext context) => _ActivityAnchors(
     anchors: _anchors,
+    hiddenCard: _hiddenCard,
     child: Stack(
       key: _root,
       fit: StackFit.expand,
@@ -389,30 +536,37 @@ class _TableActivityLayerState extends State<TableActivityLayer>
         if (_flight != null)
           AnimatedBuilder(
             animation: _animation,
-            builder: (context, _) {
-              final t = Curves.easeInOutCubic.transform(_animation.value);
+            builder: (context, child) {
+              final local = _flight?['_release'] != null;
+              final t = (local ? Curves.easeOutCubic : Curves.easeInOutCubic)
+                  .transform(_animation.value);
+              final arc = local
+                  ? 0.0
+                  : math.min(20.0, (_to - _from).distance * .08);
               final p =
                   Offset.lerp(_from, _to, t)! +
-                  Offset(0, -36 * math.sin(t * math.pi));
+                  Offset(0, -arc * math.sin(t * math.pi));
+              final size = Size.lerp(_fromSize, _toSize, t)!;
               return Positioned(
-                left: p.dx,
-                top: p.dy,
-                child: FractionalTranslation(
-                  translation: const Offset(-.5, -.5),
-                  child: IgnorePointer(
-                    child: ExcludeSemantics(
-                      child: Opacity(
-                        opacity: t > .90 ? (1 - t) / .10 : 1,
-                        child: Transform.rotate(
-                          angle: .18 * math.sin(t * math.pi),
-                          child: _flightFace(_flight!),
-                        ),
+                left: p.dx - size.width / 2,
+                top: p.dy - size.height / 2,
+                width: size.width,
+                height: size.height,
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SizedBox(
+                        width: 82,
+                        height: 112,
+                        child: Center(child: child),
                       ),
                     ),
                   ),
                 ),
               );
             },
+            child: _flightFace(_flight!),
           ),
       ],
     ),
@@ -421,8 +575,9 @@ class _TableActivityLayerState extends State<TableActivityLayer>
 
 /// A small, overlapping fan. Only the public card count is used.
 class OpponentHand extends StatelessWidget {
-  const OpponentHand({super.key, required this.count});
+  const OpponentHand({super.key, required this.count, this.backAsset});
   final int count;
+  final String? backAsset;
   @override
   Widget build(BuildContext context) {
     final visible = math.min(count, 7);
@@ -463,11 +618,13 @@ class OpponentHand extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: Icon(
-                            Icons.diamond_outlined,
-                            size: 9,
-                            color: colors.onPrimary,
-                          ),
+                          child: backAsset == null
+                              ? Icon(
+                                  Icons.diamond_outlined,
+                                  size: 9,
+                                  color: colors.onPrimary,
+                                )
+                              : SvgPicture.asset(backAsset!, fit: BoxFit.fill),
                         ),
                       ),
                     ),
@@ -720,7 +877,11 @@ class _ActivityHeader extends StatelessWidget {
                                 style: theme.textTheme.labelLarge,
                               ),
                               if (p.id != view.you && p.count != null)
-                                OpponentHand(count: p.count!),
+                                OpponentHand(
+                                  count: p.count!,
+                                  backAsset:
+                                      view.gameData['cardBackAsset'] as String?,
+                                ),
                               if (p.note.isNotEmpty)
                                 Text(
                                   p.note,

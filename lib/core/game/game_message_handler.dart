@@ -12,6 +12,15 @@ class GameMessageHandler {
   // Only expose known assets, never arbitrary bundle paths from a URL.
   static Map<String, String> get cardAssets => {
     '/cards/back.svg': 'assets/cards/standard/back.svg',
+    for (final back in ['blue', 'red', 'green'])
+      '/cards/free_play/back_$back.svg':
+          'assets/cards/free_play/back_$back.svg',
+    for (final joker in ['joker_red', 'joker_black'])
+      '/cards/free_play/$joker.svg': 'assets/cards/free_play/$joker.svg',
+    for (final suit in suits)
+      for (final rank in ranks)
+        '/cards/free_play/${suit}_$rank.svg':
+            'assets/cards/free_play/${suit}_$rank.svg',
     for (final suit in suits)
       for (final rank in ranks)
         '/cards/${suit}_$rank.svg': 'assets/cards/standard/${suit}_$rank.svg',

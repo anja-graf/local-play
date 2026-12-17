@@ -52,6 +52,7 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
     _origin = box.localToGlobal(Offset.zero);
     _size = box.size;
     _offset = Offset.zero;
+    final draggedChild = widget.child;
     _drag = OverlayEntry(
       builder: (_) {
         final position = overlayBox.globalToLocal(_origin + _offset);
@@ -63,7 +64,7 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
           child: IgnorePointer(
             child: Material(
               type: MaterialType.transparency,
-              child: widget.child,
+              child: draggedChild,
             ),
           ),
         );
@@ -102,13 +103,23 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
         _offset.dy <= -widget.threshold ||
         (velocity.dy < -700 && _offset.dy < -20);
     final play = _playAtStart ?? widget.onPlay;
-    _removeDrag();
     if (!widget.enabled || (!hit && !swipe)) {
-      setState(() {});
+      _cancel();
       return;
     }
-    // The accepted public event owns the flight, starting at the release point.
-    final clearOrigin = ActivityAnchor.rememberPlayOrigin(context, center);
+    // Transfer ownership of the exact finger ghost to the accepted-event layer.
+    // It remains visible through the version change (and wild-colour dialog).
+    final ghost = _drag!;
+    _drag = null;
+    final clearOrigin = ActivityAnchor.rememberPlayOrigin(
+      context,
+      center,
+      size: _size,
+      onHandoff: () {
+        ghost.remove();
+        ghost.dispose();
+      },
+    );
     setState(() => _sending = true);
     HapticFeedback.mediumImpact();
     try {
@@ -172,7 +183,10 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
             if (_held) _cancel();
           }
         : null,
-    child: Opacity(opacity: _drag != null ? .18 : 1, child: widget.child),
+    child: Opacity(
+      opacity: _drag != null || _sending ? .12 : 1,
+      child: widget.child,
+    ),
   );
 }
 
@@ -323,6 +337,10 @@ class CardEntrance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (ActivityAnchor.hasHeader(context) ||
+        MediaQuery.disableAnimationsOf(context)) {
+      return child;
+    }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: duration,

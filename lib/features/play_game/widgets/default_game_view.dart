@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:localplay/l10n/localization.dart';
 
 import '../../../core/game/game_model.dart';
@@ -30,6 +31,7 @@ class DefaultGameView extends StatefulWidget {
   final String? Function(String)? directSwipeAction;
   final String? fallbackSwipeAction;
   final bool Function(String)? canSelectCard;
+  final bool Function(String, Set<String>)? resetSelectionFor;
   final String drawActionId;
   final bool showEventLog;
   final bool showDiscardTop;
@@ -53,6 +55,7 @@ class DefaultGameView extends StatefulWidget {
     this.directSwipeAction,
     this.fallbackSwipeAction,
     this.canSelectCard,
+    this.resetSelectionFor,
     this.drawActionId = 'draw',
     this.showEventLog = false,
     this.showDiscardTop = false,
@@ -78,6 +81,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
   void didUpdateWidget(covariant DefaultGameView oldWidget) {
     super.didUpdateWidget(oldWidget);
     selected.retainAll(view.hand);
+    if (widget.canSelectCard != null) {
+      selected.removeWhere((id) => !widget.canSelectCard!(id));
+    }
     final before = _selectionIds(oldWidget.view);
     final after = _selectionIds(view);
     if (!_canSelect ||
@@ -100,7 +106,10 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     }
     setState(() {
       if (selected.remove(id)) return;
-      if (widget.singleSelection) selected.clear();
+      if (widget.singleSelection ||
+          (widget.resetSelectionFor?.call(id, selected) ?? false)) {
+        selected.clear();
+      }
       selected.add(id);
     });
   }
@@ -256,7 +265,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
   Future<void> _deckMenu() async {
     final version = view.version;
     final choices = view.actions
-        .where((a) => ['shuffle', 'deal', 'collect'].contains(a.id))
+        .where(
+          (a) => ['shuffle', 'deal', 'collect', 'drawTable'].contains(a.id),
+        )
         .toList();
     if (choices.isEmpty) return;
     final choice = await showModalBottomSheet<String>(
@@ -279,10 +290,11 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     if (action != null) _perform(action);
   }
 
-  Future<void> _tableMenu() async {
+  Future<void> _tableMenu([int? slot]) async {
     final version = view.version;
+    final suffix = slot == null ? '' : ':$slot';
     final choices = view.actions
-        .where((a) => a.id == 'take' || a.id == 'flip')
+        .where((a) => a.id == 'take$suffix' || a.id == 'flip$suffix')
         .toList();
     if (choices.isEmpty) return;
     final choice = await showModalBottomSheet<String>(
@@ -384,6 +396,8 @@ class _DefaultGameViewState extends State<DefaultGameView> {
       if (!a.id.startsWith('difficulty_') &&
           !a.id.startsWith('play_') &&
           a.id != 'bot_step' &&
+          !a.id.startsWith('take:') &&
+          !a.id.startsWith('flip:') &&
           (widget.isWild == null ||
               selected.length != 1 ||
               !a.selection ||
@@ -398,8 +412,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     textAlign: TextAlign.center,
   );
 
-  bool get _hasDeckMenu =>
-      view.actions.any((a) => ['shuffle', 'deal', 'collect'].contains(a.id));
+  bool get _hasDeckMenu => view.actions.any(
+    (a) => ['shuffle', 'deal', 'collect', 'drawTable'].contains(a.id),
+  );
 
   bool _redundant(ActionView a, List<String> cards) =>
       (a.id == widget.drawActionId &&
@@ -410,7 +425,14 @@ class _DefaultGameViewState extends State<DefaultGameView> {
       (a.id.startsWith('give:') &&
           selected.isEmpty &&
           view.actionById('playHidden') != null) ||
-      ['take', 'flip', 'shuffle', 'deal', 'collect'].contains(a.id);
+      [
+        'take',
+        'flip',
+        'shuffle',
+        'deal',
+        'collect',
+        'drawTable',
+      ].contains(a.id);
 
   Widget _gestureHint(List<String> cards) {
     final hints = <String>[
@@ -418,9 +440,15 @@ class _DefaultGameViewState extends State<DefaultGameView> {
         'Swipe up or hold and drag a card to the table.',
       if (view.actionById(widget.drawActionId) != null) 'Tap the deck to draw.',
       if (view.actionById('playHidden') != null) 'Tap a card for options.',
+      if (view.gameData['identicalNumbers'] == true)
+        'Tap identical number cards, then swipe one to play them together.',
+      if (view.actionById('jumpIn') != null)
+        'You can jump in with an identical card.',
       if (_hasDeckMenu) 'Hold the deck or tap ⋯ for deck actions.',
+      if (view.actionById('drawTable') != null)
+        'Drag the deck to the table, or use its menu.',
       if (view.actionById('take') != null || view.actionById('flip') != null)
-        'Tap the top table card for options.',
+        'Tap a table card to take or flip it.',
     ];
     return hints.isEmpty
         ? const SizedBox.shrink()
@@ -467,7 +495,17 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     labelFor: widget.labelFor,
     showNames: widget.showCardNames,
     scroll: true,
-    lastAnchor: widget.showDiscardTop ? null : 'discard',
+    lastAnchor: widget.showDiscardTop && !ActivityAnchor.hasHeader(context)
+        ? null
+        : 'discard',
+    onTapIndex: view.gameData['tableSlots'] is List
+        ? (index) {
+            final slots = view.gameData['tableSlots'] as List;
+            if (index < slots.length && slots[index] is int) {
+              _tableMenu(slots[index] as int);
+            }
+          }
+        : null,
     onToggleCard:
         view.actionById('take') != null || view.actionById('flip') != null
         ? (id) {
@@ -482,6 +520,43 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final back = widget.deckAsset;
     final showDeck = widget.showDrawPile || draw != null;
     final table = _table();
+    final canDrawTable = view.actionById('drawTable') != null;
+    final currentVersion = view.version;
+    final deckFace = back == null && widget.deckLabel == null
+        ? null
+        : Container(
+            width: 72,
+            height: 102,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.black87,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.white70),
+            ),
+            child: back != null
+                ? (back.endsWith('.svg')
+                      ? SvgPicture.asset(back, fit: BoxFit.contain)
+                      : Image.asset(
+                          back,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) =>
+                              const Icon(Icons.style, color: Colors.white),
+                        ))
+                : Text(
+                    widget.deckLabel!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+          );
+    final pile = DeckPile(
+      view: view,
+      onAction: (action) => draw != null && _perform(draw, action.cards),
+      actionId: drawId,
+      back: deckFace,
+    );
     final deckWidget = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -509,45 +584,24 @@ class _DefaultGameViewState extends State<DefaultGameView> {
         ActivityAnchor(
           name: 'deck',
           child: GestureDetector(
-            onLongPress:
-                view.actions.any(
-                  (a) => ['shuffle', 'deal', 'collect'].contains(a.id),
-                )
-                ? _deckMenu
-                : null,
-            child: DeckPile(
-              view: view,
-              onAction: (action) =>
-                  draw != null && _perform(draw, action.cards),
-              actionId: drawId,
-              back: back == null && widget.deckLabel == null
-                  ? null
-                  : Container(
-                      width: 72,
-                      height: 102,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.black87,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.white70),
-                      ),
-                      child: back != null
-                          ? Image.asset(
-                              back,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) =>
-                                  const Icon(Icons.style, color: Colors.white),
-                            )
-                          : Text(
-                              widget.deckLabel!,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+            onLongPress: _hasDeckMenu ? _deckMenu : null,
+            child: canDrawTable
+                ? Draggable<int>(
+                    data: currentVersion,
+                    affinity: Axis.horizontal,
+                    feedback: Material(
+                      type: MaterialType.transparency,
+                      child:
+                          deckFace ??
+                          const SizedBox(
+                            width: 72,
+                            height: 102,
+                            child: Card(child: Icon(Icons.style)),
+                          ),
                     ),
-            ),
+                    child: pile,
+                  )
+                : pile,
           ),
         ),
         if (view.gameData['drawCount'] case final int count)
@@ -564,7 +618,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
           assetFor: widget.assetFor ?? (id) => 'assets/cards/standard/$id.svg',
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 112, minWidth: 80),
-            child: widget.showDiscardTop
+            child: widget.showDiscardTop && !ActivityAnchor.hasHeader(context)
                 ? AnimatedSwitcher(
                     duration: const Duration(milliseconds: 350),
                     transitionBuilder: (child, animation) => ScaleTransition(
@@ -581,6 +635,31 @@ class _DefaultGameViewState extends State<DefaultGameView> {
         ),
       ],
     );
+    final dropTable = canDrawTable
+        ? DragTarget<int>(
+            onWillAcceptWithDetails: (details) =>
+                details.data == view.version &&
+                view.actionById('drawTable') != null,
+            onAcceptWithDetails: (details) {
+              final action = view.actionById('drawTable');
+              if (details.data == view.version && action != null) {
+                _perform(action);
+              }
+            },
+            builder: (context, candidates, rejected) => DecoratedBox(
+              decoration: BoxDecoration(
+                border: candidates.isEmpty
+                    ? null
+                    : Border.all(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 2,
+                      ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: tableWidget,
+            ),
+          )
+        : tableWidget;
     final colors = Theme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -591,13 +670,13 @@ class _DefaultGameViewState extends State<DefaultGameView> {
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: !showDeck
-            ? tableWidget
+            ? dropTable
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Flexible(flex: 2, child: deckWidget),
                   const SizedBox(width: 8),
-                  Expanded(flex: 3, child: tableWidget),
+                  Expanded(flex: 3, child: dropTable),
                 ],
               ),
       ),

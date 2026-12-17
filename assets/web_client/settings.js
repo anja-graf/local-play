@@ -1,4 +1,4 @@
-import { languageNames, messages } from './localizations.js';
+import { languageNames, messages, gameMessages } from './localizations.js';
 
 const STORAGE_KEY = 'localplay-settings-v1';
 const defaults = Object.freeze({ language: 'system', theme: 'system', textSize: 100, highContrast: false });
@@ -18,6 +18,7 @@ function readSettings() {
 }
 let settings = readSettings();
 function systemLanguage() {
+  if (typeof navigator === "undefined") return "en";
   for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language]) {
     const code = (tag || '').toLowerCase().split('-')[0];
     const normalized = ({ no: 'nb', nn: 'nb', iw: 'he', in: 'id' })[code] || code;
@@ -97,3 +98,40 @@ export function initSettings(onChange) {
   window.addEventListener('languagechange', () => { if (settings.language === 'system') { apply(); onChange(); } });
   apply();
 }
+
+// Translate display text only; the raw host state remains unchanged.
+const gamePlaceholder = /\{(\w+)\}/g;
+const gameNumeric = new Set(['count', 'number', 'min', 'max', 'current']);
+const gameNested = new Set(['color', 'role', 'result']);
+const templateCache = new Map();
+const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function translateGameText(language, value) {
+  if (typeof value !== 'string' || !value || language === 'en') return value;
+  const catalogue = gameMessages[language];
+  if (!catalogue) return value;
+  if (!templateCache.has(language)) {
+    const templates = Object.entries(catalogue).filter(([key]) => /\{\w+\}/.test(key))
+      .sort(([a],[b]) => b.replace(gamePlaceholder,'').length - a.replace(gamePlaceholder,'').length)
+      .map(([source, translated]) => {
+        const names = []; let offset = 0, regex = '^';
+        for (const m of source.matchAll(gamePlaceholder)) {
+          regex += escapeRegex(source.slice(offset, m.index)); names.push(m[1]);
+          regex += gameNumeric.has(m[1]) ? '(\\d+)' : '(.+?)'; offset = m.index + m[0].length;
+        }
+        return {source, names, translated, regex: new RegExp(regex + escapeRegex(source.slice(offset)) + '$')};
+      });
+    templateCache.set(language, templates);
+  }
+  const exact = text => Object.hasOwn(catalogue, text) ? catalogue[text] : undefined;
+  const match = text => {
+    const found = exact(text); if (found !== undefined) return found;
+    for (const template of templateCache.get(language)) {
+      if (text.includes(' · ') && !template.source.includes(' · ')) continue;
+      const m = template.regex.exec(text); if (!m) continue;
+      const args = Object.fromEntries(template.names.map((name,i) => [name, gameNested.has(name) ? exact(m[i+1]) ?? m[i+1] : m[i+1]]));
+      return template.translated.replace(gamePlaceholder, (part,name) => args[name] ?? part);
+    }
+  };
+  return match(value) ?? value.split('\n').map(line => match(line) ?? line.split(' · ').map(part => match(part) ?? part).join(' · ')).join('\n');
+}
+export const gameText = value => translateGameText(currentLanguage(), value);

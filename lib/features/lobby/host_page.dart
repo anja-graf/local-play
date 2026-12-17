@@ -188,7 +188,7 @@ class _HostPageState extends State<HostPage> {
             if (error != null) ...[
               const SizedBox(height: 12),
               Text(
-                l10n.errorMessage(error!),
+                l10n.errorMessage(context.gameText(error!)),
                 style: TextStyle(color: colors.error),
               ),
             ],

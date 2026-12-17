@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import '../../../../core/game/game_model.dart';
 import '../../widgets/player_avatar.dart';
@@ -25,8 +26,11 @@ class LudoView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(view.status, style: Theme.of(context).textTheme.titleLarge),
-        Text(view.info),
+        Text(
+          context.gameText(view.status),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        Text(context.gameText(view.info)),
         if (!ActivityAnchor.hasHeader(context))
           Wrap(
             spacing: 8,
@@ -35,7 +39,7 @@ class LudoView extends StatelessWidget {
                 Chip(
                   avatar: PlayerAvatar(avatar: p.avatar, bot: p.bot),
                   label: Text(
-                    '${p.turn ? '▶ ' : ''}${p.name}${p.id == view.you ? ' (you)' : ''} · ${p.note}',
+                    '${p.turn ? '▶ ' : ''}${p.name}${p.id == view.you ? ' (${context.l10n.you})' : ''} · ${context.gameText(p.note)}',
                   ),
                 ),
             ],
@@ -152,7 +156,7 @@ class LudoView extends StatelessWidget {
                   : null,
               icon: const Icon(Icons.casino),
               label: Text(
-                'Dice: ${data['dice'] ?? '–'}',
+                context.gameText('Dice: ${data['dice'] ?? '–'}'),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
@@ -167,7 +171,7 @@ class LudoView extends StatelessWidget {
                 onPressed: () {
                   onAction(a.toAction());
                 },
-                child: Text(a.label),
+                child: Text(context.gameText(a.label)),
               ),
           ],
         ),

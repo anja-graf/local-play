@@ -1,3 +1,4 @@
+import { gameText } from '../settings.js';
 import { $, text, show, renderPrivate, renderPlayers, renderCards } from '../widgets.js';
 
 // State and allowed amounts come from the host. A forged range input cannot
@@ -13,7 +14,7 @@ export function createPokerView() {
       renderPrivate(state);
       renderPlayers(state.players, state.you);
       show('cardSection', true);
-      text('tableLabel', `${data.street ?? ''} · Pot: ${data.pot ?? 0} chips`);
+      text('tableLabel', gameText(`${data.street ?? ''} · Pot: ${data.pot ?? 0} chips`));
       renderCards('table', state.table);
       renderCards('hand', state.hand);
       const winners = new Set(Object.keys(data.payouts ?? {}));
@@ -37,7 +38,7 @@ export function createPokerView() {
       const name = id => state.players.find(p => p.id === id)?.name ?? id;
       const line = value => {
         const el = document.createElement('p');
-        el.textContent = value;
+        el.textContent = gameText(value);
         el.style.flexBasis = '100%';
         el.style.margin = '4px 0';
         box.append(el);
@@ -45,7 +46,7 @@ export function createPokerView() {
       };
       const button = (label, callback) => {
         const b = document.createElement('button');
-        b.type = 'button'; b.textContent = label; b.disabled = busy; b.onclick = callback;
+        b.type = 'button'; b.textContent = gameText(label); b.disabled = busy; b.onclick = callback;
         box.append(b);
         return b;
       };
@@ -70,7 +71,7 @@ export function createPokerView() {
           const panel = document.createElement('div');
           panel.style.flexBasis = '100%';
           const title = document.createElement('p');
-          title.textContent = `${name(id)} · ${data.resultHands?.[id] ?? ''}`;
+          title.textContent = `${name(id)} · ${gameText(data.resultHands?.[id] ?? '')}`;
           panel.append(title);
           for (const card of cards) {
             const img = document.createElement('img');
@@ -94,8 +95,8 @@ export function createPokerView() {
         input.style.width = '100%';
         box.append(input);
         const refresh = () => {
-          info.textContent = `${label} to ${target} · ${target - (data.yourStreetBet ?? 0)} additional chips`;
-          submit.textContent = `${label} ${target}`;
+          info.textContent = gameText(`${label} to ${target} · ${target - (data.yourStreetBet ?? 0)} additional chips`);
+          submit.textContent = gameText(`${label} ${target}`);
           input.value = String(target);
         };
         const submit = button('', () => send(`raise:${target}`));

@@ -1,4 +1,4 @@
-import { t } from './settings.js';
+import { t, gameText } from './settings.js';
 import { bindSwipe, swipePlan, chooseColour } from './animations.js';
 import { avatarSymbol } from './profile.js';
 // Reusable DOM widgets. Insert player-controlled strings as text, never HTML.
@@ -16,7 +16,7 @@ export function renderPrivate(state) {
     if (img.getAttribute('src') !== src) img.src = src;
   } else img.removeAttribute('src');
   show('privateCard', hasCard);
-  text('privateText', privateText);
+  text('privateText', gameText(privateText));
   show('privateText', !!privateText);
   show('privateSection', hasCard || !!privateText);
 }
@@ -35,7 +35,7 @@ export function renderPlayers(players, you) {
     label.textContent = (p.turn ? '▶ ' : '') + p.name +
       (p.id === you ? ` (${t('you')})` : '') +
       (p.count != null ? ' · ' + t('cardsCount', { count: p.count }) : '') +
-      (p.note ? ' · ' + p.note : '');
+      (p.note ? ' · ' + gameText(p.note) : '');
     el.append(avatar, label);
     box.append(el);
   }
@@ -56,7 +56,7 @@ export function renderCards(id, values, { selected = new Set(), onToggle, assetR
     el.dataset.cardId = value;
     if (id === 'hand' && [...(document.querySelectorAll?.('.pending-card-flight') ?? [])].some(n => n.dataset.cardId === value)) el.style.opacity = '.12';
     el.className = 'card' + (selectable && selected.has(value) ? ' selected' : '');
-    const label = labelResolver ? labelResolver(value) : value.replaceAll('_', ' ');
+    const label = gameText(labelResolver ? labelResolver(value) : value.replaceAll('_', ' '));
     const src = assetResolver ? assetResolver(value) : '/cards/' + encodeURIComponent(value) + '.svg';
     if (src) {
       const img = document.createElement('img');
@@ -96,7 +96,7 @@ export function renderActions(state, { busy, selected = new Set(), onAction }) {
   for (const action of state.actions) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = action.label;
+    b.textContent = gameText(action.label);
     b.disabled = busy || (action.selection && !selected.size);
     b.onclick = () => onAction(action.selection ?
       { id: action.id, cards: [...selected] } : { id: action.id, cards: [] });

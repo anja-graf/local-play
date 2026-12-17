@@ -1,3 +1,4 @@
+import { gameText } from '../settings.js';
 import { renderPrivate, renderPlayers, renderCards, renderActions, text, show } from '../widgets.js';
 
 // Keep in sync with lib/core/game/cards/exploding_kittens_cards.dart.
@@ -44,7 +45,7 @@ export function createExplodingKittensView() {
       renderPrivate(state);
       renderPlayers(state.players, state.you);
       show('cardSection', true);
-      text('tableLabel', state.tableLabel);
+      text('tableLabel', gameText(state.tableLabel));
       renderCards('table', state.table, cardOptions);
       renderCards('hand', state.hand, {
         state, busy, onAction,

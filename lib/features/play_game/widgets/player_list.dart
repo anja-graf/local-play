@@ -25,7 +25,7 @@ class PlayerList extends StatelessWidget {
                   '${p.turn ? '▶ ' : ''}${p.name}'
                   '${p.id == you ? ' (${context.l10n.you})' : ''}'
                   '${p.count != null ? ' · ${context.l10n.cardsCount(p.count!)}' : ''}'
-                  '${p.note.isNotEmpty ? ' · ${p.note}' : ''}',
+                  '${p.note.isNotEmpty ? ' · ${context.gameText(p.note)}' : ''}',
                 ),
               ),
           ],

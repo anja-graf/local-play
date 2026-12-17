@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import 'poker_definition.dart';
 
@@ -20,12 +21,12 @@ class PokerLobbySettings extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Poker settings',
+            context.gameText('Poker settings'),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
           _choice(
-            'Starting chips',
+            context.gameText('Starting chips'),
             definition.startingChips,
             [500, 1000, 2000],
             (n) => onChanged?.call(
@@ -33,7 +34,7 @@ class PokerLobbySettings extends StatelessWidget {
             ),
           ),
           _choice(
-            'Big blind',
+            context.gameText('Big blind'),
             definition.bigBlind,
             [10, 20, 50],
             (n) => onChanged?.call(
@@ -43,7 +44,11 @@ class PokerLobbySettings extends StatelessWidget {
               ),
             ),
           ),
-          Text('Small blind: ${definition.bigBlind ~/ 2} · Virtual chips only'),
+          Text(
+            context.gameText(
+              'Small blind: ${definition.bigBlind ~/ 2} · Virtual chips only',
+            ),
+          ),
         ],
       ),
     ),

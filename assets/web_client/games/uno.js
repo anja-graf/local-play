@@ -1,4 +1,4 @@
-import { t } from '../settings.js';
+import { t, gameText } from '../settings.js';
 import { chooseColour } from '../animations.js';
 import { renderPrivate, renderPlayers, renderCards, renderActions, text, show, $ } from '../widgets.js';
 
@@ -20,7 +20,7 @@ export function createUnoView() {
       renderPrivate(state);
       renderPlayers(state.players, state.you);
       show('cardSection', state.hand.length > 0 || state.table.length > 0);
-      text('tableLabel', state.tableLabel);
+      text('tableLabel', gameText(state.tableLabel));
       renderCards('table', state.table, { assetResolver: unoAsset });
       const canSelect = !busy && state.actions.some(a => a.selection);
       renderCards('hand', state.hand, {
@@ -50,7 +50,7 @@ export function createUnoView() {
       if (!showButtons && actions.length && actions.every(redundant)) $('actions').replaceChildren();
       if (actions.some(redundant)) {
         const toggle = document.createElement('button'); toggle.type = 'button';
-        toggle.textContent = showButtons ? 'Hide action buttons' : 'Show action buttons';
+        toggle.textContent = showButtons ? gameText('Hide action buttons') : gameText('Show action buttons');
         toggle.onclick = () => { showButtons = !showButtons; rerender(); };
         $('actions').prepend(toggle);
       }

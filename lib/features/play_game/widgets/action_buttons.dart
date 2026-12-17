@@ -31,7 +31,7 @@ class ActionButtons extends StatelessWidget {
             onPressed: action.selection && !hasSelection
                 ? null
                 : () => onAction(action),
-            child: Text(action.label),
+            child: Text(context.gameText(action.label)),
           ),
       ],
     );

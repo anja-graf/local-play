@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import '../../../../core/game/game_model.dart';
 import '../../widgets/action_buttons.dart';
@@ -169,7 +170,7 @@ class _WerewolfViewState extends State<WerewolfView>
                       : const Duration(milliseconds: 600),
                   transitionBuilder: _pop,
                   child: Text(
-                    title,
+                    context.gameText(title),
                     key: ValueKey(title),
                     style: const TextStyle(
                       color: Colors.white,
@@ -201,7 +202,11 @@ class _WerewolfViewState extends State<WerewolfView>
               ? Duration.zero
               : const Duration(milliseconds: 500),
           child: Text(
-            _phase == 'ended' && _winner.isEmpty ? view.status : _announcement,
+            context.gameText(
+              _phase == 'ended' && _winner.isEmpty
+                  ? view.status
+                  : _announcement,
+            ),
             key: ValueKey(
               _phase == 'ended' && _winner.isEmpty
                   ? view.status
@@ -212,11 +217,14 @@ class _WerewolfViewState extends State<WerewolfView>
           ),
         ),
         const SizedBox(height: 6),
-        Text(view.info, textAlign: TextAlign.center),
+        Text(context.gameText(view.info), textAlign: TextAlign.center),
         const SizedBox(height: 12),
         PrivateInfo(text: view.privateText, assetPath: view.privateCard),
         const SizedBox(height: 16),
-        Text('Village', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          context.gameText('Village'),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: 8),
         PlayerList(players: view.players, you: view.you),
         const SizedBox(height: 16),

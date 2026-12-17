@@ -1,3 +1,4 @@
+import { gameText } from '../settings.js';
 import { renderPrivate, renderPlayers, renderCards, renderActions, text, show, $ } from '../widgets.js';
 import { chooseTableAction } from '../table_activity.js';
 import { freePlayAsset } from './free_play_assets.js';
@@ -14,7 +15,7 @@ export function createDefaultView() {
       renderPrivate(state);
       renderPlayers(state.players, state.you);
       show('cardSection', state.hand.length > 0 || state.table.length > 0 || Number.isInteger(state.gameData?.drawCount));
-      text('tableLabel', state.tableLabel);
+      text('tableLabel', gameText(state.tableLabel));
       const assetResolver = state.gameData?.cardSet ? id => freePlayAsset(id, state.gameData) : undefined;
       renderCards('table', state.table, {assetResolver});
       const slots = state.gameData?.tableSlots;
@@ -53,7 +54,7 @@ export function createDefaultView() {
       if (canHide) {
         if (!showGestureButtons && actions.every(redundant)) $('actions').replaceChildren();
         const toggle = document.createElement('button'); toggle.type = 'button';
-        toggle.textContent = showGestureButtons ? 'Hide action buttons' : 'Show action buttons';
+        toggle.textContent = showGestureButtons ? gameText('Hide action buttons') : gameText('Show action buttons');
         toggle.onclick = () => { showGestureButtons = !showGestureButtons; rerender(); };
         $('actions').prepend(toggle);
       }

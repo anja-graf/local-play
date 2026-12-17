@@ -1,3 +1,4 @@
+import { gameText } from './settings.js';
 import { freePlayAsset, freePlayBack } from './games/free_play_assets.js';
 
 // Presentation layer: the host publishes only public, accepted events.
@@ -64,16 +65,17 @@ export function historyCardName(id) {
   }
   return id.replace(/_\d+$/, '').split('_').filter(Boolean).map(cap).join(' ');
 }
-export function activityHistoryText(state, event) {
+export function activityHistoryText(state, event, tr = value => value) {
   const name = id => state.players.find(p => p.id === id)?.name ?? '';
   let label = String(event.label ?? '');
   if (Number.isInteger(event.count)) label = label.replaceAll('card(s)', event.count === 1 ? 'card' : 'cards');
   const cards = Array.isArray(event.cards) ? event.cards.filter(c => typeof c === 'string') : [];
-  if (cards.length) label += `: ${cards.map(historyCardName).join(', ')}`;
+  if (cards.length) label = `${tr(label)}: ${cards.map(id => tr(historyCardName(id))).join(', ')}`;
   else if (event.kind === 'play' && Number.isInteger(event.count) && label === 'Played face down')
     label = `Played ${event.count} ${event.count === 1 ? 'card' : 'cards'} face down`;
+  if (!cards.length) label = tr(label);
   const target = name(event.target);
-  if (target) label += ` to ${target}`;
+  if (target) label += ` ${tr(`to ${target}`)}`;
   return `${name(event.actor)} ${label}`.trim();
 }
 
@@ -98,8 +100,8 @@ export function createTableActivity() {
       width:'max-content', maxWidth:'calc(100vw - 48px)', textAlign:'center',
       boxShadow:'0 8px 24px #0005', overflowWrap:'anywhere',
     });
-    const title = el('strong', '', event.label); title.style.fontSize = '2rem';
-    node.append(title, el('div', '', event.label === 'UNO!' ? `${name} has one card left` : `${name} caught UNO`));
+    const title = el('strong', '', gameText(event.label)); title.style.fontSize = '2rem';
+    node.append(title, el('div', '', gameText(event.label === 'UNO!' ? `${name} has one card left` : `${name} caught UNO`)));
     document.body.append(node);
     if (!reduced() && node.animate) node.animate([{opacity:0},{opacity:1}], {duration:180});
     noticeTimer = setTimeout(hideNotice, 3000);
@@ -120,9 +122,9 @@ export function createTableActivity() {
     header.replaceChildren(); players.clear(); $('players').hidden = true;
     const turn = turnPresentation(state);
     const banner = el('div', `activity-turn${turn.ready ? ' ready' : ''}`);
-    const title = el('span', 'activity-center', turn.text); title.setAttribute('role', 'status');
+    const title = el('span', 'activity-center', gameText(turn.text)); title.setAttribute('role', 'status');
     const history = el('button', 'activity-history-toggle', '◷');
-    history.type = 'button'; history.title = 'Recent actions'; history.setAttribute('aria-label', 'Recent actions');
+    history.type = 'button'; history.title = gameText('Recent actions'); history.setAttribute('aria-label', gameText('Recent actions'));
     history.onclick = () => showHistory(state);
     banner.append(title, history); header.append(banner);
     const strip = el('div', 'activity-players');
@@ -134,15 +136,15 @@ export function createTableActivity() {
       const avatar = el(canConfigure ? 'button' : 'span', 'activity-avatar', icon);
       if (canConfigure) {
         avatar.type = 'button'; avatar.disabled = !!controls.busy;
-        avatar.title = 'Bot difficulty (all bots)'; avatar.setAttribute('aria-label', `${p.name}: bot difficulty`);
+        avatar.title = gameText('Bot difficulty (all bots)'); avatar.setAttribute('aria-label', `${p.name}: bot difficulty`);
         avatar.append(el('span', 'activity-settings', '⚙'));
         const send = controls.onAction;
         avatar.onclick = () => chooseTableAction('Bot difficulty · Applies to all bots', difficulty,
           id => send({ id, cards: [] }));
       }
-      seat.append(avatar, el('strong', '', p.name + (p.id === state.you ? ' (you)' : '')));
+      seat.append(avatar, el('strong', '', p.name + (p.id === state.you ? ` (${gameText('you')})` : '')));
       if (p.id !== state.you && Number.isInteger(p.count)) {
-        const backs = el('div', 'opponent-hand'); backs.setAttribute('aria-label', `${p.count} cards`);
+        const backs = el('div', 'opponent-hand'); backs.setAttribute('aria-label', gameText(`${p.count} cards`));
         const visible = Math.min(7, Math.max(0, p.count));
         for (let i=0; i<visible; i++) {
           const back = el('span', 'opponent-back', state.gameData?.cardBack ? '' : '◇');
@@ -152,7 +154,7 @@ export function createTableActivity() {
         if (p.count > visible) backs.append(el('small', 'opponent-overflow', `+${p.count-visible}`));
         seat.append(backs);
       }
-      if (p.note) seat.append(el('small', '', p.note));
+      if (p.note) seat.append(el('small', '', gameText(p.note)));
       strip.append(seat); players.set(p.id, avatar);
     }
     header.append(strip);
@@ -160,15 +162,15 @@ export function createTableActivity() {
   function showHistory(state) {
     $('activityHistory')?.remove();
     const dialog = el('dialog', 'table-action-menu'); dialog.id = 'activityHistory';
-    dialog.append(el('h3', '', 'Recent actions'));
+    dialog.append(el('h3', '', gameText('Recent actions')));
     const list = el('ol', 'activity-history');
     const events = state.gameData?.activity ?? [];
     for (const event of [...events].reverse()) {
-      list.append(el('li', '', activityHistoryText(state, event)));
+      list.append(el('li', '', activityHistoryText(state, event, gameText)));
     }
-    if (!events.length) list.append(el('li', '', 'No actions yet'));
+    if (!events.length) list.append(el('li', '', gameText('No actions yet')));
     dialog.append(list);
-    const close = el('button', '', 'Close'); close.type = 'button'; close.onclick = () => dialog.remove();
+    const close = el('button', '', gameText('Close')); close.type = 'button'; close.onclick = () => dialog.remove();
     dialog.append(close); dialog.addEventListener('cancel', () => dialog.remove()); document.body.append(dialog);
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
   }
@@ -267,12 +269,12 @@ export function createTableActivity() {
 export function chooseTableAction(title, options, onChoice) {
   document.getElementById('tableActionMenu')?.remove();
   const dialog = el('dialog', 'table-action-menu'); dialog.id = 'tableActionMenu';
-  dialog.append(el('h3', '', title));
+  dialog.append(el('h3', '', gameText(title)));
   for (const option of options) {
-    const b = el('button', '', option.label); b.type = 'button';
+    const b = el('button', '', gameText(option.label)); b.type = 'button';
     b.onclick = () => { dialog.remove(); onChoice(option.id); }; dialog.append(b);
   }
-  const cancel = el('button', '', 'Cancel'); cancel.type = 'button';
+  const cancel = el('button', '', gameText('Cancel')); cancel.type = 'button';
   cancel.onclick = () => dialog.remove(); dialog.append(cancel);
   dialog.addEventListener('cancel', () => dialog.remove());
   document.body.append(dialog);

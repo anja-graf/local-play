@@ -142,7 +142,12 @@ String historyCardName(String id) {
       .join(' ');
 }
 
-String activityHistoryText(GameViewState view, Map<String, dynamic> event) {
+String activityHistoryText(
+  GameViewState view,
+  Map<String, dynamic> event, {
+  String Function(String)? translate,
+}) {
+  final tr = translate ?? ((String value) => value);
   String name(Object? id) =>
       view.players.where((p) => p.id == id).firstOrNull?.name ?? '';
   final actor = name(event['actor']);
@@ -155,14 +160,16 @@ String activityHistoryText(GameViewState view, Map<String, dynamic> event) {
       .whereType<String>()
       .toList();
   if (cards.isNotEmpty) {
-    label = '$label: ${cards.map(historyCardName).join(', ')}';
+    label =
+        '${tr(label)}: ${cards.map((id) => tr(historyCardName(id))).join(', ')}';
   } else if (event['kind'] == 'play' &&
       event['count'] is int &&
       label == 'Played face down') {
     label = 'Played $count ${count == 1 ? 'card' : 'cards'} face down';
   }
+  if (cards.isEmpty) label = tr(label);
   final target = name(event['target']);
-  if (target.isNotEmpty) label = '$label to $target';
+  if (target.isNotEmpty) label = '$label ${tr('to $target')}';
   return '$actor $label'.trim();
 }
 
@@ -469,7 +476,7 @@ class _TableActivityLayerState extends State<TableActivityLayer>
         asset != null) {
       return PlayingCard(
         assetPath: asset('back'),
-        label: 'Card back',
+        label: context.gameText('Card back'),
         width: 72,
         height: 102,
       );
@@ -664,7 +671,7 @@ class _ActivityHeader extends StatelessWidget {
           children: [
             ListTile(
               title: Text(context.l10n.botDifficulty),
-              subtitle: const Text('Applies to all bots'),
+              subtitle: Text(context.gameText('Applies to all bots')),
             ),
             for (final action in actions)
               ListTile(
@@ -673,7 +680,9 @@ class _ActivityHeader extends StatelessWidget {
                       ? Icons.radio_button_checked
                       : Icons.radio_button_unchecked,
                 ),
-                title: Text(action.label.replaceFirst('● ', '')),
+                title: Text(
+                  context.gameText(action.label.replaceFirst('● ', '')),
+                ),
                 onTap: () => Navigator.pop(context, action),
               ),
           ],
@@ -691,14 +700,17 @@ class _ActivityHeader extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Recent actions',
+              context.gameText('Recent actions'),
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            if (events.isEmpty) const ListTile(title: Text('No actions yet')),
+            if (events.isEmpty)
+              ListTile(title: Text(context.gameText('No actions yet'))),
             for (final event in events.reversed)
               ListTile(
                 dense: true,
-                title: Text(activityHistoryText(view, event)),
+                title: Text(
+                  activityHistoryText(view, event, translate: context.gameText),
+                ),
               ),
           ],
         ),
@@ -766,7 +778,7 @@ class _ActivityHeader extends StatelessWidget {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  headline,
+                                  context.gameText(headline),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.titleMedium?.copyWith(
@@ -781,7 +793,7 @@ class _ActivityHeader extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Recent actions',
+                    tooltip: context.gameText('Recent actions'),
                     onPressed: () => _history(context, events),
                     icon: const Icon(Icons.history),
                   ),
@@ -888,7 +900,7 @@ class _ActivityHeader extends StatelessWidget {
                                 ),
                               if (p.note.isNotEmpty)
                                 Text(
-                                  p.note,
+                                  context.gameText(p.note),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.labelSmall,

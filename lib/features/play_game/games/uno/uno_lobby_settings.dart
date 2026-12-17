@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import 'uno_definition.dart';
 import 'uno_rules.dart';
@@ -41,9 +42,12 @@ class UnoLobbySettings extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('UNO rules', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              context.gameText('UNO rules'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
-            Text('Starting cards: ${rules.startingCards}'),
+            Text(context.gameText('Starting cards: ${rules.startingCards}')),
             Slider(
               min: 1,
               max: 15,
@@ -56,8 +60,10 @@ class UnoLobbySettings extends StatelessWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Play identical cards together'),
-              subtitle: const Text('Same number and colour, in one turn'),
+              title: Text(context.gameText('Play identical cards together')),
+              subtitle: Text(
+                context.gameText('Same number and colour, in one turn'),
+              ),
               value: rules.identicalNumbers,
               onChanged: onChanged == null
                   ? null
@@ -65,18 +71,22 @@ class UnoLobbySettings extends StatelessWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Jump in'),
-              subtitle: const Text(
-                'Play an identical number and colour even outside your turn',
+              title: Text(context.gameText('Jump in')),
+              subtitle: Text(
+                context.gameText(
+                  'Play an identical number and colour even outside your turn',
+                ),
               ),
               value: rules.jumpIn,
               onChanged: onChanged == null ? null : (v) => update(jumpIn: v),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Stack draw cards'),
-              subtitle: const Text(
-                'Allow +2 and +4 in either order; penalties add up',
+              title: Text(context.gameText('Stack draw cards')),
+              subtitle: Text(
+                context.gameText(
+                  'Allow +2 and +4 in either order; penalties add up',
+                ),
               ),
               value: rules.stackDrawCards,
               onChanged: onChanged == null
@@ -85,9 +95,11 @@ class UnoLobbySettings extends StatelessWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Skip turn after draw penalty'),
-              subtitle: const Text(
-                'Standard UNO: the penalized player misses a turn',
+              title: Text(context.gameText('Skip turn after draw penalty')),
+              subtitle: Text(
+                context.gameText(
+                  'Standard UNO: the penalized player misses a turn',
+                ),
               ),
               value: rules.skipAfterPenalty,
               onChanged: onChanged == null

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'app_localizations.dart';
 import 'app_localizations_en.dart';
+import 'game_text.dart';
 
 /// The persisted preference is independent of the platform locale.
 const languageChoices = <String, String>{
@@ -79,6 +80,11 @@ Locale? localeForLanguage(String value) {
 }
 
 extension LocalizedContext on BuildContext {
+  String gameText(String value) => translateGameText(
+    Localizations.maybeLocaleOf(this)?.languageCode ?? 'en',
+    value,
+  );
+
   // English fallback also supports widgets in isolated test harnesses.
   AppLocalizations get l10n =>
       AppLocalizations.of(this) ?? AppLocalizationsEn();

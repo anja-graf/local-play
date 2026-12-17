@@ -1,3 +1,4 @@
+import { gameText } from './settings.js';
 // Presentation only: never advance the game or infer hidden cards.
 import { rememberPlayOrigin, consumePlayOrigin } from './table_activity.js';
 import { freePlayBack } from './games/free_play_assets.js';
@@ -103,7 +104,7 @@ export function chooseColour(choices, cards, onAction, t) {
   $('swipeColourClose').textContent = t('close');
   for (const choice of choices) {
     const button = document.createElement('button');
-    button.type = 'button'; button.textContent = choice.label;
+    button.type = 'button'; button.textContent = gameText(choice.label);
     button.dataset.colour = choice.id.slice(5);
     button.onclick = () => { closeColour(); onAction({ id: choice.id, cards }); };
     content.append(button);
@@ -157,7 +158,7 @@ export function renderDeck(state, busy, onAction, t) {
   if (!show) return;
   const label = t(drawId === 'hit' ? 'drawPileHit' : 'drawPile');
   $('drawLabel').textContent = label;
-  button.setAttribute('aria-label', action?.label ?? label);
+  button.setAttribute('aria-label', gameText(action?.label ?? label));
   button.disabled = busy || !action;
   const img = $('drawBack'), fallback = $('drawBackLabel');
   const src = state.gameType === 'explodingKittens' ? '/cards/exploding_kittens/Back1.png' : state.gameType === 'uno' ? null : state.gameData?.cardBack ? freePlayBack(state.gameData) : '/cards/back.svg';
@@ -246,7 +247,7 @@ export function createGameAnimations() {
       clearTimeout(confettiTimer);
       $('confetti').replaceChildren();
       $('resultEmoji').textContent = result.emoji;
-      $('resultMessage').textContent = result.message;
+      $('resultMessage').textContent = gameText(result.message);
       $('gameResult').hidden = false;
       animate($('gameResult'), [{ transform: 'scale(.75)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700, easing: 'ease-out' });
       if (result.confetti && !reduced()) {

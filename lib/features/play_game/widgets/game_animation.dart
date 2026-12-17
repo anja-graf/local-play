@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import '../../../core/game/game_model.dart';
 import 'table_activity_layer.dart';
@@ -457,7 +458,7 @@ class _WinCelebrationState extends State<WinCelebration>
               Text(widget.emoji, style: const TextStyle(fontSize: 40)),
               const SizedBox(height: 4),
               Text(
-                widget.message,
+                context.gameText(widget.message),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Colors.amber,
@@ -466,9 +467,9 @@ class _WinCelebrationState extends State<WinCelebration>
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Tap to dismiss',
-                style: TextStyle(color: Colors.white54, fontSize: 10),
+              Text(
+                context.gameText('Tap to dismiss'),
+                style: const TextStyle(color: Colors.white54, fontSize: 10),
               ),
             ],
           ),

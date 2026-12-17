@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import '../../../core/game/game_model.dart';
 
@@ -92,8 +93,8 @@ class _CalloutOverlayState extends State<CalloutOverlay> {
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _CalloutPopup(
-        title: '${data['title'] ?? ''}',
-        subtitle: '${data['subtitle'] ?? ''}',
+        title: context.gameText('${data['title'] ?? ''}'),
+        subtitle: context.gameText('${data['subtitle'] ?? ''}'),
         reduceMotion: reduceMotion,
         onDone: () {
           if (identical(_entry, entry)) _hide();

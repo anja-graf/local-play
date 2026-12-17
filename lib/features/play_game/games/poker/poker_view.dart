@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import '../../../../core/game/game_model.dart';
 import '../../widgets/playing_card.dart';
@@ -70,7 +71,7 @@ class _PokerViewState extends State<PokerView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          view.info,
+          context.gameText(view.info),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall,
         ),
@@ -95,13 +96,13 @@ class _PokerViewState extends State<PokerView> {
             child: Column(
               children: [
                 Text(
-                  '${data['street'] ?? ''}',
+                  context.gameText('${data['street'] ?? ''}'),
                   style: theme.textTheme.labelLarge,
                 ),
                 ActivityAnchor(
                   name: 'pot',
                   child: Text(
-                    'Pot: ${data['pot'] ?? 0} chips',
+                    context.gameText('Pot: ${data['pot'] ?? 0} chips'),
                     style: theme.textTheme.headlineSmall,
                   ),
                 ),
@@ -109,7 +110,9 @@ class _PokerViewState extends State<PokerView> {
                   Text(
                     [
                       for (var i = 0; i < pots.length; i++)
-                        '${i == 0 ? 'Main' : 'Side $i'}: ${(pots[i] as Map)['amount']}',
+                        context.gameText(
+                          '${i == 0 ? 'Main' : 'Side $i'}: ${(pots[i] as Map)['amount']}',
+                        ),
                     ].join(' · '),
                   ),
                 const SizedBox(height: 6),
@@ -146,7 +149,7 @@ class _PokerViewState extends State<PokerView> {
                   ),
                 ),
                 Text(
-                  view.status,
+                  context.gameText(view.status),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium,
                 ),
@@ -164,11 +167,11 @@ class _PokerViewState extends State<PokerView> {
                 child: Column(
                   children: [
                     Text(
-                      '${name(e.key)} wins ${e.value} chips',
+                      context.gameText('${name(e.key)} wins ${e.value} chips'),
                       style: theme.textTheme.titleMedium,
                     ),
                     if (resultHands[e.key] != null)
-                      Text('${resultHands[e.key]}'),
+                      Text(context.gameText('${resultHands[e.key]}')),
                     if (bestCards[e.key] is List)
                       FittedBox(
                         fit: BoxFit.scaleDown,
@@ -185,7 +188,11 @@ class _PokerViewState extends State<PokerView> {
               ),
             ),
           for (final e in refunds.entries)
-            Text('${name(e.key)}: ${e.value} uncalled chips returned'),
+            Text(
+              context.gameText(
+                '${name(e.key)}: ${e.value} uncalled chips returned',
+              ),
+            ),
           for (final e in shown.entries)
             Card(
               child: Padding(
@@ -194,7 +201,7 @@ class _PokerViewState extends State<PokerView> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${name(e.key)}\n${resultHands[e.key] ?? ''}',
+                        '${name(e.key)}\n${context.gameText('${resultHands[e.key] ?? ''}')}',
                       ),
                     ),
                     for (final id in (e.value as List).cast<String>())
@@ -206,7 +213,7 @@ class _PokerViewState extends State<PokerView> {
         ],
         const SizedBox(height: 14),
         Text(
-          'Your chips: ${stacks[view.you] ?? 0}',
+          context.gameText('Your chips: ${stacks[view.you] ?? 0}'),
           textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium,
         ),
@@ -229,10 +236,14 @@ class _PokerViewState extends State<PokerView> {
             ),
           ),
         if (view.privateText.isNotEmpty)
-          Text(view.privateText, textAlign: TextAlign.center),
+          Text(context.gameText(view.privateText), textAlign: TextAlign.center),
         if (canRaise) ...[
           const SizedBox(height: 12),
-          Text('$betLabel to $target · ${target - committed} additional chips'),
+          Text(
+            context.gameText(
+              '$betLabel to $target · ${target - committed} additional chips',
+            ),
+          ),
           if (max > min)
             Slider(
               value: target.toDouble(),
@@ -258,7 +269,7 @@ class _PokerViewState extends State<PokerView> {
                 child: FilledButton(
                   onPressed: () =>
                       widget.onAction(TableAction('raise:$target')),
-                  child: Text('$betLabel $target'),
+                  child: Text(context.gameText('$betLabel $target')),
                 ),
               ),
             ],
@@ -274,18 +285,20 @@ class _PokerViewState extends State<PokerView> {
               if (action.id == 'nextHand')
                 FilledButton(
                   onPressed: () => widget.onAction(action.toAction()),
-                  child: Text(action.label),
+                  child: Text(context.gameText(action.label)),
                 )
               else
                 OutlinedButton(
                   onPressed: () => widget.onAction(action.toAction()),
-                  child: Text(action.label),
+                  child: Text(context.gameText(action.label)),
                 ),
           ],
         ),
         if (view.actions.isEmpty && view.phase == GamePhase.playing)
           Text(
-            handOver ? 'Waiting for the next hand' : 'Waiting for players',
+            context.gameText(
+              handOver ? 'Waiting for the next hand' : 'Waiting for players',
+            ),
             textAlign: TextAlign.center,
           ),
       ],

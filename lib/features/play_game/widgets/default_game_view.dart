@@ -177,7 +177,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
                   Icons.circle,
                   color: colours[action.id.substring(5)],
                 ),
-                label: Text(action.id.substring(5)),
+                label: Text(context.gameText(action.id.substring(5))),
                 onPressed: () => Navigator.pop(context, action),
               ),
           ],
@@ -224,8 +224,8 @@ class _DefaultGameViewState extends State<DefaultGameView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                title: Text(_label(card)),
-                subtitle: const Text('Card actions'),
+                title: Text(context.gameText(_label(card))),
+                subtitle: Text(context.gameText('Card actions')),
               ),
               for (final action in options)
                 ListTile(
@@ -236,7 +236,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
                         ? Icons.person_add_alt_1
                         : Icons.style,
                   ),
-                  title: Text(action.label),
+                  title: Text(context.gameText(action.label)),
                   onTap: () => Navigator.pop(context, action.id),
                 ),
               ListTile(
@@ -278,7 +278,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
           children: [
             for (final action in choices)
               ListTile(
-                title: Text(action.label),
+                title: Text(context.gameText(action.label)),
                 onTap: () => Navigator.pop(context, action.id),
               ),
           ],
@@ -306,7 +306,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
             for (final action in choices)
               ListTile(
                 leading: Icon(action.id == 'flip' ? Icons.flip : Icons.style),
-                title: Text(action.label),
+                title: Text(context.gameText(action.label)),
                 onTap: () => Navigator.pop(context, action.id),
               ),
           ],
@@ -336,19 +336,19 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final toggle = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(_label(card)),
+        title: Text(context.gameText(_label(card))),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               PlayingCard(
                 assetPath: widget.assetFor?.call(card) ?? '',
-                label: _label(card),
+                label: context.gameText(_label(card)),
                 width: 96,
                 height: 145,
               ),
               const SizedBox(height: 8),
-              Text(description(card)),
+              Text(context.gameText(description(card))),
             ],
           ),
         ),
@@ -381,7 +381,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.howToPlay),
-      content: SingleChildScrollView(child: Text(widget.rulesText ?? '')),
+      content: SingleChildScrollView(
+        child: Text(context.gameText(widget.rulesText ?? '')),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
@@ -408,7 +410,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
   ];
 
   Widget _info() => Text(
-    widget.showEventLog ? view.info.split('\n').first : view.info,
+    context.gameText(
+      widget.showEventLog ? view.info.split('\n').first : view.info,
+    ),
     textAlign: TextAlign.center,
   );
 
@@ -455,7 +459,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
         : Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Text(
-              hints.join('  '),
+              hints.map(context.gameText).join('  '),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -475,7 +479,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
           children: [
             for (final action in actions)
               ChoiceChip(
-                label: Text(action.label.replaceFirst('● ', '')),
+                label: Text(
+                  context.gameText(action.label.replaceFirst('● ', '')),
+                ),
                 selected:
                     action.id == 'difficulty_${view.gameData['botDifficulty']}',
                 onSelected: (value) {
@@ -492,7 +498,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     cards: view.table,
     emptyText: context.l10n.emptyPile,
     assetFor: widget.assetFor,
-    labelFor: widget.labelFor,
+    labelFor: (id) => context.gameText(_label(id)),
     showNames: widget.showCardNames,
     scroll: true,
     lastAnchor: widget.showDiscardTop && !ActivityAnchor.hasHeader(context)
@@ -573,7 +579,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
             ),
             if (_hasDeckMenu)
               IconButton(
-                tooltip: 'Deck actions',
+                tooltip: context.gameText('Deck actions'),
                 visualDensity: VisualDensity.compact,
                 onPressed: _deckMenu,
                 icon: const Icon(Icons.more_horiz, size: 19),
@@ -611,7 +617,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final tableWidget = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(view.tableLabel, textAlign: TextAlign.center),
+        Text(context.gameText(view.tableLabel), textAlign: TextAlign.center),
         const SizedBox(height: 4),
         ActivityAnchor(
           name: 'table',
@@ -703,7 +709,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
         if (!ActivityAnchor.hasHeader(context) ||
             view.gameData['compactTableStatus'] != true)
           Text(
-            view.status,
+            context.gameText(view.status),
             textAlign: TextAlign.center,
             style: ActivityAnchor.hasHeader(context)
                 ? Theme.of(context).textTheme.bodyMedium
@@ -742,7 +748,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
             emptyText: context.l10n.noCards,
             selected: selected,
             assetFor: widget.assetFor,
-            labelFor: widget.labelFor,
+            labelFor: (id) => context.gameText(_label(id)),
             showNames: widget.showCardNames,
             scroll: widget.scrollHand,
             animate: true,
@@ -766,9 +772,11 @@ class _DefaultGameViewState extends State<DefaultGameView> {
                 _showGestureButtons ? Icons.expand_less : Icons.expand_more,
               ),
               label: Text(
-                _showGestureButtons
-                    ? 'Hide action buttons'
-                    : 'Show action buttons',
+                context.gameText(
+                  _showGestureButtons
+                      ? 'Hide action buttons'
+                      : 'Show action buttons',
+                ),
               ),
             ),
           ),

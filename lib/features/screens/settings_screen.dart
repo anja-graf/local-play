@@ -273,7 +273,7 @@ class SettingsScreen extends StatelessWidget {
                           const Divider(),
                           const SizedBox(height: 16),
                           Text(
-                            'Made with ♥ by',
+                            context.gameText('Made with ♥ by'),
                             style: Theme.of(context).textTheme.bodySmall,
                             textAlign: TextAlign.center,
                           ),
@@ -306,7 +306,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Made with ♥ by',
+                      context.gameText('Made with ♥ by'),
                       style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: colors.onSurfaceVariant),
                     ),

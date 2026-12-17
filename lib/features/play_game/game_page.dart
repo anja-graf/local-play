@@ -144,7 +144,7 @@ class _GamePageState extends State<GamePage> {
               children: [
                 if (error != null) ...[
                   Text(
-                    error!,
+                    context.gameText(error!),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),

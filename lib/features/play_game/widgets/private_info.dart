@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:localplay/l10n/localization.dart';
 
 import 'playing_card.dart';
 
@@ -24,7 +25,7 @@ class PrivateInfo extends StatelessWidget {
               Center(
                 child: PlayingCard(
                   assetPath: asset,
-                  label: 'Your private card',
+                  label: context.gameText('Your private card'),
                   width: 140,
                   height: 200,
                 ),
@@ -33,7 +34,7 @@ class PrivateInfo extends StatelessWidget {
             ],
             if (text.isNotEmpty)
               Text(
-                text,
+                context.gameText(text),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),

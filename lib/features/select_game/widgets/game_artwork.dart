@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -27,6 +28,18 @@ class _GameArtworkPainter extends CustomPainter {
   static const ivory = Color(0xfffff5df);
   static const ink = Color(0xff273b36);
 
+  // One size-independent display list per game. GalleryDetails uses fixed
+  // colours, so the same motif can be reused by the gallery and the lobby.
+  // The cache is bounded by the number of GameType values.
+  static final _motifs = <GameType, ui.Picture>{};
+
+  ui.Picture _recordMotif() {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    _paintMotif(canvas);
+    return recorder.endRecording();
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
@@ -50,6 +63,12 @@ class _GameArtworkPainter extends CustomPainter {
     final scale = math.min(size.width / 245, size.height / 142);
     canvas.translate(size.width / 2, size.height / 2);
     canvas.scale(scale);
+    canvas.drawPicture(_motifs.putIfAbsent(type, _recordMotif));
+    canvas.restore();
+  }
+
+  void _paintMotif(Canvas canvas) {
+    final details = GalleryDetails.forType(type);
     final wash = Paint()
       ..color = details.accent.withValues(alpha: .13)
       ..style = PaintingStyle.stroke
@@ -176,7 +195,6 @@ class _GameArtworkPainter extends CustomPainter {
         _cat(canvas, details.accent);
         break;
     }
-    canvas.restore();
   }
 
   void _text(Canvas c, String text, Offset at, double size, Color color) {

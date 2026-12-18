@@ -5,6 +5,8 @@ import 'package:localplay/l10n/localization.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/game/game_session.dart';
+import '../../core/game/game_definition.dart';
+import '../play_game/game_preferences.dart';
 import '../../core/game/hosting_room.dart';
 import '../play_game/game_page.dart';
 import '../play_game/game_registry.dart';
@@ -34,11 +36,28 @@ class _HostPageState extends State<HostPage> {
   bool busy = false;
   String? error;
   int initialHandSize = 5;
+  bool _handEdited = false;
+
+  void _selectPreferences(GameDefinition definition) {
+    session.selectGame(definition);
+    unawaited(GamePreferences.save(definition));
+  }
+
+  Future<void> _restoreHand() async {
+    if (!session.definition.configurableHandSize) return;
+    final count = await GamePreferences.loadHand(session.type);
+    if (!mounted || _handEdited || session.started) return;
+    setState(
+      () =>
+          initialHandSize = count.clamp(0, session.maxInitialHandSize).toInt(),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
     session.prepareManualBots();
+    unawaited(_restoreHand());
     final handMax = session.maxInitialHandSize;
     if (session.definition.configurableHandSize && initialHandSize > handMax) {
       initialHandSize = handMax;
@@ -160,25 +179,25 @@ class _HostPageState extends State<HostPage> {
           ],
         ),
         body: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 20),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 12),
           children: [
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: AspectRatio(
-                  aspectRatio: 1.85,
+                  aspectRatio: 3.2,
                   child: GameArtworkHero(type: session.type),
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
             Text(
               galleryTitle(session.definition),
-              style: theme.textTheme.headlineMedium?.copyWith(
+              style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 8),
             ServerStatusCard(
               running: room.isHosting,
               busy: busy,
@@ -192,7 +211,7 @@ class _HostPageState extends State<HostPage> {
                 style: TextStyle(color: colors.error),
               ),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
@@ -213,7 +232,7 @@ class _HostPageState extends State<HostPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             LobbyPlayerList(
               session: session,
               showBots: true,
@@ -233,47 +252,67 @@ class _HostPageState extends State<HostPage> {
                   : null,
             ),
 
-            GameRegistry.buildLobbySettings(
-              session.definition,
-              busy || session.started ? null : session.selectGame,
-            ),
-            if (session.definition.configurableHandSize) ...[
-              const SizedBox(height: 24),
-              Text(
-                l10n.gamePreferences,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            if (session.botsNeeded > 0)
+              GameRegistry.buildBotSettings(
+                session.definition,
+                busy || session.started ? null : _selectPreferences,
               ),
-              const SizedBox(height: 10),
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(l10n.startingCards(initialHandSize)),
-                      Slider(
-                        value: initialHandSize
-                            .clamp(0, session.maxInitialHandSize)
-                            .toDouble(),
-                        min: 0,
-                        max: session.maxInitialHandSize.toDouble(),
-                        divisions: session.maxInitialHandSize > 0
-                            ? session.maxInitialHandSize
-                            : null,
-                        label: '$initialHandSize',
-                        onChanged: busy || session.maxInitialHandSize == 0
-                            ? null
-                            : (v) =>
-                                  setState(() => initialHandSize = v.round()),
-                      ),
-                    ],
+            if (session.definition.configurableHandSize ||
+                GameRegistry.hasLobbySettings(session.definition))
+              ExpansionTile(
+                key: PageStorageKey('preferences-${session.type.name}'),
+                tilePadding: EdgeInsets.zero,
+                title: Text(
+                  l10n.gamePreferences,
+                  style: theme.textTheme.titleMedium,
+                ),
+                children: [
+                  GameRegistry.buildLobbySettings(
+                    session.definition,
+                    busy || session.started ? null : _selectPreferences,
                   ),
-                ),
+                  if (session.definition.configurableHandSize) ...[
+                    const SizedBox(height: 12),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(l10n.startingCards(initialHandSize)),
+                            Slider(
+                              value: initialHandSize
+                                  .clamp(0, session.maxInitialHandSize)
+                                  .toDouble(),
+                              min: 0,
+                              max: session.maxInitialHandSize.toDouble(),
+                              divisions: session.maxInitialHandSize > 0
+                                  ? session.maxInitialHandSize
+                                  : null,
+                              label: '$initialHandSize',
+                              onChanged: busy || session.maxInitialHandSize == 0
+                                  ? null
+                                  : (v) {
+                                      _handEdited = true;
+                                      setState(
+                                        () => initialHandSize = v.round(),
+                                      );
+                                      unawaited(
+                                        GamePreferences.saveHand(
+                                          session.type,
+                                          initialHandSize,
+                                        ),
+                                      );
+                                    },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
           ],
         ),
         bottomNavigationBar: SafeArea(
@@ -318,7 +357,7 @@ class _HostPageState extends State<HostPage> {
                                       session.definition.minPlayers,
                                     ),
                               textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall,
+                              style: theme.textTheme.bodyLarge,
                             ),
                           ),
                         ],

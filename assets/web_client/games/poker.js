@@ -51,6 +51,7 @@ export function createPokerView() {
         return b;
       };
       const send = id => onAction({ id, cards: [] });
+      if (state.info) line(state.info);
       line(`Your chips: ${data.stacks?.[state.you] ?? 0}`);
       const bets = Object.entries(data.streetBets ?? {}).filter(([, n]) => n > 0);
       if (bets.length) line(bets.map(([id,n]) => `${name(id)}: ${n}`).join(' · '));

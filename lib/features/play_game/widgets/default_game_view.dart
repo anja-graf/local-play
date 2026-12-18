@@ -68,6 +68,7 @@ class DefaultGameView extends StatefulWidget {
 class _DefaultGameViewState extends State<DefaultGameView> {
   final selected = <String>{};
   bool _showGestureButtons = false;
+  String? _draggingCard;
   GameViewState get view => widget.view;
   bool get _playing => view.phase == GamePhase.playing;
   bool get _canSelect => _playing && view.actions.any((a) => a.selection);
@@ -80,6 +81,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
   @override
   void didUpdateWidget(covariant DefaultGameView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.view.version != view.version) _draggingCard = null;
     selected.retainAll(view.hand);
     if (widget.canSelectCard != null) {
       selected.removeWhere((id) => !widget.canSelectCard!(id));
@@ -153,7 +155,70 @@ class _DefaultGameViewState extends State<DefaultGameView> {
       _playing &&
       view.hand.contains(card) &&
       (widget.canSelectCard?.call(card) ?? true) &&
-      (_isWild(card) ? _colourActions.isNotEmpty : _swipeAction(card) != null);
+      (_isWild(card)
+          ? _colourActions.isNotEmpty
+          : _swipeAction(card) != null ||
+                view.players.any((p) => _canGive(card, p.id)));
+
+  ActionView? _giveAction(String recipient) {
+    if (recipient == view.you) return null;
+    final targeted = view.actionById('give:$recipient');
+    if (targeted?.selection == true) return targeted;
+    if (view.gameData['giveTargetId'] == recipient) {
+      final favor = view.actionById('give');
+      if (favor?.selection == true) return favor;
+    }
+    return null;
+  }
+
+  bool _canGive(String card, String recipient) =>
+      _playing &&
+      view.hand.contains(card) &&
+      (widget.canSelectCard?.call(card) ?? true) &&
+      _giveAction(recipient) != null;
+
+  Future<bool> _give(String card, String recipient, int version) async {
+    if (version != view.version || !_canGive(card, recipient)) return false;
+    final action = _giveAction(recipient)!;
+    final cards = action.id == 'give' || !selected.contains(card)
+        ? [card]
+        : selected.toList();
+    return _perform(action, cards);
+  }
+
+  // The held card is part of the selection. Additional fingers may add or
+  // remove compatible cards without opening the normal card details dialog.
+  void _dragChanged(String card, bool active) {
+    if (active) {
+      _draggingCard ??= card;
+    } else if (_draggingCard == card) {
+      _draggingCard = null;
+    }
+  }
+
+  bool _selectDuringDrag(String card) {
+    final held = _draggingCard;
+    if (held == null) return false;
+    if (held == card ||
+        widget.singleSelection ||
+        _isWild(held) ||
+        _isWild(card) ||
+        !_canSelect ||
+        (view.actionById('play') == null &&
+            !view.actions.any((a) => a.id.startsWith('give:'))) ||
+        !(widget.canSelectCard?.call(card) ?? true) ||
+        (widget.resetSelectionFor?.call(card, {held}) ?? false)) {
+      return true;
+    }
+    setState(() {
+      if (!selected.contains(held)) {
+        selected.clear();
+        selected.add(held);
+      }
+      if (!selected.remove(card)) selected.add(card);
+    });
+    return true;
+  }
 
   Future<ActionView?> _chooseColour() {
     final options = _colourActions;
@@ -191,6 +256,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
       return false;
     }
     final action = _isWild(card) ? await _chooseColour() : _swipeAction(card);
+    if (action?.id == 'give' && view.gameData['giveTargetId'] != null) {
+      return false;
+    }
     if (!mounted ||
         view.version != version ||
         action == null ||
@@ -213,7 +281,8 @@ class _DefaultGameViewState extends State<DefaultGameView> {
               a.selection &&
               (a.id == 'play' ||
                   a.id == 'playHidden' ||
-                  a.id.startsWith('give:')),
+                  a.id.startsWith('give:') ||
+                  a.id == 'returnDeck'),
         )
         .toList();
     final choice = await showModalBottomSheet<String>(
@@ -266,7 +335,9 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final version = view.version;
     final choices = view.actions
         .where(
-          (a) => ['shuffle', 'deal', 'collect', 'drawTable'].contains(a.id),
+          (a) =>
+              ['shuffle', 'deal', 'collect', 'drawTable'].contains(a.id) ||
+              a.id.startsWith('drawGive:'),
         )
         .toList();
     if (choices.isEmpty) return;
@@ -294,7 +365,14 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final version = view.version;
     final suffix = slot == null ? '' : ':$slot';
     final choices = view.actions
-        .where((a) => a.id == 'take$suffix' || a.id == 'flip$suffix')
+        .where(
+          (a) =>
+              a.id == 'take$suffix' ||
+              a.id == 'flip$suffix' ||
+              (slot != null &&
+                  (a.id == 'tableDeck:$slot' ||
+                      a.id.startsWith('tableGive:$slot:'))),
+        )
         .toList();
     if (choices.isEmpty) return;
     final choice = await showModalBottomSheet<String>(
@@ -319,6 +397,7 @@ class _DefaultGameViewState extends State<DefaultGameView> {
   }
 
   Future<void> _tapCard(String card) async {
+    if (_selectDuringDrag(card)) return;
     if (_isWild(card) && _canSwipe(card)) {
       await _swipe(card, view.version);
       return;
@@ -400,6 +479,8 @@ class _DefaultGameViewState extends State<DefaultGameView> {
           a.id != 'bot_step' &&
           !a.id.startsWith('take:') &&
           !a.id.startsWith('flip:') &&
+          !a.id.startsWith('tableDeck:') &&
+          !a.id.startsWith('tableGive:') &&
           (widget.isWild == null ||
               selected.length != 1 ||
               !a.selection ||
@@ -408,13 +489,6 @@ class _DefaultGameViewState extends State<DefaultGameView> {
                   : !a.id.startsWith('play_') || _isWild(selected.single))))
         a,
   ];
-
-  Widget _info() => Text(
-    context.gameText(
-      widget.showEventLog ? view.info.split('\n').first : view.info,
-    ),
-    textAlign: TextAlign.center,
-  );
 
   bool get _hasDeckMenu => view.actions.any(
     (a) => ['shuffle', 'deal', 'collect', 'drawTable'].contains(a.id),
@@ -426,6 +500,8 @@ class _DefaultGameViewState extends State<DefaultGameView> {
           !a.label.toLowerCase().contains('pass')) ||
       (a.id == 'play' && selected.isEmpty && cards.any(_canSwipe)) ||
       (a.id == 'playHidden' && selected.isEmpty) ||
+      (a.id == 'returnDeck' && selected.isEmpty) ||
+      a.id.startsWith('drawGive:') ||
       (a.id.startsWith('give:') &&
           selected.isEmpty &&
           view.actionById('playHidden') != null) ||
@@ -442,8 +518,18 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final hints = <String>[
       if (cards.any(_canSwipe))
         'Swipe up or hold and drag a card to the table.',
-      if (view.actionById(widget.drawActionId) != null) 'Tap the deck to draw.',
+      if (view.actionById(widget.drawActionId) != null &&
+          view.gameData['drawCount'] != 0)
+        'Tap the deck or drag it to your hand to draw.',
+      if (view.actions.any((a) => a.id.startsWith('give:') || a.id == 'give'))
+        'Drag a card to a player to give it.',
       if (view.actionById('playHidden') != null) 'Tap a card for options.',
+      if (view.actionById('returnDeck') != null)
+        'Drag a card to the draw pile to shuffle it in.',
+      if (view.actions.any((a) => a.id.startsWith('tableGive:')))
+        'Drag table cards to a player or to the draw pile.',
+      if (view.actions.any((a) => a.id.startsWith('drawGive:')))
+        'Drag the draw pile to a player to deal a card.',
       if (view.gameData['identicalNumbers'] == true)
         'Tap identical number cards, then swipe one to play them together.',
       if (view.actionById('jumpIn') != null)
@@ -461,64 +547,95 @@ class _DefaultGameViewState extends State<DefaultGameView> {
             child: Text(
               hints.map(context.gameText).join('  '),
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
           );
   }
 
-  Widget _difficulty() {
-    final actions = view.actions
-        .where((a) => a.id.startsWith('difficulty_'))
-        .toList();
-    if (actions.isEmpty) return const SizedBox.shrink();
-    return Column(
+  bool get _stackedTable => view.gameData['stackedTable'] == true;
+
+  int _tableSlot(int index) => _stackedTable ? view.table.length - 1 : index;
+
+  void _dropTableCard(int index, Offset point, int version) {
+    if (!mounted || view.version != version) return;
+    final slot = _tableSlot(index);
+    final recipient = ActivityAnchor.playerAt(context, point);
+    final id = recipient != null && recipient != view.you
+        ? 'tableGive:$slot:$recipient'
+        : (ActivityAnchor.rectFor(
+                context,
+                'deck',
+              )?.inflate(12).contains(point) ??
+              false)
+        ? 'tableDeck:$slot'
+        : (ActivityAnchor.rectFor(
+                context,
+                'hand',
+              )?.inflate(12).contains(point) ??
+              false)
+        ? 'take:$slot'
+        : null;
+    final action = id == null ? null : view.actionById(id);
+    if (action != null) _perform(action);
+  }
+
+  Widget _table() {
+    final version = view.version;
+    final hand = CardHand(
+      cards: _stackedTable && view.table.isNotEmpty
+          ? [view.table.last]
+          : view.table,
+      onDropIndex: view.gameData['tableSlots'] is List && _playing
+          ? (i, point) => _dropTableCard(i, point, version)
+          : null,
+      emptyText: context.l10n.emptyPile,
+      assetFor: widget.assetFor,
+      labelFor: (id) => context.gameText(_label(id)),
+      showNames: widget.showCardNames,
+      scroll: false,
+      lastAnchor: widget.showDiscardTop && !ActivityAnchor.hasHeader(context)
+          ? null
+          : 'discard',
+      onTapIndex: view.gameData['tableSlots'] is List
+          ? (index) {
+              final slots = view.gameData['tableSlots'] as List;
+              final slot = _tableSlot(index);
+              if (slot < slots.length && slots[slot] is int) {
+                _tableMenu(slots[slot] as int);
+              }
+            }
+          : null,
+      onToggleCard:
+          view.actionById('take') != null || view.actionById('flip') != null
+          ? (id) {
+              if (id == view.table.lastOrNull) _tableMenu();
+            }
+          : null,
+    );
+    if (!_stackedTable || view.table.length < 2) return hand;
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Text(context.l10n.botDifficulty),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final action in actions)
-              ChoiceChip(
-                label: Text(
-                  context.gameText(action.label.replaceFirst('● ', '')),
-                ),
-                selected:
-                    action.id == 'difficulty_${view.gameData['botDifficulty']}',
-                onSelected: (value) {
-                  if (value) _perform(action);
-                },
+        Positioned.fill(
+          left: 6,
+          top: 6,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
               ),
-          ],
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 6, bottom: 6),
+          child: hand,
         ),
       ],
     );
   }
-
-  Widget _table() => CardHand(
-    cards: view.table,
-    emptyText: context.l10n.emptyPile,
-    assetFor: widget.assetFor,
-    labelFor: (id) => context.gameText(_label(id)),
-    showNames: widget.showCardNames,
-    scroll: true,
-    lastAnchor: widget.showDiscardTop && !ActivityAnchor.hasHeader(context)
-        ? null
-        : 'discard',
-    onTapIndex: view.gameData['tableSlots'] is List
-        ? (index) {
-            final slots = view.gameData['tableSlots'] as List;
-            if (index < slots.length && slots[index] is int) {
-              _tableMenu(slots[index] as int);
-            }
-          }
-        : null,
-    onToggleCard:
-        view.actionById('take') != null || view.actionById('flip') != null
-        ? (id) {
-            if (id == view.table.lastOrNull) _tableMenu();
-          }
-        : null,
-  );
 
   Widget _piles() {
     final drawId = widget.drawActionId;
@@ -527,6 +644,8 @@ class _DefaultGameViewState extends State<DefaultGameView> {
     final showDeck = widget.showDrawPile || draw != null;
     final table = _table();
     final canDrawTable = view.actionById('drawTable') != null;
+    final canDragDeck =
+        canDrawTable || (draw != null && view.gameData['drawCount'] != 0);
     final currentVersion = view.version;
     final deckFace = back == null && widget.deckLabel == null
         ? null
@@ -591,10 +710,25 @@ class _DefaultGameViewState extends State<DefaultGameView> {
           name: 'deck',
           child: GestureDetector(
             onLongPress: _hasDeckMenu ? _deckMenu : null,
-            child: canDrawTable
+            child: canDragDeck
                 ? Draggable<int>(
                     data: currentVersion,
-                    affinity: Axis.horizontal,
+                    maxSimultaneousDrags: 1,
+                    affinity: Axis.vertical,
+                    dragAnchorStrategy: pointerDragAnchorStrategy,
+                    onDragEnd: (details) {
+                      if (details.wasAccepted ||
+                          !mounted ||
+                          view.version != currentVersion) {
+                        return;
+                      }
+                      final recipient = ActivityAnchor.playerAt(
+                        context,
+                        details.offset,
+                      );
+                      final action = view.actionById('drawGive:$recipient');
+                      if (action != null) _perform(action);
+                    },
                     feedback: Material(
                       type: MaterialType.transparency,
                       child:
@@ -706,33 +840,6 @@ class _DefaultGameViewState extends State<DefaultGameView> {
               icon: const Icon(Icons.help_outline),
             ),
           ),
-        if (!ActivityAnchor.hasHeader(context) ||
-            view.gameData['compactTableStatus'] != true)
-          Text(
-            context.gameText(view.status),
-            textAlign: TextAlign.center,
-            style: ActivityAnchor.hasHeader(context)
-                ? Theme.of(context).textTheme.bodyMedium
-                : Theme.of(context).textTheme.titleLarge,
-          ),
-        if (_playing && view.gameData['botThinking'] == true)
-          const Padding(
-            padding: EdgeInsets.all(8),
-            child: Center(
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          ),
-        if (!ActivityAnchor.hasHeader(context) ||
-            view.gameData['compactTableStatus'] != true) ...[
-          const SizedBox(height: 8),
-          _info(),
-        ],
-        PrivateInfo(text: view.privateText, assetPath: view.privateCard),
-        const SizedBox(height: 12),
         PlayerList(players: view.players, you: view.you),
         const Divider(height: 28),
         _piles(),
@@ -743,26 +850,70 @@ class _DefaultGameViewState extends State<DefaultGameView> {
         ),
         ActivityAnchor(
           name: 'hand',
-          child: CardHand(
-            cards: cards,
-            emptyText: context.l10n.noCards,
-            selected: selected,
-            assetFor: widget.assetFor,
-            labelFor: (id) => context.gameText(_label(id)),
-            showNames: widget.showCardNames,
-            scroll: widget.scrollHand,
-            animate: true,
-            onToggleCard: _canSelect || widget.descriptionFor != null
-                ? _tapCard
-                : null,
-            canSwipe: _canSwipe,
-            onSwipePlay: (id) => _swipe(id, version),
+          child: DragTarget<int>(
+            onWillAcceptWithDetails: (details) =>
+                details.data == view.version &&
+                view.actionById(widget.drawActionId) != null &&
+                view.gameData['drawCount'] != 0,
+            onAcceptWithDetails: (details) {
+              final action = view.actionById(widget.drawActionId);
+              if (details.data == view.version && action != null) {
+                _perform(action);
+              }
+            },
+            builder: (context, candidates, rejected) => AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              constraints: const BoxConstraints(minHeight: 76),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: candidates.isEmpty
+                      ? Colors.transparent
+                      : Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              child: CardHand(
+                cards: cards,
+                emptyText: context.l10n.noCards,
+                selected: selected,
+                assetFor: widget.assetFor,
+                labelFor: (id) => context.gameText(_label(id)),
+                showNames: widget.showCardNames,
+                scroll: widget.scrollHand,
+                animate: true,
+                onToggleCard: _canSelect || widget.descriptionFor != null
+                    ? _tapCard
+                    : null,
+                canSwipe: _canSwipe,
+                onSwipePlay: (id) => _swipe(id, version),
+                chooseBeforeFlight: _isWild,
+                canGiveTo: _canGive,
+                onGive: (id, recipient) => _give(id, recipient, version),
+                onDragChanged: _dragChanged,
+                onReturnToDeck: view.actionById('returnDeck') == null
+                    ? null
+                    : (id) async {
+                        if (view.version != version) return false;
+                        final action = view.actionById('returnDeck');
+                        return action != null &&
+                            _perform(
+                              action,
+                              selected.contains(id) ? selected.toList() : [id],
+                            );
+                      },
+              ),
+            ),
           ),
         ),
-        if (_playing) _gestureHint(cards),
+        PrivateInfo(text: view.privateText, assetPath: view.privateCard),
+        if (view.gameData['decisionPrompt'] == true ||
+            view.phase == GamePhase.finished)
+          Text(context.gameText(view.status), textAlign: TextAlign.center),
+        if (_playing && _showGestureButtons) _gestureHint(cards),
         if (selected.isNotEmpty)
           Text(context.l10n.cardsSelected(selected.length)),
-        if (_playing && _buttons.any((a) => _redundant(a, cards)))
+        if (_playing &&
+            (_showGestureButtons || _buttons.any((a) => _redundant(a, cards))))
           Align(
             alignment: Alignment.center,
             child: TextButton.icon(
@@ -785,12 +936,14 @@ class _DefaultGameViewState extends State<DefaultGameView> {
               ? _buttons
               : _buttons.where((a) => !_redundant(a, cards)).toList(),
           hasSelection: selected.isNotEmpty,
-          waiting: _playing && view.actions.isEmpty,
+          waiting:
+              _playing &&
+              view.actions.isEmpty &&
+              view.gameData['roundComplete'] != true,
           onAction: (action) {
             _perform(action);
           },
         ),
-        if (!ActivityAnchor.hasHeader(context)) _difficulty(),
       ],
     );
   }

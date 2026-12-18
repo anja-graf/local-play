@@ -279,7 +279,8 @@ void main() {
         throwsA(isA<RuleError>()),
       );
       bj.apply(a, const TableAction('stand'), version: v);
-      expect(bj.viewState(host).phase, GamePhase.finished);
+      expect(bj.viewState(host).phase, GamePhase.playing);
+      expect(bj.viewState(host).gameData['roundComplete'], isTrue);
       expect(
         () => bj.apply(
           a,

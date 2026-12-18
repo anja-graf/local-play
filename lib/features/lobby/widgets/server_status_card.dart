@@ -29,7 +29,7 @@ class ServerStatusCard extends StatelessWidget {
         side: BorderSide(color: colors.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -37,8 +37,8 @@ class ServerStatusCard extends StatelessWidget {
               children: [
                 AnimatedContainer(
                   duration: duration,
-                  width: 48,
-                  height: 48,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
                     color: running
                         ? colors.primaryContainer
@@ -85,16 +85,22 @@ class ServerStatusCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 6),
             if (running) ...[
-              FilledButton.tonalIcon(
-                onPressed: busy ? null : onInvite,
-                icon: const Icon(Icons.qr_code_rounded),
-                label: Text(l10n.lobbyInvite),
-              ),
-              TextButton(
-                onPressed: busy ? null : onToggle,
-                child: Text(l10n.stopServer),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                children: [
+                  FilledButton.tonalIcon(
+                    onPressed: busy ? null : onInvite,
+                    icon: const Icon(Icons.qr_code_rounded),
+                    label: Text(l10n.lobbyInvite),
+                  ),
+                  TextButton(
+                    onPressed: busy ? null : onToggle,
+                    child: Text(l10n.stopServer),
+                  ),
+                ],
               ),
             ] else
               FilledButton.icon(

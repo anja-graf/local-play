@@ -67,16 +67,31 @@ class ExplodingKittensTableGame extends TableGame {
     if (actor == null) return;
     final before = _game.handOf(actor).length;
     final discard = _game.discardTop;
+    final target = _game.stage == EkStage.favorGive
+        ? players[_game.pendingActor].id
+        : null;
     _game.botStep();
-    _announceMove(actor, before, discard);
+    _announceMove(
+      actor,
+      before,
+      discard,
+      target == null ? null : 'give',
+      target,
+    );
   }
 
-  void _announceMove(int actor, int before, String discard, [String? action]) {
+  void _announceMove(
+    int actor,
+    int before,
+    String discard, [
+    String? action,
+    String? target,
+  ]) {
     final delta = _game.handOf(actor).length - before;
     final top = _game.discardTop;
     final id = players[actor].id;
     if (action == 'give') {
-      announce(id, 'give', 'Gave a card');
+      announce(id, 'give', 'Gave a card', count: 1, target: target);
     } else if (top.isNotEmpty && top != discard) {
       announce(id, 'play', 'Played a card', publicCards: [top]);
     } else if (delta > 0 || action == 'draw') {
@@ -98,8 +113,11 @@ class ExplodingKittensTableGame extends TableGame {
 
     final before = _game.handOf(index).length;
     final discard = _game.discardTop;
+    final target = action.id == 'give' && _game.stage == EkStage.favorGive
+        ? players[_game.pendingActor].id
+        : null;
     _game.apply(index, action);
-    _announceMove(index, before, discard, action.id);
+    _announceMove(index, before, discard, action.id, target);
   }
 
   List<ActionView> _actions(int i) {
@@ -252,6 +270,7 @@ class ExplodingKittensTableGame extends TableGame {
     final playerIndex = _indexOf(playerId);
 
     final futureCards = _game.futureFor(playerIndex);
+    final thinkingBot = _game.botToAct;
 
     final privateText = futureCards.isEmpty
         ? ''
@@ -298,8 +317,14 @@ class ExplodingKittensTableGame extends TableGame {
       actions: _actions(playerIndex),
       gameData: {
         if (_game.finished) 'winnerIds': [players[_game.winner!].id],
-        'botThinking': hasAutomaticStep,
+        'botThinking': thinkingBot != null,
+        if (thinkingBot != null) 'botThinkingPlayer': players[thinkingBot].id,
+        if (!_game.finished && _game.stage != EkStage.turn)
+          'decisionPrompt': true,
         'drawCount': _game.deck.length,
+        if (_game.stage == EkStage.favorGive &&
+            _game.pendingTarget == playerIndex)
+          'giveTargetId': players[_game.pendingActor].id,
       },
       publicPlayers: publicPlayers,
     );

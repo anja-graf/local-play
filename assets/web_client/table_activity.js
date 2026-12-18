@@ -22,11 +22,32 @@ export function turnPresentation(state) {
 }
 // Only local presentation coordinates, never sent to the server.
 let playOrigin = null;
+// The top card remains at the original pointer/flight position. All other
+// faces overlap behind it; the badge reports the entire selection.
+export function setCardFan(node, faces, count = faces.length) {
+  const visible = faces.slice(-5);
+  node.replaceChildren(...visible);
+  Object.assign(node.style, {overflow:'visible', background:'transparent', border:'0', boxShadow:'none'});
+  visible.forEach((face, i) => {
+    const behind = visible.length - 1 - i;
+    Object.assign(face.style, {position:'absolute', left:'0', top:'0', width:'100%', height:'100%',
+      margin:'0', opacity:'1', pointerEvents:'none', transform:`translate(${-16*behind}%, ${-4.5*behind}%)`});
+  });
+  if (count > 1) {
+    const badge = document.createElement('span');
+    badge.textContent = String(count);
+    Object.assign(badge.style, {position:'absolute',top:'-8px',right:'-8px',borderRadius:'999px',
+      padding:'4px 7px',background:'var(--accent, #456a59)',color:'white',fontSize:'12px',fontWeight:'bold'});
+    node.append(badge);
+  }
+}
+
 function removeGhost(origin) {
   origin?.ghost?.remove();
-  if (origin?.cardId && typeof document !== 'undefined') {
+  if (origin && typeof document !== 'undefined') {
+    const ids = new Set((origin.cardIds ?? [origin.cardId]).filter(id => id != null));
     for (const card of document.getElementById('hand')?.children ?? []) {
-      if (card.dataset.cardId === origin.cardId) card.style.opacity = '';
+      if (ids.has(card.dataset?.cardId)) card.style.opacity = '';
     }
   }
 }
@@ -81,7 +102,7 @@ export function activityHistoryText(state, event, tr = value => value) {
 
 export function createTableActivity() {
   let cursor = { key: null, id: 0 }, header, queue = [], running = null;
-  let generation = 0, latestState = null, controls = {}, landingId = null;
+  let generation = 0, latestState = null, landingId = null;
   const players = new Map();
   let noticeTimer;
   function hideNotice() {
@@ -113,6 +134,7 @@ export function createTableActivity() {
     for (const e of queue) removeGhost(e.localOrigin);
     queue = [];
     document.querySelectorAll('.table-flight').forEach(n => n.remove());
+    document.getElementById('gameSection')?.classList?.remove('table-ready','table-waiting');
     header?.remove(); header = null; players.clear(); $('activityHistory')?.remove();
     cursor = { key: null, id: 0 }; latestState = null;
     if ($('players')) $('players').hidden = false;
@@ -121,27 +143,23 @@ export function createTableActivity() {
     if (!header) { header = el('section', 'table-activity'); $('status').before(header); }
     header.replaceChildren(); players.clear(); $('players').hidden = true;
     const turn = turnPresentation(state);
+    const game = $('gameSection');
+    game?.classList?.toggle('table-ready', state.phase === 'playing' && turn.ready);
+    game?.classList?.toggle('table-waiting', state.phase === 'playing' && !turn.ready);
     const banner = el('div', `activity-turn${turn.ready ? ' ready' : ''}`);
-    const title = el('span', 'activity-center', gameText(turn.text)); title.setAttribute('role', 'status');
+    const title = el('span', 'activity-center visually-hidden', gameText(turn.text)); title.setAttribute('role', 'status');
     const history = el('button', 'activity-history-toggle', '◷');
     history.type = 'button'; history.title = gameText('Recent actions'); history.setAttribute('aria-label', gameText('Recent actions'));
     history.onclick = () => showHistory(state);
     banner.append(title, history); header.append(banner);
     const strip = el('div', 'activity-players');
-    const difficulty = state.actions.filter(a => a.id.startsWith('difficulty_'));
     for (const p of state.players) {
       const seat = el('div', `activity-player${p.turn || (p.id === state.you && turn.ready) ? ' current' : ''}`);
+      if (seat.dataset) seat.dataset.playerId = p.id;
+      else seat.setAttribute('data-player-id', p.id);
       const icon = p.bot ? '🤖' : p.avatar && p.avatar !== 'person' ? p.avatar : '👤';
-      const canConfigure = p.bot && difficulty.length && typeof controls.onAction === 'function';
-      const avatar = el(canConfigure ? 'button' : 'span', 'activity-avatar', icon);
-      if (canConfigure) {
-        avatar.type = 'button'; avatar.disabled = !!controls.busy;
-        avatar.title = gameText('Bot difficulty (all bots)'); avatar.setAttribute('aria-label', `${p.name}: bot difficulty`);
-        avatar.append(el('span', 'activity-settings', '⚙'));
-        const send = controls.onAction;
-        avatar.onclick = () => chooseTableAction('Bot difficulty · Applies to all bots', difficulty,
-          id => send({ id, cards: [] }));
-      }
+      const avatar = el('span', 'activity-avatar' +
+        (state.phase === 'playing' && state.gameData?.botThinking === true && p.bot && (state.gameData.botThinkingPlayer == null ? p.turn : state.gameData.botThinkingPlayer === p.id) ? ' thinking' : ''), icon);
       seat.append(avatar, el('strong', '', p.name + (p.id === state.you ? ` (${gameText('you')})` : '')));
       if (p.id !== state.you && Number.isInteger(p.count)) {
         const backs = el('div', 'opponent-hand'); backs.setAttribute('aria-label', gameText(`${p.count} cards`));
@@ -185,32 +203,40 @@ export function createTableActivity() {
     const kind = event.kind;
     const endpoints = {
       draw: [deck, player], drawTable: [deck, discard], take: [table, player], give: [player, target],
+      drawGive:[deck,target], tableGive:[table,target], tableDeck:[table,deck], returnDeck:[player,deck],
       play: [player, discard], chips: [actor, pot], payout: [pot, actor],
-      roll: [actor, document.querySelector('.ludo-dice')], move: [actor, document.querySelector('.ludo-board')],
     }[kind];
     if (!endpoints) { removeGhost(event.localOrigin); return; }
     const from = event.localOrigin ?? point(endpoints[0]) ?? point(actor);
     const to = point(endpoints[1]) ?? (['play','drawTable'].includes(kind) ? point(table) : null);
     if (!from || !to) { removeGhost(event.localOrigin); return; }
     const chip = kind === 'chips' || kind === 'payout';
-    const node = el('div', `table-flight${chip ? ' chip-flight' : ''}`, chip || kind === 'roll' ? String(event.count) : kind === 'move' ? '●' : '▤');
-    node.setAttribute('aria-hidden', 'true');
-    // Clone only a card already visible on the public table, never from hand.
-    if (['play','drawTable','take'].includes(kind) && Array.isArray(event.cards) && event.cards.length) {
-      const id = event.cards.at(-1);
-      const card = [...(table?.children ?? [])].find(c => c.dataset.cardId === id);
-      const img = card?.querySelector('img');
-      if (img) { node.replaceChildren(img.cloneNode(false)); }
-      else if (state.gameType === 'uno' && /^(?:[RYGB](?:[0-9]|A2|S|R)|WC|W4)_\d+$/.test(id)) {
-        const image = el('img'); image.src = `/cards/uno/${id.split('_')[0]}.svg`; image.alt = ''; node.replaceChildren(image);
-      } else if (state.gameData?.cardSet) {
-        const src = freePlayAsset(id, state.gameData);
-        if (src) { const image = el('img'); image.src = src; image.alt = ''; node.replaceChildren(image); }
+    const makeFace = id => {
+      const node = el('div', `table-flight${chip ? ' chip-flight' : ''}`, chip || kind === 'roll' ? String(event.count) : kind === 'move' ? '●' : '▤');
+      node.setAttribute('aria-hidden', 'true');
+      // Clone only a card already visible on the public table, never from hand.
+      if (id != null) {
+        const card = [...(table?.children ?? [])].find(c => c.dataset.cardId === id);
+        const img = card?.querySelector('img');
+        if (img) { node.replaceChildren(img.cloneNode(false)); }
+        else if (state.gameType === 'uno' && /^(?:[RYGB](?:[0-9]|A2|S|R)|WC|W4)_\d+$/.test(id)) {
+          const image = el('img'); image.src = `/cards/uno/${id.split('_')[0]}.svg`; image.alt = ''; node.replaceChildren(image);
+        } else if (state.gameData?.cardSet) {
+          const src = freePlayAsset(id, state.gameData);
+          if (src) { const image = el('img'); image.src = src; image.alt = ''; node.replaceChildren(image); }
+        }
+      } else if (state.gameData?.cardBack && ['play','draw','take','give','drawGive','tableGive','tableDeck','returnDeck'].includes(kind)) {
+        const image = el('img'); image.src = freePlayBack(state.gameData); image.alt = ''; node.replaceChildren(image);
       }
-    } else if (state.gameData?.cardBack && ['play','draw','take','give'].includes(kind)) {
-      const image = el('img'); image.src = freePlayBack(state.gameData); image.alt = ''; node.replaceChildren(image);
-    }
-    const isCard = ['play','draw','drawTable','take','give'].includes(kind);
+      return node;
+    };
+    const publicCards = ['play','drawTable','take'].includes(kind) && Array.isArray(event.cards) ? event.cards : [];
+    const count = publicCards.length || (['play','give','returnDeck'].includes(kind) && Number.isInteger(event.count) ? event.count : 1);
+    const node = count > 1 ? el('div', 'table-flight') : makeFace(publicCards.at(-1));
+    node.setAttribute('aria-hidden', 'true');
+    if (count > 1) setCardFan(node, Array.from({length:Math.min(count,5)}, (_, i) =>
+      makeFace(publicCards[Math.max(0,count-5)+i])), count);
+    const isCard = ['play','draw','drawTable','take','give','drawGive','tableGive','tableDeck','returnDeck'].includes(kind);
     const sourceRect = endpoints[0]?.getBoundingClientRect();
     const targetRect = endpoints[1]?.getBoundingClientRect();
     const width = isCard ? event.localOrigin?.width ?? (kind === 'draw' || kind === 'drawTable' ? sourceRect?.width || 65 : 48) : 48;
@@ -248,7 +274,6 @@ export function createTableActivity() {
     while (queue.length && !running) flight(queue.shift());
   }
   function update(state, callbacks = {}) {
-    controls = callbacks;
     if (!state || state.phase === 'lobby') { clear(); return; }
     const next = freshEvents(state, cursor);
     if (cursor.key !== next.cursor.key) { clear(); }
@@ -257,7 +282,7 @@ export function createTableActivity() {
     renderHeader(state);
     const notice = next.events.filter(e => e.kind === 'notice' && ['UNO!', 'Caught UNO!'].includes(e.label)).at(-1);
     if (notice) showNotice(state, notice);
-    queue.push(...next.events.filter(event => event.kind !== 'notice').map(event => event.actor === state.you && event.kind === 'play'
+    queue.push(...next.events.filter(event => !['notice','roll','move'].includes(event.kind)).map(event => event.actor === state.you && ['play','give','returnDeck','tableGive','tableDeck','take'].includes(event.kind)
       ? {...event, localOrigin: consumePlayOrigin({keepGhost:true})} : event));
     while (queue.length > 8) removeGhost(queue.shift().localOrigin);
     drain();

@@ -1,5 +1,5 @@
 import { gameText } from '../settings.js';
-import { renderPrivate, renderPlayers, renderCards, renderActions, text, show } from '../widgets.js';
+import { renderPrivate, renderPlayers, renderCards, renderActions, text, show, $ } from '../widgets.js';
 
 // Keep in sync with lib/core/game/cards/exploding_kittens_cards.dart.
 const cardFiles = Object.freeze({
@@ -29,6 +29,7 @@ export function explodingKittensLabel(id) {
 export function createExplodingKittensView() {
   const selected = new Set();
   let selectionKey = null;
+  let showGestureButtons = false;
   const cardOptions = {
     assetResolver: explodingKittensAsset,
     labelResolver: explodingKittensLabel,
@@ -58,7 +59,22 @@ export function createExplodingKittensView() {
       });
       // All actions (including Nope, Defuse reinsertion and target selection)
       // are supplied by the authoritative host; no game rules are duplicated.
-      renderActions(state, { busy, selected, onAction });
+      const redundant = a => (a.id === 'draw' && state.gameData?.drawCount !== 0 && !a.label.toLowerCase().includes('pass')) ||
+        (a.id === 'play' && selected.size === 0 && state.hand.length > 0);
+      const canHide = state.actions.some(redundant);
+      renderActions({...state, actions:showGestureButtons ? state.actions : state.actions.filter(a => !redundant(a))}, { busy, selected, onAction });
+      if (!showGestureButtons && canHide && state.actions.every(redundant)) $('actions').replaceChildren();
+      if (showGestureButtons || canHide) {
+        const toggle = document.createElement('button'); toggle.type = 'button';
+        toggle.textContent = gameText(showGestureButtons ? 'Hide action buttons' : 'Show action buttons');
+        toggle.onclick = () => { showGestureButtons = !showGestureButtons; rerender(); };
+        $('actions').prepend(toggle);
+      }
+      if (state.gameData?.decisionPrompt === true) {
+        const prompt = document.createElement('p'); prompt.textContent = gameText(state.status);
+        $('actions').prepend(prompt);
+      }
+      return {showGestureHints: showGestureButtons};
     },
   };
 }

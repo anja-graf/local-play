@@ -7,6 +7,7 @@ import '../../core/game/game_model.dart';
 import '../../core/game/game_definition.dart';
 import '../../core/game/hosting_room.dart';
 import '../play_game/game_registry.dart';
+import '../play_game/game_preferences.dart';
 import '../lobby/host_page.dart';
 import '../lobby/widgets/reconnection_requests_button.dart';
 import '../../core/services/app_settings.dart';
@@ -37,7 +38,9 @@ class _SelectGamePageState extends State<SelectGamePage> {
     }
     _openingGame = true;
     try {
-      room.session.selectGame(game);
+      final saved = await GamePreferences.load(game);
+      if (!mounted) return;
+      room.session.selectGame(saved);
       await Navigator.of(context).push(
         GalleryPageRoute<void>(
           builder: (_) => HostPage(room: room),

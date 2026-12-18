@@ -193,12 +193,13 @@ function render() {
   show('leave', state.phase === 'lobby');
   $('leave').disabled = busy;
   text('title', state.title);
-  const compactTableStatus = state.phase !== 'lobby' && state.gameData?.compactTableStatus === true;
-  show('status', !compactTableStatus);
-  show('info', !compactTableStatus);
+  // Werewolf has no card table: its phase and role instructions are gameplay.
+  const showStatus = state.phase === 'lobby' || state.gameType === 'werewolf';
+  show('status', showStatus);
+  show('info', showStatus);
   text('status', gameText(state.status));
   text('info', gameText(Array.isArray(state.gameData?.eventLog) ? (state.info ?? '').split('\n')[0] : state.info));
-  show('botSpinner', state.phase === 'playing' && state.gameData?.botThinking === true);
+  show('botSpinner', false); // Thinking ring is drawn on the bot avatar.
   if (state.phase === 'lobby') {
     activeView?.reset();
     activeView = null;
@@ -217,9 +218,9 @@ function render() {
   }
   const displayedVersion = state.version;
   const onAction = action => perform(action, displayedVersion);
-  activeView.render(state, { busy, rerender: render, onAction });
+  const presentation = activeView.render(state, { busy, rerender: render, onAction });
   renderDeck(state, busy, onAction, t);
-  const deckOptions = state.actions.filter(a => ['shuffle','deal','collect','drawTable'].includes(a.id));
+  const deckOptions = state.actions.filter(a => ['shuffle','deal','collect','drawTable'].includes(a.id) || a.id.startsWith('drawGive:'));
   const openDeckMenu = () => chooseTableAction('Draw pile', deckOptions, id => onAction({ id, cards: [] }));
   $('drawDeck').oncontextmenu = !busy && deckOptions.length ? e => { e.preventDefault(); openDeckMenu(); } : null;
   $('deckActions')?.remove();
@@ -230,13 +231,18 @@ function render() {
   }
   const hint = [];
   if (!$('swipeHint').hidden) hint.push('Swipe up or drag a card to the table.');
-  if (state.actions.some(a => ['draw','hit'].includes(a.id))) hint.push('Tap the deck to draw.');
+  if (state.actions.some(a => ['draw','hit'].includes(a.id)) && state.gameData?.drawCount !== 0) hint.push('Tap the deck or drag it to your hand to draw.');
+  if (state.actions.some(a => a.id.startsWith('give:') || a.id === 'give')) hint.push('Drag a card to a player to give it.');
   if (state.actions.some(a => a.id === 'playHidden')) hint.push('Tap a card for options.');
   if (deckOptions.length) hint.push('Tap ⋯ for deck actions.');
   if (state.actions.some(a => a.id === 'drawTable')) hint.push('Drag the deck to the table, or use its menu.');
+  if (state.actions.some(a => a.id === 'returnDeck')) hint.push('Drag a card to the draw pile to shuffle it in.');
+  if (state.actions.some(a => a.id.startsWith('tableGive:'))) hint.push('Drag table cards to a player or to the draw pile.');
+  if (state.actions.some(a => a.id.startsWith('drawGive:'))) hint.push('Drag the draw pile to a player to deal a card.');
   if (state.gameData?.identicalNumbers) hint.push('Tap identical number cards, then swipe one to play them together.');
   if (state.actions.some(a => ['take','flip'].includes(a.id))) hint.push('Tap a table card to take or flip it.');
-  $('swipeHint').textContent = hint.map(gameText).join('  '); show('swipeHint', hint.length > 0);
+  $('swipeHint').textContent = hint.map(gameText).join('  ');
+  show('swipeHint', presentation?.showGestureHints === true && hint.length > 0);
   if (!$('drawSection').hidden) show('cardSection', true);
   animations.update(state);
   tableActivity.update(state, {busy, onAction});
@@ -261,7 +267,7 @@ async function poll() {
 
 async function perform(action, version) {
   if (busy || !state || state.version !== version) { consumePlayOrigin(); return; }
-  if (action.id !== 'play' && action.id !== 'jumpIn' && !action.id.startsWith('play_')) consumePlayOrigin();
+  if (action.id !== 'play' && action.id !== 'jumpIn' && action.id !== 'give' && !action.id.startsWith('give:') && !action.id.startsWith('play_')) consumePlayOrigin();
   const flight = Array.isArray(state.gameData?.activity) ? [] : captureAction(action);
   let accepted = false;
   busy = true;

@@ -4,7 +4,7 @@ import { createTableActivity } from '../../assets/web_client/table_activity.js';
 
 // A minimal DOM for exercising the real update/clear lifecycle without a browser.
 class Element {
-  constructor(tag) { this.tag = tag; this.children = []; this.style = {}; }
+  constructor(tag) { this.tag = tag; this.children = []; this.style = {}; this.dataset = {}; }
   append(...nodes) { for (const n of nodes) { n.remove(); n.parent = this; this.children.push(n); } }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter(n => n !== this); this.parent = null; }
   replaceChildren(...nodes) { for (const n of [...this.children]) n.remove(); this.append(...nodes); }

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' as gestures;
 import 'package:flutter/services.dart';
 import 'package:localplay/l10n/localization.dart';
 
@@ -13,18 +14,32 @@ import 'table_activity_layer.dart';
 
 class SwipeToPlay extends StatefulWidget {
   final Widget child;
+  final List<Widget> dragFaces;
+  final bool inHeldGroup;
   final bool enabled;
   final Future<bool> Function() onPlay;
   final VoidCallback? onTap;
   final double threshold;
+  final bool chooseBeforeFlight;
+  final bool Function(String)? canGiveTo;
+  final Future<bool> Function(String)? onGive;
+  final ValueChanged<bool>? onDragChanged;
+  final Future<bool> Function()? onReturnToDeck;
 
   const SwipeToPlay({
     super.key,
     required this.child,
+    this.dragFaces = const [],
+    this.inHeldGroup = false,
     required this.onPlay,
     this.enabled = true,
     this.onTap,
     this.threshold = 70,
+    this.chooseBeforeFlight = false,
+    this.canGiveTo,
+    this.onGive,
+    this.onDragChanged,
+    this.onReturnToDeck,
   });
 
   @override
@@ -37,9 +52,12 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
   Offset _origin = Offset.zero;
   Offset _pointerStart = Offset.zero;
   Size _size = Size.zero;
+  List<Widget>? _dragFaces;
   bool _sending = false;
   bool _held = false;
   Future<bool> Function()? _playAtStart;
+  Future<bool> Function(String)? _giveAtStart;
+  Future<bool> Function()? _returnAtStart;
 
   void _begin({required Offset pointer, bool held = false}) {
     if (_sending || _drag != null || !widget.enabled) return;
@@ -50,10 +68,13 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
     _held = held;
     _pointerStart = pointer;
     _playAtStart = widget.onPlay;
+    _giveAtStart = widget.onGive;
+    _returnAtStart = widget.onReturnToDeck;
     _origin = box.localToGlobal(Offset.zero);
     _size = box.size;
     _offset = Offset.zero;
-    final draggedChild = widget.child;
+    final faces = _currentFaces();
+    _dragFaces = faces;
     _drag = OverlayEntry(
       builder: (_) {
         final position = overlayBox.globalToLocal(_origin + _offset);
@@ -65,15 +86,20 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
           child: IgnorePointer(
             child: Material(
               type: MaterialType.transparency,
-              child: draggedChild,
+              child: CardFlightFan(faces: faces),
             ),
           ),
         );
       },
     );
     overlay.insert(_drag!);
+    widget.onDragChanged?.call(true);
     setState(() {});
   }
+
+  List<Widget> _currentFaces() => widget.dragFaces.isEmpty
+      ? [widget.child]
+      : List<Widget>.of(widget.dragFaces);
 
   void _move(Offset pointer) {
     if (_drag == null) return;
@@ -84,11 +110,13 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
   void _removeDrag() {
     final drag = _drag;
     _drag = null;
+    _dragFaces = null;
     drag?.remove();
     drag?.dispose();
   }
 
   void _cancel() {
+    if (_drag != null) widget.onDragChanged?.call(false);
     _removeDrag();
     if (mounted) setState(() {});
   }
@@ -103,23 +131,49 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
     final swipe =
         _offset.dy <= -widget.threshold ||
         (velocity.dy < -700 && _offset.dy < -20);
-    final play = _playAtStart ?? widget.onPlay;
-    if (!widget.enabled || (!hit && !swipe)) {
+    final recipient = _offset.distance > 12
+        ? ActivityAnchor.playerAt(context, _pointerStart + _offset) ??
+              ActivityAnchor.playerAt(context, center)
+        : null;
+    final give =
+        recipient != null && (widget.canGiveTo?.call(recipient) ?? false);
+    final returnDeck =
+        _returnAtStart != null &&
+        _offset.distance > 12 &&
+        (ActivityAnchor.rectFor(
+              context,
+              'deck',
+            )?.inflate(12).contains(_pointerStart + _offset) ??
+            false);
+    if (!widget.enabled || (!give && !returnDeck && !hit && !swipe)) {
       _cancel();
       return;
     }
-    // Transfer ownership of the exact finger ghost to the accepted-event layer.
-    // It remains visible through the version change (and wild-colour dialog).
+    final Future<bool> Function() play = recipient != null && give
+        ? () => _giveAtStart?.call(recipient) ?? Future<bool>.value(false)
+        : returnDeck
+        ? _returnAtStart!
+        : (_playAtStart ?? widget.onPlay);
+    // Wild cards cannot be committed until a colour is selected. Restore the
+    // hand first; start the accepted flight only after the choice is made.
+    final chooseFirst = widget.chooseBeforeFlight && !give && !returnDeck;
     final ghost = _drag!;
     _drag = null;
+    _dragFaces = null;
+    if (chooseFirst) {
+      ghost.remove();
+      ghost.dispose();
+    }
     final clearOrigin = ActivityAnchor.rememberPlayOrigin(
       context,
-      center,
+      chooseFirst ? _origin + _size.center(Offset.zero) : center,
       size: _size,
-      onHandoff: () {
-        ghost.remove();
-        ghost.dispose();
-      },
+      onHandoff: chooseFirst
+          ? null
+          : () {
+              ghost.remove();
+              ghost.dispose();
+            },
     );
     setState(() => _sending = true);
     HapticFeedback.mediumImpact();
@@ -135,14 +189,31 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
       clearOrigin();
       rethrow;
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (mounted) {
+        widget.onDragChanged?.call(false);
+        setState(() => _sending = false);
+      }
     }
   }
 
   @override
   void didUpdateWidget(covariant SwipeToPlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.enabled) _removeDrag();
+    if (!widget.enabled && _drag != null) {
+      _removeDrag();
+      widget.onDragChanged?.call(false);
+    } else if (_drag != null) {
+      _dragFaces!
+        ..clear()
+        ..addAll(_currentFaces());
+      final entry = _drag;
+      // The overlay is a sibling of the hand, not a descendant. Refresh it
+      // after the current build has finished.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && identical(_drag, entry)) entry?.markNeedsBuild();
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
   }
 
   @override
@@ -154,6 +225,7 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
+    dragStartBehavior: gestures.DragStartBehavior.down,
     onTap: _sending ? null : widget.onTap,
     onVerticalDragStart: widget.enabled
         ? (d) => _begin(pointer: d.globalPosition)
@@ -185,7 +257,12 @@ class _SwipeToPlayState extends State<SwipeToPlay> {
           }
         : null,
     child: Opacity(
-      opacity: _drag != null || _sending ? .12 : 1,
+      opacity:
+          widget.inHeldGroup ||
+              _drag != null ||
+              (_sending && !widget.chooseBeforeFlight)
+          ? .12
+          : 1,
       child: widget.child,
     ),
   );
@@ -469,7 +546,7 @@ class _WinCelebrationState extends State<WinCelebration>
               const SizedBox(height: 4),
               Text(
                 context.gameText('Tap to dismiss'),
-                style: const TextStyle(color: Colors.white54, fontSize: 10),
+                style: const TextStyle(color: Colors.white54, fontSize: 14),
               ),
             ],
           ),
@@ -621,48 +698,118 @@ extension GameViewActions on GameViewState {
 }
 
 /// A whole hand with deal-in and swipe-to-play already wired up.
-class AnimatedHand extends StatelessWidget {
+class AnimatedHand extends StatefulWidget {
   final List<String> cards;
+  final Set<String> selected;
   final Widget Function(String card) cardBuilder;
   final bool Function(String card) canPlay;
   final Future<bool> Function(String card) onPlay;
   final void Function(String card)? onTap;
   final bool scroll;
+  final bool Function(String)? chooseBeforeFlight;
+  final bool Function(String, String)? canGiveTo;
+  final Future<bool> Function(String, String)? onGive;
+  final void Function(String, bool)? onDragChanged;
+  final Future<bool> Function(String)? onReturnToDeck;
 
   const AnimatedHand({
     super.key,
     required this.cards,
+    this.selected = const {},
     required this.cardBuilder,
     required this.canPlay,
     required this.onPlay,
     this.onTap,
     this.scroll = false,
+    this.chooseBeforeFlight,
+    this.canGiveTo,
+    this.onGive,
+    this.onDragChanged,
+    this.onReturnToDeck,
   });
 
   @override
+  State<AnimatedHand> createState() => _AnimatedHandState();
+}
+
+class _AnimatedHandState extends State<AnimatedHand> {
+  String? _heldCard;
+
+  // Keep the original card at the front of the fan. Selection order and the
+  // actual TableAction are not modified by this presentation-only grouping.
+  List<String> _group(String card) => [
+    if (widget.selected.contains(card))
+      for (final id in widget.cards)
+        if (id != card && widget.selected.contains(id)) id,
+    card,
+  ];
+
+  void _dragChanged(String card, bool active) {
+    if (active) {
+      _heldCard = card;
+    } else if (_heldCard == card) {
+      _heldCard = null;
+    }
+    widget.onDragChanged?.call(card, active);
+    // Cancellation can occur during a child's didUpdateWidget. Rebuild only
+    // after that frame instead of marking an ancestor dirty during build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  @override
+  void didUpdateWidget(covariant AnimatedHand oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final held = _heldCard;
+    if (held != null &&
+        (!widget.cards.contains(held) || !widget.canPlay(held))) {
+      _heldCard = null;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // Capture this build's callbacks so stale gestures retain their version.
+    final hand = widget;
+    final held = _heldCard;
+    final heldGroup = held == null ? const <String>[] : _group(held);
     final children = [
-      for (final card in cards)
+      for (final card in hand.cards)
         CardEntrance(
           key: ValueKey(card),
           child: SwipeToPlay(
-            enabled: canPlay(card),
-            onTap: onTap == null ? null : () => onTap!(card),
-            onPlay: () => onPlay(card),
-            child: cardBuilder(card),
+            enabled: (held == null || held == card) && hand.canPlay(card),
+            onTap: hand.onTap == null ? null : () => hand.onTap!(card),
+            onPlay: () => hand.onPlay(card),
+            chooseBeforeFlight: hand.chooseBeforeFlight?.call(card) ?? false,
+            canGiveTo: (recipient) =>
+                hand.canGiveTo?.call(card, recipient) ?? false,
+            onGive: (recipient) async =>
+                await hand.onGive?.call(card, recipient) ?? false,
+            onDragChanged: (active) => _dragChanged(card, active),
+            onReturnToDeck: hand.onReturnToDeck == null
+                ? null
+                : () => hand.onReturnToDeck!(card),
+            dragFaces: [for (final id in _group(card)) hand.cardBuilder(id)],
+            inHeldGroup: heldGroup.contains(card),
+            child: hand.cardBuilder(card),
           ),
         ),
     ];
-
-    if (scroll) {
+    if (hand.scroll) {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
         child: Row(children: children),
       );
     }
-
-    return Wrap(alignment: WrapAlignment.center, children: children);
+    return Wrap(
+      alignment: WrapAlignment.center,
+      runSpacing: 4,
+      children: children,
+    );
   }
 }
 
@@ -689,6 +836,23 @@ class DeckPile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final draw = view.actionById(actionId);
+    if (view.gameData['drawCount'] == 0) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Center(
+            child: Text(context.l10n.emptyPile, textAlign: TextAlign.center),
+          ),
+        ),
+      );
+    }
 
     return TapToDraw(
       enabled: draw != null,

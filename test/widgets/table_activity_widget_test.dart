@@ -21,24 +21,49 @@ GameViewState state(
   actions: actions,
   gameData: {'activityRound': 1, 'activity': []},
 );
+
 void main() {
   testWidgets(
-    'turn banner distinguishes real actions from difficulty settings',
+    'turn indicator distinguishes real actions from difficulty settings',
     (tester) async {
       Widget app(GameViewState view) => MaterialApp(
         home: Scaffold(
           body: TableActivityLayer(view: view, child: const SizedBox.expand()),
         ),
       );
-      await tester.pumpWidget(
-        app(state(const [ActionView('difficulty_easy', 'Easy')])),
+      Finder announcement(String label) => find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.liveRegion == true &&
+            widget.properties.label == label,
       );
-      expect(find.text('Guest’s turn'), findsOneWidget);
-      await tester.pumpWidget(
-        app(state(const [ActionView('draw', 'Draw')], version: 2, turn: true)),
+
+      final waiting = state(const [ActionView('difficulty_easy', 'Easy')]);
+      await tester.pumpWidget(app(waiting));
+      expect(hasPlayableAction(waiting), isFalse);
+      expect(find.text('Guest’s turn'), findsNothing);
+      expect(announcement('Guest’s turn'), findsOneWidget);
+      final waitingColor = tableSurface(
+        tester.element(find.byType(TableActivityLayer)),
+        waiting,
       );
-      await tester.pump(const Duration(milliseconds: 220));
-      expect(find.text('Your turn'), findsOneWidget);
+
+      final ready = state(
+        const [ActionView('draw', 'Draw')],
+        version: 2,
+        turn: true,
+      );
+      await tester.pumpWidget(app(ready));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(hasPlayableAction(ready), isTrue);
+      expect(find.text('Your turn'), findsNothing);
+      expect(announcement('Your turn'), findsOneWidget);
+      expect(announcement('Guest’s turn'), findsNothing);
+      final readyColor = tableSurface(
+        tester.element(find.byType(TableActivityLayer)),
+        ready,
+      );
+      expect(readyColor, isNot(waitingColor));
       expect(tester.takeException(), isNull);
     },
   );

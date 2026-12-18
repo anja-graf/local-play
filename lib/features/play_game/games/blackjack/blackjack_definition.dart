@@ -28,5 +28,5 @@ class BlackjackDefinition extends GameDefinition {
     List<TablePlayer> players,
     Random random, {
     int initialHandSize = 5,
-  }) => Blackjack(players, random);
+  }) => Blackjack(players, random, continuous: true);
 }

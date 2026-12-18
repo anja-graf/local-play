@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:localplay/core/game/game_model.dart';
 import 'package:localplay/core/game/game_session.dart';
 import 'package:localplay/features/play_game/games/uno/uno_definition.dart';
+import 'package:localplay/features/play_game/games/uno/uno.dart';
 import 'package:localplay/features/play_game/games/uno/uno_table_game.dart';
 
 const human = TablePlayer('human', 'Human');
@@ -13,59 +14,40 @@ List<String> actions(GameViewState view) =>
     view.actions.map((action) => action.id).toList();
 
 void main() {
-  test(
-    'difficulty is shared, defaults to medium, and log keeps six events',
-    () {
-      final game = UnoTableGame([
-        human,
-        bot,
-        const TablePlayer('guest', 'Guest'),
-      ], Random(7));
-      expect(game.view('human').gameData['botDifficulty'], 'medium');
+  test('difficulty is fixed by the lobby for the whole round', () async {
+    final session = GameSession(
+      const UnoDefinition(botDifficulty: RobotDifficulty.hard),
+      random: Random(7),
+    );
+    try {
+      session.start();
+      final view = session.viewState(GameSession.hostId);
+      expect(view.gameData['botDifficulty'], 'hard');
       expect(
-        actions(game.view('guest')),
-        containsAll([
-          'difficulty_easy',
-          'difficulty_medium',
-          'difficulty_hard',
-        ]),
+        actions(view).where((id) => id.startsWith('difficulty_')),
+        isEmpty,
       );
-      for (final difficulty in [
+      expect(
+        () => session.apply(
+          GameSession.hostId,
+          const TableAction('difficulty_easy'),
+          version: view.version,
+        ),
+        throwsA(isA<RuleError>()),
+      );
+      session.reset();
+      session.selectGame(
+        const UnoDefinition(botDifficulty: RobotDifficulty.easy),
+      );
+      session.start();
+      expect(
+        session.viewState(GameSession.hostId).gameData['botDifficulty'],
         'easy',
-        'hard',
-        'easy',
-        'hard',
-        'easy',
-        'hard',
-        'medium',
-      ]) {
-        game.apply('guest', TableAction('difficulty_$difficulty'));
-      }
-      final view = game.view('human');
-      expect(view.gameData['botDifficulty'], 'medium');
-      final log = view.gameData['eventLog'] as List<String>;
-      expect(log, hasLength(6));
-      expect(log.last, 'Bot difficulty set to Medium');
-      expect(game.view('guest').gameData['eventLog'], log);
-      expect(
-        () => game.apply('human', const TableAction('difficulty_invalid')),
-        throwsA(isA<RuleError>()),
       );
-      expect(
-        () =>
-            game.apply('human', const TableAction('difficulty_easy', ['R1_0'])),
-        throwsA(isA<RuleError>()),
-      );
-      expect(
-        () => game.apply('bot', const TableAction('difficulty_easy')),
-        throwsA(isA<RuleError>()),
-      );
-      expect(
-        () => game.apply('human', const TableAction('bot_step')),
-        throwsA(isA<RuleError>()),
-      );
-    },
-  );
+    } finally {
+      await session.close();
+    }
+  });
 
   test('human-only UNO has no difficulty actions and no automatic step', () {
     final game = UnoTableGame([
@@ -84,10 +66,13 @@ void main() {
   });
 
   test('all three difficulties make a legal autonomous move', () {
-    for (final difficulty in ['easy', 'medium', 'hard']) {
+    for (final difficulty in RobotDifficulty.values) {
       for (var seed = 0; seed < 10; seed++) {
-        final game = UnoTableGame([bot, human], Random(seed));
-        game.apply('human', TableAction('difficulty_$difficulty'));
+        final game = UnoTableGame(
+          [bot, human],
+          Random(seed),
+          botDifficulty: difficulty,
+        );
         final before = game.view('bot');
         final originalTop = before.table.single;
         final face = originalTop.split('_').first;

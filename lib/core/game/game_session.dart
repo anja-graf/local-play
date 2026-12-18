@@ -286,7 +286,7 @@ class GameSession {
     if (_closed || game == null || game.finished || !game.hasAutomaticStep) {
       return;
     }
-    _automaticTimer = Timer(const Duration(milliseconds: 1500), () {
+    _automaticTimer = Timer(game.automaticStepDelay, () {
       if (_closed ||
           !identical(game, _game) ||
           game.finished ||

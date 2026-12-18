@@ -32,12 +32,35 @@ class Blackjack extends StandardCardGame {
   final Set<String> _stood = {};
   final Map<String, String> _results = {};
   bool _done = false;
+  int _epoch = -1;
+  int _round = 0;
+  final bool continuous;
 
-  Blackjack(List<TablePlayer> players, Random random) : super(players, random) {
+  Blackjack(List<TablePlayer> players, Random random, {this.continuous = false})
+    : super(players, random) {
     require(
       players.length >= minPlayers && players.length <= maxPlayers,
       'Invalid number of Blackjack players',
     );
+    _dealRound();
+  }
+
+  void _dealRound() {
+    _round++;
+    _epoch++;
+    _done = false;
+    _dealer.clear();
+    _stood.clear();
+    _results.clear();
+    for (final hand in hands.values) {
+      hand.clear();
+    }
+    if (_round > 1) {
+      deck
+        ..clear()
+        ..addAll(standardDeck(random));
+      announce('', 'nextHand', 'Round $_round');
+    }
     for (var i = 0; i < 2; i++) {
       for (final p in players) {
         draw(p.id);
@@ -50,18 +73,29 @@ class Blackjack extends StandardCardGame {
       _advance();
     }
   }
+
   @override
   GameType get type => GameType.blackjack;
   @override
   String get title => gameName;
   @override
-  bool get finished => _done;
+  bool get finished => _done && !continuous;
   @override
-  bool canStillPlay(String playerId) => _canAct(playerId);
+  bool canStillPlay(String playerId) =>
+      continuous ? hands.containsKey(playerId) : _canAct(playerId);
+  @override
+  bool get hasAutomaticStep => continuous && _done;
+  @override
+  Duration get automaticStepDelay => const Duration(seconds: 2);
+  @override
+  void automaticStep() {
+    if (hasAutomaticStep) _dealRound();
+  }
+
   @override
   bool get allowsConcurrentActions => true;
   @override
-  int get actionEpoch => _done ? 1 : 0;
+  int get actionEpoch => _epoch;
 
   bool _canAct(String id) =>
       !_done &&
@@ -128,19 +162,23 @@ class Blackjack extends StandardCardGame {
           : 'Lost';
     }
     _done = true;
+    _epoch++;
   }
 
   @override
   GameViewState view(String playerId) => projection(
     playerId: playerId,
     status: _done
-        ? 'Dealer: ${blackjackScore(_dealer)}. Round complete.'
+        ? 'Dealer: ${blackjackScore(_dealer)}. Round complete.${continuous ? ' Next round shortly.' : ''}'
         : _canAct(playerId)
         ? 'Choose Hit or Stand.'
         : 'Waiting for the other players…',
     hand: handOf(playerId),
     table: _done ? _dealer : [_dealer.first, 'back'],
     gameData: {
+      'drawCount': deck.length,
+      'blackjackRound': _round,
+      'roundComplete': _done,
       if (_done)
         'winnerIds': [
           for (final p in players)

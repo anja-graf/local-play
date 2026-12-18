@@ -51,7 +51,7 @@ class LobbyPlayerList extends StatelessWidget {
           if (onAddBot != null) ...[
             const Divider(height: 1, indent: 16, endIndent: 16),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
@@ -95,16 +95,16 @@ class _PlayerTile extends StatelessWidget {
       PlayerConnectionStatus.disconnected => colors.error,
     };
     return ListTile(
-      contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 5, 10, 5),
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 0, 8, 0),
       leading: CircleAvatar(
-        radius: 23,
+        radius: 18,
         backgroundColor: player.bot
             ? colors.surfaceContainerHighest
             : colors.primaryContainer,
         foregroundColor: player.bot
             ? colors.onSurfaceVariant
             : colors.onPrimaryContainer,
-        child: PlayerAvatar(avatar: player.avatar, bot: player.bot, size: 25),
+        child: PlayerAvatar(avatar: player.avatar, bot: player.bot, size: 22),
       ),
       title: Text(
         player.name,

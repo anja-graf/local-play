@@ -5,9 +5,11 @@ import 'package:localplay/features/lobby/host_page.dart';
 import 'package:localplay/features/select_game/select_game_page.dart';
 import 'package:localplay/features/select_game/widgets/gallery_page_route.dart';
 import 'package:localplay/features/select_game/widgets/game_artwork_hero.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     AppSettings.instance = AppSettings();
     addTearDown(AppSettings.instance.dispose);
   });

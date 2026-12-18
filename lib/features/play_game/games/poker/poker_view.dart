@@ -70,24 +70,7 @@ class _PokerViewState extends State<PokerView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          context.gameText(view.info),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall,
-        ),
-        const SizedBox(height: 8),
         PlayerList(players: view.players, you: view.you),
-        if (bets.values.any((n) => n is int && n > 0))
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              bets.entries
-                  .where((e) => e.value is int && (e.value as int) > 0)
-                  .map((e) => '${name(e.key)}: ${e.value}')
-                  .join(' · '),
-              textAlign: TextAlign.center,
-            ),
-          ),
         const SizedBox(height: 12),
         Card(
           color: theme.colorScheme.surfaceContainerHighest,
@@ -148,15 +131,19 @@ class _PokerViewState extends State<PokerView> {
                     ],
                   ),
                 ),
-                Text(
-                  context.gameText(view.status),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
-                ),
               ],
             ),
           ),
         ),
+        Text(context.gameText(view.info), textAlign: TextAlign.center),
+        if (bets.values.any((n) => n is int && n > 0))
+          Text(
+            bets.entries
+                .where((e) => e.value is int && (e.value as int) > 0)
+                .map((e) => '${name(e.key)}: ${e.value}')
+                .join(' · '),
+            textAlign: TextAlign.center,
+          ),
         if (handOver) ...[
           const SizedBox(height: 8),
           for (final e in payouts.entries)

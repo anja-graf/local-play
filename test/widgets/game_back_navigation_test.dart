@@ -7,6 +7,7 @@ import 'package:localplay/features/play_game/game_page.dart';
 import 'package:localplay/features/select_game/select_game_page.dart';
 import 'package:localplay/features/select_game/widgets/game_artwork.dart';
 import 'package:localplay/features/select_game/widgets/game_artwork_hero.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Route, Hero and dialog transitions are finite, but some UI animations
 // can keep scheduling frames indefinitely. Advance a fixed number of frames
@@ -21,6 +22,7 @@ Future<void> pumpNavigation(WidgetTester tester) async {
 
 void main() {
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     AppSettings.instance = AppSettings();
     addTearDown(AppSettings.instance.dispose);
   });

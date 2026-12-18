@@ -20,6 +20,7 @@ class FreePlayLobbySettings extends StatelessWidget {
       int? jokers,
       String? cardBack,
       String? cardSet,
+      bool? stackedTable,
     }) {
       onChanged?.call(
         FreePlayDefinition(
@@ -28,6 +29,7 @@ class FreePlayLobbySettings extends StatelessWidget {
             jokers: jokers ?? options.jokers,
             cardBack: cardBack ?? options.cardBack,
             cardSet: cardSet ?? options.cardSet,
+            stackedTable: stackedTable ?? options.stackedTable,
           ),
         ),
       );
@@ -77,6 +79,14 @@ class FreePlayLobbySettings extends StatelessWidget {
               options.cardBack,
               FreePlayOptions.backs,
               (v) => update(cardBack: v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.gameText('Stack cards on table')),
+              value: options.stackedTable,
+              onChanged: onChanged == null
+                  ? null
+                  : (v) => update(stackedTable: v),
             ),
           ],
         ),

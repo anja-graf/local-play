@@ -57,7 +57,11 @@ class PlayingCard extends StatelessWidget {
         ),
         child: SizedBox(
           width: width,
-          height: height,
+          height:
+              height +
+              (showLabel
+                  ? 22.0 * MediaQuery.textScalerOf(context).scale(1)
+                  : 0.0),
           child: Column(
             children: [
               Expanded(child: face),
@@ -68,7 +72,7 @@ class PlayingCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 13,
                     fontWeight: selected ? FontWeight.bold : FontWeight.normal,
                   ),
                 ),

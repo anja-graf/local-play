@@ -6,11 +6,13 @@ class FreePlayOptions {
     this.jokers = 0,
     this.cardBack = 'classic',
     this.cardSet = 'classic',
+    this.stackedTable = true,
   });
   final int lowestRank;
   final int jokers;
   final String cardBack;
   final String cardSet;
+  final bool stackedTable;
   static const backs = ['classic', 'blue', 'red', 'green'];
   static const sets = ['classic', 'minimal'];
   int get deckSize => (15 - lowestRank) * 4 + jokers;

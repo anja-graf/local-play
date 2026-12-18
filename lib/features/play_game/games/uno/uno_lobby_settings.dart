@@ -3,6 +3,7 @@ import 'package:localplay/l10n/localization.dart';
 
 import 'uno_definition.dart';
 import 'uno_rules.dart';
+import 'uno.dart';
 
 class UnoLobbySettings extends StatelessWidget {
   const UnoLobbySettings({
@@ -21,15 +22,18 @@ class UnoLobbySettings extends StatelessWidget {
       bool? stackDrawCards,
       bool? skipAfterPenalty,
       bool? jumpIn,
+      bool? playAfterDraw,
     }) {
       onChanged?.call(
         UnoDefinition(
+          botDifficulty: definition.botDifficulty,
           rules: UnoRules(
             startingCards: startingCards ?? rules.startingCards,
             identicalNumbers: identicalNumbers ?? rules.identicalNumbers,
             stackDrawCards: stackDrawCards ?? rules.stackDrawCards,
             skipAfterPenalty: skipAfterPenalty ?? rules.skipAfterPenalty,
             jumpIn: jumpIn ?? rules.jumpIn,
+            playAfterDraw: playAfterDraw ?? rules.playAfterDraw,
           ),
         ),
       );
@@ -68,6 +72,14 @@ class UnoLobbySettings extends StatelessWidget {
               onChanged: onChanged == null
                   ? null
                   : (v) => update(identicalNumbers: v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.gameText('Play the drawn card or pass')),
+              value: rules.playAfterDraw,
+              onChanged: onChanged == null
+                  ? null
+                  : (v) => update(playAfterDraw: v),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -111,4 +123,46 @@ class UnoLobbySettings extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Difficulty is a lobby option, never an action inside an active game.
+class UnoBotSettings extends StatelessWidget {
+  const UnoBotSettings({
+    super.key,
+    required this.definition,
+    required this.onChanged,
+  });
+  final UnoDefinition definition;
+  final ValueChanged<UnoDefinition>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(context.l10n.botDifficulty),
+    trailing: DropdownButton<RobotDifficulty>(
+      value: definition.botDifficulty,
+      items: [
+        for (final d in RobotDifficulty.values)
+          DropdownMenuItem(
+            value: d,
+            child: Text(
+              context.gameText(switch (d) {
+                RobotDifficulty.easy => 'Easy',
+                RobotDifficulty.medium => 'Normal',
+                RobotDifficulty.hard => 'Hard',
+              }),
+            ),
+          ),
+      ],
+      onChanged: onChanged == null
+          ? null
+          : (value) {
+              if (value != null) {
+                onChanged?.call(
+                  UnoDefinition(rules: definition.rules, botDifficulty: value),
+                );
+              }
+            },
+    ),
+  );
 }

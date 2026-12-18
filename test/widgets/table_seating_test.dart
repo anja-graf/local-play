@@ -15,10 +15,7 @@ void main() {
       PlayerView(id: 'host', name: 'Host', turn: true),
       PlayerView(id: 'bot', name: 'Bot', bot: true, count: 4),
     ],
-    actions: const [
-      ActionView('difficulty_easy', 'Easy'),
-      ActionView('difficulty_medium', 'Medium'),
-    ],
+    actions: const [ActionView('draw', 'Draw card')],
     gameData: {
       'botDifficulty': 'medium',
       'activityRound': 1,
@@ -54,17 +51,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bot Drew earlier'), findsOneWidget);
   });
-  testWidgets('bot avatar opens existing global difficulty controls', (
-    tester,
-  ) async {
+  testWidgets('bot difficulty cannot be changed during a game', (tester) async {
     final sent = <TableAction>[];
     await tester.pumpWidget(app(sent));
+
+    expect(find.byIcon(Icons.settings), findsNothing);
     expect(find.text('Easy'), findsNothing);
-    await tester.tap(find.byIcon(Icons.settings));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Easy'));
-    await tester.pumpAndSettle();
-    expect(sent.single.id, 'difficulty_easy');
+    expect(find.text('Medium'), findsNothing);
+    expect(find.text('Hard'), findsNothing);
+    expect(sent, isEmpty);
   });
   testWidgets('holding and dragging to the table submits one play', (
     tester,

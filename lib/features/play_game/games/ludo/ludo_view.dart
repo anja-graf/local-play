@@ -26,11 +26,6 @@ class LudoView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          context.gameText(view.status),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        Text(context.gameText(view.info)),
         if (!ActivityAnchor.hasHeader(context))
           Wrap(
             spacing: 8,

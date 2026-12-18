@@ -4,9 +4,14 @@ import '../../../../core/game/game_definition.dart';
 import '../../../../core/game/game_model.dart';
 import 'uno_table_game.dart';
 import 'uno_rules.dart';
+import 'uno.dart';
 
 class UnoDefinition extends GameDefinition {
-  const UnoDefinition({this.rules = const UnoRules()});
+  const UnoDefinition({
+    this.rules = const UnoRules(identicalNumbers: true),
+    this.botDifficulty = RobotDifficulty.medium,
+  });
+  final RobotDifficulty botDifficulty;
   final UnoRules rules;
 
   @override
@@ -39,6 +44,11 @@ class UnoDefinition extends GameDefinition {
     Random random, {
     int initialHandSize = 5,
   }) {
-    return UnoTableGame(players, random, rules: rules);
+    return UnoTableGame(
+      players,
+      random,
+      rules: rules,
+      botDifficulty: botDifficulty,
+    );
   }
 }

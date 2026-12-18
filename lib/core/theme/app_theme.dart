@@ -84,10 +84,18 @@ class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: background,
 
-      textTheme: ThemeData.dark().textTheme.apply(
-        bodyColor: AppColors.lightText,
-        displayColor: AppColors.lightText,
-      ),
+      textTheme: ThemeData.dark().textTheme
+          .copyWith(
+            bodyLarge: const TextStyle(fontSize: 16),
+            bodyMedium: const TextStyle(fontSize: 15),
+            bodySmall: const TextStyle(fontSize: 14),
+            labelSmall: const TextStyle(fontSize: 13),
+            labelMedium: const TextStyle(fontSize: 14),
+          )
+          .apply(
+            bodyColor: AppColors.lightText,
+            displayColor: AppColors.lightText,
+          ),
 
       appBarTheme: const AppBarTheme(
         backgroundColor: background,

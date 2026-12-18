@@ -205,8 +205,22 @@ void main() {
         players.first,
         const TablePlayer('bot', 'Bot', bot: true),
       ], Random(42));
+
       table.apply('host', const TableAction('draw'));
-      expect(table.finished || table.view('host').actions.isNotEmpty, isTrue);
+
+      expect(table.hasAutomaticStep, isTrue);
+
+      // Execute scheduled bot moves.
+      for (var i = 0; i < 100 && table.hasAutomaticStep; i++) {
+        table.automaticStep();
+      }
+
+      expect(table.hasAutomaticStep, isFalse);
+      expect(
+        table.finished ||
+            table.view('host').players.any((p) => p.id == 'host' && p.turn),
+        isTrue,
+      );
     });
   });
 }

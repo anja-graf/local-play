@@ -35,7 +35,13 @@ class _GameRegistration {
   final GameDefinition definition;
   final GameViewBuilder builder;
   final LobbySettingsBuilder? lobbySettings;
-  const _GameRegistration(this.definition, this.builder, {this.lobbySettings});
+  final LobbySettingsBuilder? botSettings;
+  const _GameRegistration(
+    this.definition,
+    this.builder, {
+    this.lobbySettings,
+    this.botSettings,
+  });
 }
 
 /// Registers game logic and its UI together, outside the core layer.
@@ -45,6 +51,7 @@ class GameRegistry {
       const UnoDefinition(),
       _unoView,
       lobbySettings: _unoSettings,
+      botSettings: _unoBotSettings,
     ),
     _GameRegistration(
       const PokerDefinition(),
@@ -73,6 +80,24 @@ class GameRegistry {
       _entries.firstWhere((entry) => entry.definition.type == type);
 
   static GameDefinition forType(GameType type) => _entryFor(type).definition;
+
+  static bool hasLobbySettings(GameDefinition definition) =>
+      _entryFor(definition.type).lobbySettings != null;
+
+  static Widget buildBotSettings(
+    GameDefinition definition,
+    ValueChanged<GameDefinition>? onChanged,
+  ) =>
+      _entryFor(definition.type).botSettings?.call(definition, onChanged) ??
+      const SizedBox.shrink();
+
+  static Widget _unoBotSettings(
+    GameDefinition definition,
+    ValueChanged<GameDefinition>? onChanged,
+  ) => UnoBotSettings(
+    definition: definition as UnoDefinition,
+    onChanged: onChanged,
+  );
 
   static Widget buildLobbySettings(
     GameDefinition definition,

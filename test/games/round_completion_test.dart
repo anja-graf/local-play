@@ -76,7 +76,7 @@ void main() {
       const TableAction('draw'),
       version: session.viewState(host).version,
     );
-    expect(session.viewState(host).gameData['botThinking'], isTrue);
+    expect(session.viewState(host).phase, GamePhase.playing);
     expect(session.hasRemainingHumanPlayers, isTrue);
     session.reset();
     expect(session.hasRemainingHumanPlayers, isFalse);
@@ -113,7 +113,8 @@ void main() {
       const TableAction('stand'),
       version: session.viewState(guest).version,
     );
-    expect(session.viewState(host).phase, GamePhase.finished);
-    expect(session.hasRemainingHumanPlayers, isFalse);
+    expect(session.viewState(host).phase, GamePhase.playing);
+    expect(session.viewState(host).gameData['roundComplete'], isTrue);
+    expect(session.hasRemainingHumanPlayers, isTrue);
   });
 }

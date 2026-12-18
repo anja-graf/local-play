@@ -366,3 +366,52 @@ select { padding: .5em; border: 1px solid var(--border); border-radius: 9px; max
 .opponent-back { background-size: 100% 100%; background-repeat: no-repeat; }
 .table-flight { transform-origin: center; will-change: transform; }
 .table-flight:has(img) { background: transparent; border: 0; box-shadow: none; }
+
+
+/* Table and lobby readability at the default text scale. Keep controls active
+   and readable even when the current player is waiting. */
+#gameSection { border-radius: 18px; padding: 8px; transition: background-color 240ms ease; }
+#gameSection.table-ready { background-color: var(--surface); background-color: color-mix(in srgb, var(--page) 91%, var(--accent)); }
+#gameSection.table-waiting { background-color: var(--page); background-color: color-mix(in srgb, var(--page) 94%, var(--ink)); }
+.activity-turn, .activity-turn.ready { background: transparent; color: var(--ink); border: 0; border-radius: 0; padding: 2px 0; font-size: 1rem; }
+.activity-player small, .activity-history, .chip, #drawCount, .swipe-hint, #connection { font-size: .9375rem; }
+#status, #info, #privateText { font-size: 1rem; }
+#hand { min-height: 76px; justify-content: center; flex-wrap: wrap; overflow: visible; }
+.table-section .cards { flex-wrap: wrap; overflow: visible; justify-content: center; }
+.card-labeled { width: 84px; min-height: 124px; }
+.card-labeled img { width: 70px; height: 96px; }
+.card-label { font-size: .8125rem; line-height: 1.15; }
+#gameSection:not(.table-ready):not(.table-waiting) #status { margin: 8px 0; }
+@media (max-width: 420px) {
+  body { padding: 10px; }
+  #gameSection { padding: 4px; }
+  #hand { gap: 4px; }
+  .card-labeled { width: 78px; }
+  .game-piles { padding: 6px; gap: 6px; }
+  .activity-players { grid-template-columns: repeat(auto-fit,minmax(68px,1fr)); gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { #gameSection { transition: none; } }
+
+/* A zero-card deck remains a drop target, without a card back. */
+#drawDeck.empty-deck { background: transparent !important; box-shadow: none; border: 1px dashed var(--muted, #888); color: inherit; opacity: 1; }
+
+#table.stacked-table .card:last-child { box-shadow: 3px 3px 0 #b6b9b6, 6px 6px 0 #777d79; margin-bottom: 6px; margin-right: 6px; }
+
+#drawDeck.empty-deck span { font-size: .85rem; overflow-wrap: anywhere; }
+
+/* Table status remains accessible without a visible banner. Bot thinking is
+   an overlay on the fixed-size avatar, not an item in the document flow. */
+.activity-turn, .activity-turn.ready { justify-content: flex-end; }
+.activity-center.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.activity-avatar.thinking::after {
+  content: ""; position: absolute; inset: -3px;
+  border: 2px solid transparent; border-top-color: var(--accent);
+  border-right-color: var(--accent); border-radius: 50%;
+  animation: bot-spin 850ms linear infinite; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-avatar.thinking::after { animation: none; }
+}

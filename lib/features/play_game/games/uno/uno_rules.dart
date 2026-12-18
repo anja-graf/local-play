@@ -5,10 +5,12 @@ class UnoRules {
     this.stackDrawCards = false,
     this.skipAfterPenalty = true,
     this.jumpIn = false,
+    this.playAfterDraw = false,
   });
   final int startingCards;
   final bool identicalNumbers;
   final bool stackDrawCards;
   final bool skipAfterPenalty;
   final bool jumpIn;
+  final bool playAfterDraw;
 }

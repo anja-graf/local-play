@@ -486,7 +486,29 @@
     "Session is closed": "Die Sitzung ist geschlossen.",
     "Game already started": "Das Spiel hat bereits begonnen.",
     "Wait for the host to start": "Warte darauf, dass der Host das Spiel startet.",
-    "{count} bots": "Bots: {count}"
+    "{count} bots": "Bots: {count}",
+    "Tap the deck or drag it to your hand to draw.": "Tippe auf den Ziehstapel oder ziehe eine Karte in deine Hand.",
+    "Drag a card to a player to give it.": "Ziehe eine Karte zu einem Mitspieler, um sie ihm zu geben.",
+    "Stack cards on table": "Karten auf dem Tisch stapeln",
+    "Table · {count} cards": "Tisch · {count} Karten",
+    "Shuffle into draw pile": "In den Ziehstapel mischen",
+    "Deal to {player}": "An {player} austeilen",
+    "Dealt a card": "Eine Karte ausgeteilt",
+    "Returned cards to deck": "Karten in den Ziehstapel gemischt",
+    "Returned a table card to deck": "Tischkarte in den Ziehstapel gemischt",
+    "Gave a table card": "Eine Tischkarte weitergegeben",
+    "{player} dealt a card to {target}.": "{player} hat eine Karte an {target} ausgeteilt.",
+    "{player} shuffled cards into the draw pile.": "{player} hat Karten in den Ziehstapel gemischt.",
+    "{player} returned a table card to the draw pile.": "{player} hat eine Tischkarte in den Ziehstapel gemischt.",
+    "{player} gave a table card to {target}.": "{player} hat eine Tischkarte an {target} gegeben.",
+    "Drag a card to the draw pile to shuffle it in.": "Ziehe eine Karte zum Ziehstapel, um sie einzumischen.",
+    "Drag table cards to a player or to the draw pile.": "Ziehe Tischkarten zu einem Spieler oder zum Ziehstapel.",
+    "Drag the draw pile to a player to deal a card.": "Ziehe vom Ziehstapel zu einem Spieler, um eine Karte auszuteilen.",
+    "Dealer: {count}. Round complete. Next round shortly.": "Dealer: {count}. Runde beendet. Gleich beginnt die nächste Runde.",
+    "Round {count}": "Runde {count}",
+    "Play a higher matching group or a four-card bomb": "Spiele eine höhere passende Gruppe oder einen Vierling als Bombe",
+    "3 low · 2 high. Match group size and beat rank. Four equal cards beat any smaller group. Pass until next trick.": "3 niedrig · 2 hoch. Gleiche Anzahl, höherer Rang. Vierlinge schlagen jede kleinere Gruppe. Passen bis zum nächsten Stich.",
+    "Play the drawn card or pass": "Gezogene Karte spielen oder passen"
   },
   "sv": {
     "UNO rules": "UNO-regler",
@@ -975,7 +997,29 @@
     "Session is closed": "Sessionen är stängd.",
     "Game already started": "Spelet har redan börjat.",
     "Wait for the host to start": "Väntar på att värden ska starta spelet.",
-    "{count} bots": "Botar: {count}"
+    "{count} bots": "Botar: {count}",
+    "Tap the deck or drag it to your hand to draw.": "Tryck på draghögen eller dra ett kort till din hand.",
+    "Drag a card to a player to give it.": "Dra ett kort till en spelare för att ge det.",
+    "Stack cards on table": "Stapla kort på bordet",
+    "Table · {count} cards": "Bord · {count} kort",
+    "Shuffle into draw pile": "Blanda in i draghögen",
+    "Deal to {player}": "Dela ut till {player}",
+    "Dealt a card": "Delade ut ett kort",
+    "Returned cards to deck": "Blandade in kort i draghögen",
+    "Returned a table card to deck": "Blandade in ett bordskort i draghögen",
+    "Gave a table card": "Gav ett bordskort",
+    "{player} dealt a card to {target}.": "{player} delade ut ett kort till {target}.",
+    "{player} shuffled cards into the draw pile.": "{player} blandade in kort i draghögen.",
+    "{player} returned a table card to the draw pile.": "{player} blandade in ett bordskort i draghögen.",
+    "{player} gave a table card to {target}.": "{player} gav ett bordskort till {target}.",
+    "Drag a card to the draw pile to shuffle it in.": "Dra ett kort till draghögen för att blanda in det.",
+    "Drag table cards to a player or to the draw pile.": "Dra bordskort till en spelare eller till draghögen.",
+    "Drag the draw pile to a player to deal a card.": "Dra från draghögen till en spelare för att dela ut ett kort.",
+    "Dealer: {count}. Round complete. Next round shortly.": "Givare: {count}. Omgången är slut. Nästa omgång börjar snart.",
+    "Round {count}": "Omgång {count}",
+    "Play a higher matching group or a four-card bomb": "Spela en högre matchande grupp eller fyrtal som bomb",
+    "3 low · 2 high. Match group size and beat rank. Four equal cards beat any smaller group. Pass until next trick.": "3 lågt · 2 högt. Matcha antalet och slå valören. Fyrtal slår alla mindre grupper. Passa till nästa stick.",
+    "Play the drawn card or pass": "Spela det dragna kortet eller passa"
   },
   "fr": {
     "UNO rules": "Règles du UNO",
@@ -1026,7 +1070,11 @@
     "Session is closed": "La session est fermée.",
     "Game already started": "La partie a déjà commencé.",
     "Wait for the host to start": "En attente du lancement de la partie par l’hôte.",
-    "{count} bots": "Bots: {count}"
+    "{count} bots": "Bots: {count}",
+    "Easy": "Facile",
+    "Normal": "Normal",
+    "Hard": "Difficile",
+    "Play the drawn card or pass": "Jouer la carte piochée ou passer"
   },
   "es": {
     "UNO rules": "Reglas de UNO",
@@ -1077,7 +1125,11 @@
     "Session is closed": "La sesión está cerrada.",
     "Game already started": "La partida ya ha empezado.",
     "Wait for the host to start": "Esperando a que el anfitrión inicie la partida.",
-    "{count} bots": "Bots: {count}"
+    "{count} bots": "Bots: {count}",
+    "Easy": "Fácil",
+    "Normal": "Normal",
+    "Hard": "Difícil",
+    "Play the drawn card or pass": "Jugar la carta robada o pasar"
   },
   "nl": {
     "UNO rules": "UNO-regels",
@@ -1128,7 +1180,11 @@
     "Session is closed": "De sessie is gesloten.",
     "Game already started": "Het spel is al begonnen.",
     "Wait for the host to start": "Wachten tot de host het spel start.",
-    "{count} bots": "Bots: {count}"
+    "{count} bots": "Bots: {count}",
+    "Easy": "Makkelijk",
+    "Normal": "Normaal",
+    "Hard": "Moeilijk",
+    "Play the drawn card or pass": "De getrokken kaart spelen of passen"
   },
   "tr": {
     "UNO rules": "UNO kuralları",
@@ -1179,7 +1235,11 @@
     "Session is closed": "Oturum kapalı.",
     "Game already started": "Oyun zaten başladı.",
     "Wait for the host to start": "Oyun sahibinin oyunu başlatması bekleniyor.",
-    "{count} bots": "Botlar: {count}"
+    "{count} bots": "Botlar: {count}",
+    "Easy": "Kolay",
+    "Normal": "Normal",
+    "Hard": "Zor",
+    "Play the drawn card or pass": "Çekilen kartı oyna veya pas geç"
   },
   "ar": {
     "UNO rules": "قواعد أونو",
@@ -1230,7 +1290,11 @@
     "Session is closed": "الجلسة مغلقة.",
     "Game already started": "بدأت اللعبة بالفعل.",
     "Wait for the host to start": "في انتظار أن يبدأ المضيف اللعبة.",
-    "{count} bots": "الروبوتات: {count}"
+    "{count} bots": "الروبوتات: {count}",
+    "Easy": "سهل",
+    "Normal": "عادي",
+    "Hard": "صعب",
+    "Play the drawn card or pass": "العب البطاقة المسحوبة أو مرّر الدور"
   },
   "da": {
     "UNO rules": "UNO-regler",
@@ -1281,7 +1345,11 @@
     "Session is closed": "Sessionen er lukket.",
     "Game already started": "Spillet er allerede startet.",
     "Wait for the host to start": "Venter på, at værten starter spillet.",
-    "{count} bots": "Bots: {count}"
+    "{count} bots": "Bots: {count}",
+    "Easy": "Let",
+    "Normal": "Normal",
+    "Hard": "Svær",
+    "Play the drawn card or pass": "Spil det trukne kort eller stå over"
   },
   "nb": {
     "UNO rules": "UNO-regler",
@@ -1332,7 +1400,11 @@
     "Session is closed": "Økten er lukket.",
     "Game already started": "Spillet har allerede startet.",
     "Wait for the host to start": "Venter på at verten skal starte spillet.",
-    "{count} bots": "Boter: {count}"
+    "{count} bots": "Boter: {count}",
+    "Easy": "Lett",
+    "Normal": "Normal",
+    "Hard": "Vanskelig",
+    "Play the drawn card or pass": "Spill det trukne kortet eller stå over"
   },
   "fi": {
     "UNO rules": "UNO-säännöt",
@@ -1383,7 +1455,11 @@
     "Session is closed": "Istunto on suljettu.",
     "Game already started": "Peli on jo alkanut.",
     "Wait for the host to start": "Odotetaan, että isäntä aloittaa pelin.",
-    "{count} bots": "Botit: {count}"
+    "{count} bots": "Botit: {count}",
+    "Easy": "Helppo",
+    "Normal": "Normaali",
+    "Hard": "Vaikea",
+    "Play the drawn card or pass": "Pelaa nostettu kortti tai ohita vuoro"
   },
   "is": {
     "UNO rules": "UNO-reglur",
@@ -1434,7 +1510,11 @@
     "Session is closed": "Lotunni er lokað.",
     "Game already started": "Leikurinn er þegar hafinn.",
     "Wait for the host to start": "Beðið eftir að gestgjafinn hefji leikinn.",
-    "{count} bots": "Vélspilarar: {count}"
+    "{count} bots": "Vélspilarar: {count}",
+    "Easy": "Auðvelt",
+    "Normal": "Venjulegt",
+    "Hard": "Erfitt",
+    "Play the drawn card or pass": "Spila dregna spilinu eða segja pass"
   },
   "pt": {
     "UNO rules": "Regras do UNO",
@@ -1485,7 +1565,11 @@
     "Session is closed": "A sessão está fechada.",
     "Game already started": "O jogo já começou.",
     "Wait for the host to start": "À espera que o anfitrião inicie o jogo.",
-    "{count} bots": "Bots: {count}"
+    "{count} bots": "Bots: {count}",
+    "Easy": "Fácil",
+    "Normal": "Normal",
+    "Hard": "Difícil",
+    "Play the drawn card or pass": "Jogar a carta comprada ou passar"
   },
   "it": {
     "UNO rules": "Regole UNO",
@@ -1536,7 +1620,11 @@
     "Session is closed": "La sessione è chiusa.",
     "Game already started": "La partita è già iniziata.",
     "Wait for the host to start": "In attesa che l’host avvii la partita.",
-    "{count} bots": "Bot: {count}"
+    "{count} bots": "Bot: {count}",
+    "Easy": "Facile",
+    "Normal": "Normale",
+    "Hard": "Difficile",
+    "Play the drawn card or pass": "Gioca la carta pescata o passa"
   },
   "ca": {
     "UNO rules": "Regles de l’UNO",
@@ -1587,7 +1675,11 @@
     "Session is closed": "La sessió està tancada.",
     "Game already started": "La partida ja ha començat.",
     "Wait for the host to start": "Esperant que l’amfitrió iniciï la partida.",
-    "{count} bots": "Bots: {count}"
+    "{count} bots": "Bots: {count}",
+    "Easy": "Fàcil",
+    "Normal": "Normal",
+    "Hard": "Difícil",
+    "Play the drawn card or pass": "Juga la carta robada o passa"
   },
   "gl": {
     "UNO rules": "Regras do UNO",
@@ -1638,7 +1730,11 @@
     "Session is closed": "A sesión está pechada.",
     "Game already started": "A partida xa comezou.",
     "Wait for the host to start": "Agardando a que o anfitrión inicie a partida.",
-    "{count} bots": "Bots: {count}"
+    "{count} bots": "Bots: {count}",
+    "Easy": "Fácil",
+    "Normal": "Normal",
+    "Hard": "Difícil",
+    "Play the drawn card or pass": "Xoga a carta roubada ou pasa"
   },
   "eu": {
     "UNO rules": "UNO arauak",
@@ -1689,7 +1785,11 @@
     "Session is closed": "Saioa itxita dago.",
     "Game already started": "Jokoa hasi da dagoeneko.",
     "Wait for the host to start": "Ostalariak jokoa hasi arte zain.",
-    "{count} bots": "Botak: {count}"
+    "{count} bots": "Botak: {count}",
+    "Easy": "Erraza",
+    "Normal": "Arrunta",
+    "Hard": "Zaila",
+    "Play the drawn card or pass": "Jokatu hartutako karta edo pasatu"
   },
   "ga": {
     "UNO rules": "Rialacha UNO",
@@ -1740,7 +1840,11 @@
     "Session is closed": "Tá an seisiún dúnta.",
     "Game already started": "Tá an cluiche tosaithe cheana féin.",
     "Wait for the host to start": "Ag fanacht leis an óstach an cluiche a thosú.",
-    "{count} bots": "Botaí: {count}"
+    "{count} bots": "Botaí: {count}",
+    "Easy": "Éasca",
+    "Normal": "Gnáth",
+    "Hard": "Deacair",
+    "Play the drawn card or pass": "Imir an cárta tarraingthe nó lig thar do sheal"
   },
   "cy": {
     "UNO rules": "Rheolau UNO",
@@ -1791,7 +1895,11 @@
     "Session is closed": "Mae’r sesiwn ar gau.",
     "Game already started": "Mae’r gêm eisoes wedi dechrau.",
     "Wait for the host to start": "Yn aros i’r gwesteiwr ddechrau’r gêm.",
-    "{count} bots": "Botiau: {count}"
+    "{count} bots": "Botiau: {count}",
+    "Easy": "Hawdd",
+    "Normal": "Arferol",
+    "Hard": "Anodd",
+    "Play the drawn card or pass": "Chwaraewch y cerdyn a dynnwyd neu basiwch"
   },
   "gsw": {
     "UNO rules": "UNO-Regle",
@@ -1842,7 +1950,11 @@
     "Session is closed": "D Sitzig isch gschlosse.",
     "Game already started": "S Spiel het scho agfange.",
     "Wait for the host to start": "Warte, bis de Host s Spiel startet.",
-    "{count} bots": "Bots: {count}"
+    "{count} bots": "Bots: {count}",
+    "Easy": "Eifach",
+    "Normal": "Normal",
+    "Hard": "Schwierig",
+    "Play the drawn card or pass": "Zogeni Charte spiele oder passe"
   },
   "el": {
     "UNO rules": "Κανόνες UNO",
@@ -1893,7 +2005,11 @@
     "Session is closed": "Η συνεδρία έχει κλείσει.",
     "Game already started": "Το παιχνίδι έχει ήδη ξεκινήσει.",
     "Wait for the host to start": "Αναμονή μέχρι ο οικοδεσπότης να ξεκινήσει το παιχνίδι.",
-    "{count} bots": "Μποτ: {count}"
+    "{count} bots": "Μποτ: {count}",
+    "Easy": "Εύκολο",
+    "Normal": "Κανονικό",
+    "Hard": "Δύσκολο",
+    "Play the drawn card or pass": "Παίξε την κάρτα που τράβηξες ή πάσο"
   },
   "pl": {
     "UNO rules": "Zasady UNO",
@@ -1944,7 +2060,11 @@
     "Session is closed": "Sesja jest zamknięta.",
     "Game already started": "Gra już się rozpoczęła.",
     "Wait for the host to start": "Oczekiwanie na rozpoczęcie gry przez gospodarza.",
-    "{count} bots": "Boty: {count}"
+    "{count} bots": "Boty: {count}",
+    "Easy": "Łatwy",
+    "Normal": "Normalny",
+    "Hard": "Trudny",
+    "Play the drawn card or pass": "Zagraj dobraną kartę lub spasuj"
   },
   "cs": {
     "UNO rules": "Pravidla UNO",
@@ -1995,7 +2115,11 @@
     "Session is closed": "Relace je uzavřena.",
     "Game already started": "Hra již začala.",
     "Wait for the host to start": "Čeká se, až hostitel spustí hru.",
-    "{count} bots": "Boti: {count}"
+    "{count} bots": "Boti: {count}",
+    "Easy": "Snadná",
+    "Normal": "Normální",
+    "Hard": "Těžká",
+    "Play the drawn card or pass": "Zahraj dobranou kartu nebo pasuj"
   },
   "sk": {
     "UNO rules": "Pravidlá UNO",
@@ -2046,7 +2170,11 @@
     "Session is closed": "Relácia je uzavretá.",
     "Game already started": "Hra sa už začala.",
     "Wait for the host to start": "Čaká sa, kým hostiteľ spustí hru.",
-    "{count} bots": "Boti: {count}"
+    "{count} bots": "Boti: {count}",
+    "Easy": "Ľahká",
+    "Normal": "Normálna",
+    "Hard": "Ťažká",
+    "Play the drawn card or pass": "Zahraj dobratú kartu alebo pasuj"
   },
   "hu": {
     "UNO rules": "UNO-szabályok",
@@ -2097,7 +2225,11 @@
     "Session is closed": "A munkamenet lezárult.",
     "Game already started": "A játék már elkezdődött.",
     "Wait for the host to start": "Várakozás arra, hogy a házigazda elindítsa a játékot.",
-    "{count} bots": "Botok: {count}"
+    "{count} bots": "Botok: {count}",
+    "Easy": "Könnyű",
+    "Normal": "Normál",
+    "Hard": "Nehéz",
+    "Play the drawn card or pass": "Játszd ki a húzott lapot vagy passzolj"
   },
   "ro": {
     "UNO rules": "Reguli UNO",
@@ -2148,7 +2280,11 @@
     "Session is closed": "Sesiunea este închisă.",
     "Game already started": "Jocul a început deja.",
     "Wait for the host to start": "Se așteaptă ca gazda să înceapă jocul.",
-    "{count} bots": "Boți: {count}"
+    "{count} bots": "Boți: {count}",
+    "Easy": "Ușor",
+    "Normal": "Normal",
+    "Hard": "Greu",
+    "Play the drawn card or pass": "Joacă cartea trasă sau pasează"
   },
   "bg": {
     "UNO rules": "Правила на UNO",
@@ -2199,7 +2335,11 @@
     "Session is closed": "Сесията е затворена.",
     "Game already started": "Играта вече е започнала.",
     "Wait for the host to start": "Изчакване на домакина да започне играта.",
-    "{count} bots": "Ботове: {count}"
+    "{count} bots": "Ботове: {count}",
+    "Easy": "Лесно",
+    "Normal": "Нормално",
+    "Hard": "Трудно",
+    "Play the drawn card or pass": "Изиграй изтеглената карта или пропусни хода"
   },
   "uk": {
     "UNO rules": "Правила UNO",
@@ -2250,7 +2390,11 @@
     "Session is closed": "Сесію закрито.",
     "Game already started": "Гра вже почалася.",
     "Wait for the host to start": "Очікуємо, поки ведучий розпочне гру.",
-    "{count} bots": "Боти: {count}"
+    "{count} bots": "Боти: {count}",
+    "Easy": "Легко",
+    "Normal": "Звичайно",
+    "Hard": "Складно",
+    "Play the drawn card or pass": "Зіграй витягнуту карту або пропусти хід"
   },
   "ru": {
     "UNO rules": "Правила UNO",
@@ -2301,7 +2445,11 @@
     "Session is closed": "Сессия закрыта.",
     "Game already started": "Игра уже началась.",
     "Wait for the host to start": "Ожидание запуска игры организатором.",
-    "{count} bots": "Боты: {count}"
+    "{count} bots": "Боты: {count}",
+    "Easy": "Легко",
+    "Normal": "Обычно",
+    "Hard": "Сложно",
+    "Play the drawn card or pass": "Сыграй вытянутую карту или пропусти ход"
   },
   "be": {
     "UNO rules": "Правілы UNO",
@@ -2352,7 +2500,11 @@
     "Session is closed": "Сесія закрыта.",
     "Game already started": "Гульня ўжо пачалася.",
     "Wait for the host to start": "Чаканне, пакуль гаспадар пачне гульню.",
-    "{count} bots": "Боты: {count}"
+    "{count} bots": "Боты: {count}",
+    "Easy": "Лёгка",
+    "Normal": "Звычайна",
+    "Hard": "Складана",
+    "Play the drawn card or pass": "Зыграй выцягнутую карту або прапусці ход"
   },
   "et": {
     "UNO rules": "UNO reeglid",
@@ -2403,7 +2555,11 @@
     "Session is closed": "Seanss on suletud.",
     "Game already started": "Mäng on juba alanud.",
     "Wait for the host to start": "Ootame, kuni võõrustaja mängu alustab.",
-    "{count} bots": "Botid: {count}"
+    "{count} bots": "Botid: {count}",
+    "Easy": "Lihtne",
+    "Normal": "Tavaline",
+    "Hard": "Raske",
+    "Play the drawn card or pass": "Mängi tõmmatud kaart või jäta käik vahele"
   },
   "lv": {
     "UNO rules": "UNO noteikumi",
@@ -2454,7 +2610,11 @@
     "Session is closed": "Sesija ir slēgta.",
     "Game already started": "Spēle jau ir sākusies.",
     "Wait for the host to start": "Gaida, līdz saimnieks sāks spēli.",
-    "{count} bots": "Boti: {count}"
+    "{count} bots": "Boti: {count}",
+    "Easy": "Viegli",
+    "Normal": "Normāli",
+    "Hard": "Grūti",
+    "Play the drawn card or pass": "Izspēlē izvilkto kārti vai izlaid gājienu"
   },
   "lt": {
     "UNO rules": "UNO taisyklės",
@@ -2505,7 +2665,11 @@
     "Session is closed": "Sesija uždaryta.",
     "Game already started": "Žaidimas jau prasidėjo.",
     "Wait for the host to start": "Laukiama, kol šeimininkas pradės žaidimą.",
-    "{count} bots": "Botai: {count}"
+    "{count} bots": "Botai: {count}",
+    "Easy": "Lengvas",
+    "Normal": "Įprastas",
+    "Hard": "Sunkus",
+    "Play the drawn card or pass": "Žaisk ištrauktą kortą arba praleisk ėjimą"
   },
   "sl": {
     "UNO rules": "Pravila UNO",
@@ -2556,7 +2720,11 @@
     "Session is closed": "Seja je zaprta.",
     "Game already started": "Igra se je že začela.",
     "Wait for the host to start": "Čakanje, da gostitelj začne igro.",
-    "{count} bots": "Boti: {count}"
+    "{count} bots": "Boti: {count}",
+    "Easy": "Lahko",
+    "Normal": "Običajno",
+    "Hard": "Težko",
+    "Play the drawn card or pass": "Odigrati izvlečeno karto ali preskočiti potezo"
   },
   "hr": {
     "UNO rules": "Pravila UNO",
@@ -2607,7 +2775,11 @@
     "Session is closed": "Sesija je zatvorena.",
     "Game already started": "Igra je već počela.",
     "Wait for the host to start": "Čeka se da domaćin pokrene igru.",
-    "{count} bots": "Botovi: {count}"
+    "{count} bots": "Botovi: {count}",
+    "Easy": "Lako",
+    "Normal": "Normalno",
+    "Hard": "Teško",
+    "Play the drawn card or pass": "Odigravanje izvučene karte ili preskakanje poteza"
   },
   "bs": {
     "UNO rules": "Pravila UNO",
@@ -2658,7 +2830,11 @@
     "Session is closed": "Sesija je zatvorena.",
     "Game already started": "Igra je već počela.",
     "Wait for the host to start": "Čeka se da domaćin pokrene igru.",
-    "{count} bots": "Botovi: {count}"
+    "{count} bots": "Botovi: {count}",
+    "Easy": "Lako",
+    "Normal": "Normalno",
+    "Hard": "Teško",
+    "Play the drawn card or pass": "Odigraj izvučenu kartu ili preskoči potez"
   },
   "sr": {
     "UNO rules": "Правила UNO",
@@ -2709,7 +2885,11 @@
     "Session is closed": "Сесија је затворена.",
     "Game already started": "Игра је већ почела.",
     "Wait for the host to start": "Чека се да домаћин покрене игру.",
-    "{count} bots": "Ботови: {count}"
+    "{count} bots": "Ботови: {count}",
+    "Easy": "Лако",
+    "Normal": "Нормално",
+    "Hard": "Тешко",
+    "Play the drawn card or pass": "Одиграј извучену карту или прескочи потез"
   },
   "mk": {
     "UNO rules": "Правила на UNO",
@@ -2760,7 +2940,11 @@
     "Session is closed": "Сесијата е затворена.",
     "Game already started": "Играта веќе започна.",
     "Wait for the host to start": "Се чека домаќинот да ја започне играта.",
-    "{count} bots": "Ботови: {count}"
+    "{count} bots": "Ботови: {count}",
+    "Easy": "Лесно",
+    "Normal": "Нормално",
+    "Hard": "Тешко",
+    "Play the drawn card or pass": "Одиграј ја извлечената карта или прескокни потег"
   },
   "sq": {
     "UNO rules": "Rregullat e UNO-s",
@@ -2811,7 +2995,11 @@
     "Session is closed": "Sesioni është mbyllur.",
     "Game already started": "Loja ka filluar tashmë.",
     "Wait for the host to start": "Në pritje që organizatori të nisë lojën.",
-    "{count} bots": "Botët: {count}"
+    "{count} bots": "Botët: {count}",
+    "Easy": "Lehtë",
+    "Normal": "Normal",
+    "Hard": "Vështirë",
+    "Play the drawn card or pass": "Luaj kartën e tërhequr ose kalo radhën"
   },
   "hy": {
     "UNO rules": "UNO-ի կանոններ",
@@ -2862,7 +3050,11 @@
     "Session is closed": "Նիստը փակված է։",
     "Game already started": "Խաղն արդեն սկսվել է։",
     "Wait for the host to start": "Սպասում ենք, մինչև հյուրընկալողը սկսի խաղը։",
-    "{count} bots": "Բոտեր: {count}"
+    "{count} bots": "Բոտեր: {count}",
+    "Easy": "Հեշտ",
+    "Normal": "Սովորական",
+    "Hard": "Դժվար",
+    "Play the drawn card or pass": "Խաղա վերցրած քարտը կամ բաց թող քայլը"
   },
   "ka": {
     "UNO rules": "UNO-ს წესები",
@@ -2913,7 +3105,11 @@
     "Session is closed": "სესია დახურულია.",
     "Game already started": "თამაში უკვე დაიწყო.",
     "Wait for the host to start": "ველოდებით, სანამ მასპინძელი თამაშს დაიწყებს.",
-    "{count} bots": "ბოტები: {count}"
+    "{count} bots": "ბოტები: {count}",
+    "Easy": "მარტივი",
+    "Normal": "ჩვეულებრივი",
+    "Hard": "რთული",
+    "Play the drawn card or pass": "ითამაშე ამოღებული კარტი ან გამოტოვე სვლა"
   },
   "az": {
     "UNO rules": "UNO qaydaları",
@@ -2964,7 +3160,11 @@
     "Session is closed": "Sessiya bağlıdır.",
     "Game already started": "Oyun artıq başlayıb.",
     "Wait for the host to start": "Ev sahibinin oyunu başlatması gözlənilir.",
-    "{count} bots": "Botlar: {count}"
+    "{count} bots": "Botlar: {count}",
+    "Easy": "Asan",
+    "Normal": "Normal",
+    "Hard": "Çətin",
+    "Play the drawn card or pass": "Çəkilmiş kartı oyna və ya növbəni ötür"
   },
   "kk": {
     "UNO rules": "UNO ережелері",
@@ -3015,7 +3215,11 @@
     "Session is closed": "Сеанс жабық.",
     "Game already started": "Ойын басталып кетті.",
     "Wait for the host to start": "Ойын иесінің ойынды бастауын күтуде.",
-    "{count} bots": "Боттар: {count}"
+    "{count} bots": "Боттар: {count}",
+    "Easy": "Оңай",
+    "Normal": "Қалыпты",
+    "Hard": "Қиын",
+    "Play the drawn card or pass": "Алынған картаны ойна немесе жүрісті өткізіп жібер"
   },
   "zh": {
     "UNO rules": "UNO 规则",
@@ -3066,7 +3270,11 @@
     "Session is closed": "会话已关闭。",
     "Game already started": "游戏已经开始。",
     "Wait for the host to start": "正在等待房主开始游戏。",
-    "{count} bots": "机器人: {count}"
+    "{count} bots": "机器人: {count}",
+    "Easy": "简单",
+    "Normal": "普通",
+    "Hard": "困难",
+    "Play the drawn card or pass": "打出抽到的牌或跳过回合"
   },
   "hi": {
     "UNO rules": "UNO के नियम",
@@ -3117,7 +3325,11 @@
     "Session is closed": "सत्र बंद है।",
     "Game already started": "खेल पहले ही शुरू हो चुका है।",
     "Wait for the host to start": "होस्ट के खेल शुरू करने का इंतज़ार है।",
-    "{count} bots": "बॉट: {count}"
+    "{count} bots": "बॉट: {count}",
+    "Easy": "आसान",
+    "Normal": "सामान्य",
+    "Hard": "कठिन",
+    "Play the drawn card or pass": "खींचा हुआ कार्ड खेलें या बारी छोड़ें"
   },
   "ja": {
     "UNO rules": "UNOのルール",
@@ -3168,7 +3380,11 @@
     "Session is closed": "セッションは終了しています。",
     "Game already started": "ゲームはすでに始まっています。",
     "Wait for the host to start": "ホストがゲームを開始するのを待っています。",
-    "{count} bots": "ボット: {count}"
+    "{count} bots": "ボット: {count}",
+    "Easy": "簡単",
+    "Normal": "普通",
+    "Hard": "難しい",
+    "Play the drawn card or pass": "引いたカードを出すかパスする"
   },
   "ko": {
     "UNO rules": "UNO 규칙",
@@ -3219,7 +3435,11 @@
     "Session is closed": "세션이 닫혔습니다.",
     "Game already started": "게임이 이미 시작되었습니다.",
     "Wait for the host to start": "호스트가 게임을 시작하기를 기다리는 중입니다.",
-    "{count} bots": "봇: {count}"
+    "{count} bots": "봇: {count}",
+    "Easy": "쉬움",
+    "Normal": "보통",
+    "Hard": "어려움",
+    "Play the drawn card or pass": "뽑은 카드를 내거나 차례 넘기기"
   },
   "id": {
     "UNO rules": "Aturan UNO",
@@ -3270,7 +3490,11 @@
     "Session is closed": "Sesi telah ditutup.",
     "Game already started": "Permainan sudah dimulai.",
     "Wait for the host to start": "Menunggu host memulai permainan.",
-    "{count} bots": "Bot: {count}"
+    "{count} bots": "Bot: {count}",
+    "Easy": "Mudah",
+    "Normal": "Normal",
+    "Hard": "Sulit",
+    "Play the drawn card or pass": "Mainkan kartu yang diambil atau lewati giliran"
   },
   "en": {
     "UNO rules": "UNO rules",
@@ -3759,6 +3983,28 @@
     "Session is closed": "Session is closed",
     "Game already started": "Game already started",
     "Wait for the host to start": "Wait for the host to start",
-    "{count} bots": "{count} bots"
+    "{count} bots": "{count} bots",
+    "Tap the deck or drag it to your hand to draw.": "Tap the deck or drag it to your hand to draw.",
+    "Drag a card to a player to give it.": "Drag a card to a player to give it.",
+    "Stack cards on table": "Stack cards on table",
+    "Table · {count} cards": "Table · {count} cards",
+    "Shuffle into draw pile": "Shuffle into draw pile",
+    "Deal to {player}": "Deal to {player}",
+    "Dealt a card": "Dealt a card",
+    "Returned cards to deck": "Returned cards to deck",
+    "Returned a table card to deck": "Returned a table card to deck",
+    "Gave a table card": "Gave a table card",
+    "{player} dealt a card to {target}.": "{player} dealt a card to {target}.",
+    "{player} shuffled cards into the draw pile.": "{player} shuffled cards into the draw pile.",
+    "{player} returned a table card to the draw pile.": "{player} returned a table card to the draw pile.",
+    "{player} gave a table card to {target}.": "{player} gave a table card to {target}.",
+    "Drag a card to the draw pile to shuffle it in.": "Drag a card to the draw pile to shuffle it in.",
+    "Drag table cards to a player or to the draw pile.": "Drag table cards to a player or to the draw pile.",
+    "Drag the draw pile to a player to deal a card.": "Drag the draw pile to a player to deal a card.",
+    "Dealer: {count}. Round complete. Next round shortly.": "Dealer: {count}. Round complete. Next round shortly.",
+    "Round {count}": "Round {count}",
+    "Play a higher matching group or a four-card bomb": "Play a higher matching group or a four-card bomb",
+    "3 low · 2 high. Match group size and beat rank. Four equal cards beat any smaller group. Pass until next trick.": "3 low · 2 high. Match group size and beat rank. Four equal cards beat any smaller group. Pass until next trick.",
+    "Play the drawn card or pass": "Play the drawn card or pass"
   }
 }

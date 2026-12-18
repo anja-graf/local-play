@@ -47,6 +47,7 @@ abstract class TableGame {
 
   /// Optional host-driven automatic step (e.g. a delayed bot move).
   bool get hasAutomaticStep => false;
+  Duration get automaticStepDelay => const Duration(milliseconds: 1500);
   void automaticStep() {}
 
   void apply(String playerId, TableAction action);

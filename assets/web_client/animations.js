@@ -1,6 +1,6 @@
 import { gameText } from './settings.js';
 // Presentation only: never advance the game or infer hidden cards.
-import { rememberPlayOrigin, consumePlayOrigin } from './table_activity.js';
+import { rememberPlayOrigin, consumePlayOrigin, setCardFan } from './table_activity.js';
 import { freePlayBack } from './games/free_play_assets.js';
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const $ = id => document.getElementById(id);
@@ -22,8 +22,58 @@ export function swipePlan(state, card, selected = new Set()) {
   if (!action?.selection) return null;
   if (action.id === 'jumpIn' && card.split('_')[0] !== state.table.at(-1)?.split('_')[0]) return null;
   const cards = action.id === 'play' && (state.gameType !== 'uno' || state.gameData?.identicalNumbers === true) && selected.has(card)
-    ? [...selected].filter(id => state.hand.includes(id)) : [card];
+    ? [...selected].filter(id => state.hand.includes(id) &&
+        (state.gameType !== 'uno' || !Array.isArray(state.gameData?.playableCards) || state.gameData.playableCards.includes(id))) : [card];
   return { id: action.id, cards };
+}
+
+// A drop on another player may only submit an action supplied by the host.
+export function givePlan(state, card, recipient, selected = new Set()) {
+  if (state.phase !== 'playing' || recipient === state.you ||
+      !state.hand.includes(card) || !state.players.some(p => p.id === recipient)) return null;
+  const action = actionById(state, `give:${recipient}`) ??
+    (state.gameData?.giveTargetId === recipient ? actionById(state, 'give') : null);
+  if (!action?.selection || (state.gameType === 'explodingKittens' && /^exploding_kitten_\d+$/.test(card))) return null;
+  return {id:action.id, cards:action.id === 'give' || !selected.has(card) ? [card] : [...selected].filter(id => state.hand.includes(id))};
+}
+export function addHeldSelection(state, held, card, selected) {
+  if (held === card || !state.hand.includes(held) || !state.hand.includes(card) ||
+      !actionById(state, 'play')?.selection) return false;
+  if (state.gameType === 'uno' && (!state.gameData?.identicalNumbers ||
+      !/^[RYGB][0-9]_/.test(held) || held.split('_')[0] !== card.split('_')[0] ||
+      (Array.isArray(state.gameData?.playableCards) && ![held, card].every(id => state.gameData.playableCards.includes(id))))) return false;
+  if (state.gameType === 'explodingKittens' && [held, card].some(id => /^exploding_kitten_\d+$/.test(id))) return false;
+  if (!selected.has(held)) { selected.clear(); selected.add(held); }
+  if (selected.has(card)) selected.delete(card); else selected.add(card);
+  return true;
+}
+export function insideDrop(rect, x, y, margin = 0) {
+  return !!rect && x >= rect.left-margin && x <= rect.right+margin && y >= rect.top-margin && y <= rect.bottom+margin;
+}
+export function deckDropAction(state, point, hand, table, recipient = null) {
+  if (state?.phase !== 'playing' || state.gameData?.drawCount === 0) return null;
+  if (recipient && recipient !== state.you && actionById(state, `drawGive:${recipient}`)) return `drawGive:${recipient}`;
+  const draw = actionById(state, state.gameType === 'blackjack' ? 'hit' : 'draw');
+  if (draw && state.gameData?.drawCount !== 0 && insideDrop(hand, point.x, point.y, 12)) return draw.id;
+  return actionById(state, 'drawTable') && insideDrop(table, point.x, point.y, 12) ? 'drawTable' : null;
+}
+
+export function handDropAction(state, card, selected, {recipient, onDeck, swiped}) {
+  if (recipient) {
+    const give = givePlan(state, card, recipient, selected);
+    if (give) return give;
+  }
+  if (onDeck && actionById(state, 'returnDeck')?.selection && state.hand.includes(card)) {
+    return {id:'returnDeck',cards:selected.has(card) ? [...selected].filter(id => state.hand.includes(id)) : [card]};
+  }
+  const plan = swiped ? swipePlan(state, card, selected) : null;
+  return plan?.id === 'give' && state.gameData?.giveTargetId ? null : plan;
+}
+export function tableDropAction(state, slot, {recipient, onDeck, onHand}) {
+  if (state.phase !== 'playing' || !Number.isInteger(slot) || !state.gameData?.tableSlots?.includes(slot)) return null;
+  const id = recipient && recipient !== state.you ? `tableGive:${slot}:${recipient}`
+    : onDeck ? `tableDeck:${slot}` : onHand ? `take:${slot}` : null;
+  return id && actionById(state, id) ? {id,cards:[]} : null;
 }
 
 export function addedCards(before, after) {
@@ -44,10 +94,35 @@ export function dropPlays(start, end, target, elapsed) {
     end.y >= target.top - 24 && end.y <= target.bottom + 24 && Math.hypot(dx, dy) > 12;
   return !!hit || (dy > dx * .65 && (dy >= 70 || (dy > 20 && dy / Math.max(1, elapsed) > .7)));
 }
-export function bindSwipe(el, play) {
+// IDs used only for the local preview. The action resolver still decides
+// which cards the host receives.
+export function heldFanIds(hand, held, selected) {
+  return [...(selected.has(held) ? hand.filter(id => id !== held && selected.has(id)) : []), held];
+}
+export function bindSwipe(el, play, {onStart, onEnd, resolve, getCards} = {}) {
   el.classList.add('swipe-card');
   let drag = null, suppressClick = false;
-  const reset = () => { drag?.ghost?.remove(); drag = null; el.style.opacity = ''; };
+  const restore = cards => { for (const card of cards ?? []) card.style.opacity = ''; };
+  const reset = () => {
+    if (!drag) return;
+    restore(drag.cards); drag.ghost?.remove();
+    const wasDragging = !!drag.ghost; drag = null;
+    if (wasDragging) onEnd?.();
+  };
+  const refresh = () => {
+    if (!drag?.ghost) return;
+    restore(drag.cards);
+    const cards = getCards?.() ?? [el];
+    drag.cards = [...new Set([...cards.filter(card => card !== el), el])];
+    const faces = drag.cards.slice(-5).map(card => {
+      const face = card.cloneNode(true);
+      face.removeAttribute('id'); face.classList.remove('selected','swipe-card');
+      face.tabIndex = -1; return face;
+    });
+    setCardFan(drag.ghost, faces, drag.cards.length);
+    drag.ghost.dataset.cardIds = JSON.stringify(drag.cards.map(card => card.dataset.cardId));
+    for (const card of drag.cards) card.style.opacity = '.18';
+  };
   el.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     suppressClick = false;
@@ -58,10 +133,10 @@ export function bindSwipe(el, play) {
     if (drag?.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.ghost && Math.hypot(dx,dy) > 8) {
-      const ghost = el.cloneNode(true); ghost.removeAttribute('id'); ghost.classList.add('drag-card');
-      ghost.setAttribute('aria-hidden','true'); ghost.tabIndex = -1;
+      const ghost = document.createElement('div'); ghost.className = 'drag-card';
+      ghost.dataset.cardId = el.dataset.cardId; ghost.setAttribute('aria-hidden','true'); ghost.tabIndex = -1;
       Object.assign(ghost.style, {left:`${drag.rect.left}px`,top:`${drag.rect.top}px`,width:`${drag.rect.width}px`,height:`${drag.rect.height}px`});
-      document.body.append(ghost); drag.ghost = ghost; el.style.opacity = '.18';
+      document.body.append(ghost); drag.ghost = ghost; refresh(); onStart?.(refresh);
     }
     if (drag.ghost) drag.ghost.style.transform = `translate(${dx}px, ${dy}px)`;
   });
@@ -71,19 +146,30 @@ export function bindSwipe(el, play) {
     const start = {x:drag.x,y:drag.y}, end={x:e.clientX,y:e.clientY};
     const target = $('table')?.getBoundingClientRect();
     const swiped = dropPlays(start, end, target, performance.now()-drag.time);
-    const origin = {x:drag.rect.left+drag.rect.width/2+dx,y:drag.rect.top+drag.rect.height/2+dy,
-      width:drag.rect.width,height:drag.rect.height,cardId:el.dataset.cardId};
-    suppressClick = swiped || Math.hypot(dx,dy)>12;
-    if (swiped && el.isConnected && drag.ghost) {
-      origin.ghost = drag.ghost;
-      drag.ghost.classList.replace('drag-card','pending-card-flight');
-      drag.ghost.style.transform = `translate(${dx}px, ${dy}px)`;
-      drag = null;
-      rememberPlayOrigin(origin); play();
+    const movement = Math.hypot(dx,dy)>12;
+    const plan = resolve && movement ? resolve(end, swiped) : null;
+    const accepted = resolve ? !!plan : swiped;
+    const chooseFirst = !!plan?.choices;
+    const origin = {x:drag.rect.left+drag.rect.width/2+(chooseFirst?0:dx),y:drag.rect.top+drag.rect.height/2+(chooseFirst?0:dy),
+      width:drag.rect.width,height:drag.rect.height,cardId:el.dataset.cardId,cardIds:(drag.cards ?? [el]).map(card => card.dataset.cardId)};
+    suppressClick = accepted || movement;
+    if (accepted && el.isConnected && drag.ghost) {
+      if (chooseFirst) {
+        // Never keep a floating card underneath the colour modal. Commit and
+        // start the authoritative flight from the hand after colour choice.
+        reset();
+      } else {
+        origin.ghost = drag.ghost;
+        drag.ghost.classList.replace('drag-card','pending-card-flight');
+        drag.ghost.style.transform = `translate(${dx}px, ${dy}px)`;
+        drag = null; onEnd?.();
+      }
+      rememberPlayOrigin(origin); play(plan);
     } else {
       reset();
-      if (swiped && el.isConnected) { rememberPlayOrigin(origin); play(); }
+      if (accepted && el.isConnected) { rememberPlayOrigin(origin); play(plan); }
     }
+
   });
   el.addEventListener('pointercancel', reset);
   el.addEventListener('lostpointercapture', reset);
@@ -119,7 +205,7 @@ export function closeColour() {
   if (dialog.open) { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
 }
 
-function deckTableGesture(button, enabled, onAction) {
+function deckTableGesture(button, enabled, state, onAction) {
   let start = null, ghost = null, moved = false;
   const cleanup = () => { ghost?.remove(); ghost = null; start = null; };
   button.onpointerdown = enabled ? e => {
@@ -141,9 +227,9 @@ function deckTableGesture(button, enabled, onAction) {
   } : null;
   button.onpointerup = enabled ? e => {
     if (start?.id !== e.pointerId) return;
-    const rect=($('tableSection') ?? $('table'))?.getBoundingClientRect();
-    const hit=moved && rect && e.clientX>=rect.left-20 && e.clientX<=rect.right+20 && e.clientY>=rect.top-20 && e.clientY<=rect.bottom+20;
-    cleanup(); if (hit) onAction({id:'drawTable',cards:[]});
+    const seat = [...document.querySelectorAll('.activity-player[data-player-id]')].find(node => insideDrop(node.getBoundingClientRect(), e.clientX, e.clientY, 4));
+    const action = moved && deckDropAction(state, {x:e.clientX,y:e.clientY}, $('hand')?.getBoundingClientRect(), $('table')?.getBoundingClientRect(), seat?.dataset.playerId);
+    cleanup(); if (action) onAction({id:action,cards:[]});
   } : null;
   button.onpointercancel = cleanup; button.onlostpointercapture = cleanup;
   return () => { const was=moved; moved=false; return was; };
@@ -159,17 +245,22 @@ export function renderDeck(state, busy, onAction, t) {
   const label = t(drawId === 'hit' ? 'drawPileHit' : 'drawPile');
   $('drawLabel').textContent = label;
   button.setAttribute('aria-label', gameText(action?.label ?? label));
-  button.disabled = busy || !action;
+  const canDrawTable = !busy && state.actions.some(a => a.id === 'drawTable');
+  button.disabled = busy || (!action && !canDrawTable);
   const img = $('drawBack'), fallback = $('drawBackLabel');
   const src = state.gameType === 'explodingKittens' ? '/cards/exploding_kittens/Back1.png' : state.gameType === 'uno' ? null : state.gameData?.cardBack ? freePlayBack(state.gameData) : '/cards/back.svg';
-  img.onerror = () => { img.hidden = true; fallback.hidden = false; fallback.textContent = '🂠'; };
+  img.onerror = () => { if (state.gameData?.drawCount !== 0) { img.hidden = true; fallback.hidden = false; fallback.textContent = '🂠'; } };
   if (src && img.getAttribute('src') !== src) { img.src = src; img.hidden = false; }
   if (!src) { img.removeAttribute('src'); img.hidden = true; }
   fallback.hidden = !img.hidden;
   fallback.textContent = state.gameType === 'uno' ? 'UNO' : '🂠';
-  const canDrawTable = !busy && state.actions.some(a => a.id === 'drawTable');
-  button.style.touchAction = canDrawTable ? 'none' : '';
-  const consumedDrag = deckTableGesture(button, canDrawTable, onAction);
+  const empty = state.gameData?.drawCount === 0;
+  button.classList.toggle('empty-deck', empty);
+  if (empty) { img.hidden = true; fallback.hidden = false; fallback.textContent = t('emptyPile'); }
+  else if (src) { img.hidden = false; fallback.hidden = true; }
+  const canDrag = canDrawTable || (!busy && !!action && state.gameData?.drawCount !== 0);
+  button.style.touchAction = canDrag ? 'none' : '';
+  const consumedDrag = deckTableGesture(button, canDrag, state, onAction);
   button.onclick = action && !busy ? () => { if (!consumedDrag()) onAction({ id: action.id, cards: [] }); } : null;
   $('drawCount').textContent = Number.isInteger(state.gameData?.drawCount) ? t('cardsCount', { count: state.gameData.drawCount }) : '';
 }

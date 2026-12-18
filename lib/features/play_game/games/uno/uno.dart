@@ -71,6 +71,9 @@ class UnoGame {
   final bool continueAfterWin;
   final UnoRules rules;
   int pendingDraw = 0;
+  // Only the newly drawn card is eligible until the player plays or passes.
+  UnoCard? _drawnCard;
+  bool get awaitingDrawDecision => _drawnCard != null;
   int drawPenalty(UnoCard card) => card.value == '+2'
       ? 2
       : card.value == '+4'
@@ -188,6 +191,7 @@ class UnoGame {
   }
 
   bool canPlay(UnoCard card) {
+    if (_drawnCard != null && card != _drawnCard) return false;
     if (pendingDraw > 0) return drawPenalty(card) > 0;
     return card.isWild ||
         card.color == activeColor ||
@@ -230,7 +234,7 @@ class UnoGame {
   }
 
   void drawCard() {
-    if (finished) return;
+    if (finished || awaitingDrawDecision) return;
 
     // The next player has taken their turn.
     _clearUno();
@@ -243,11 +247,22 @@ class UnoGame {
       return;
     }
     if (canDraw) {
-      activePlayer.hand.add(_drawFromPile());
+      final card = _drawFromPile();
+      activePlayer.hand.add(card);
       message = '${activePlayer.name} drew a card';
+      if (rules.playAfterDraw && canPlay(card)) {
+        _drawnCard = card;
+        return;
+      }
     } else {
       message = '${activePlayer.name} passes (no cards available)';
     }
+    _advanceTurn();
+  }
+
+  void passAfterDraw() {
+    if (finished || !awaitingDrawDecision) return;
+    message = '${activePlayer.name} passes';
     _advanceTurn();
   }
 
@@ -264,6 +279,7 @@ class UnoGame {
 
   void jumpIn(int index, UnoCard card) {
     if (!canJumpIn(index, card)) return;
+    _drawnCard = null;
     currentPlayer = index;
     playCard(card);
   }
@@ -273,7 +289,7 @@ class UnoGame {
         cards.isEmpty ||
         cards.toSet().length != cards.length ||
         !cards.every(activePlayer.hand.contains) ||
-        !canPlay(cards.first)) {
+        !cards.every(canPlay)) {
       return false;
     }
     if (cards.length == 1) return true;
@@ -290,6 +306,7 @@ class UnoGame {
   void playCards(List<UnoCard> cards, {UnoColor? chosenColor}) {
     if (!canPlayCards(cards)) return;
     final card = cards.first;
+    _drawnCard = null;
 
     // Playing or drawing ends the previous player's UNO opportunity.
     _clearUno();
@@ -403,6 +420,7 @@ class UnoGame {
   }
 
   void _advanceTurn() {
+    _drawnCard = null;
     currentPlayer = _nextIndex(currentPlayer);
   }
 }

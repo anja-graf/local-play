@@ -59,11 +59,24 @@ class ActivityAnchor extends StatelessWidget {
       _ActivityAnchors.of(context) != null;
 
   /// Coordinates in the same global space as pointer gestures.
-  static Rect? tableRect(BuildContext context) {
-    final box = _ActivityAnchors.of(context)?.keys['table']?.currentContext
+  static Rect? tableRect(BuildContext context) => rectFor(context, 'table');
+
+  static Rect? rectFor(BuildContext context, String name) {
+    final box = _ActivityAnchors.of(context)?.keys[name]?.currentContext
         ?.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
     return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  static String? playerAt(BuildContext context, Offset point) {
+    final keys = _ActivityAnchors.of(context)?.keys;
+    if (keys == null) return null;
+    for (final name in keys.keys.where((key) => key.startsWith('player:'))) {
+      if (rectFor(context, name)?.inflate(18).contains(point) ?? false) {
+        return name.substring(7);
+      }
+    }
+    return null;
   }
 
   static VoidCallback rememberPlayOrigin(
@@ -101,6 +114,58 @@ class ActivityAnchor extends StatelessWidget {
     return KeyedSubtree(
       key: store.keyFor(name),
       child: hide ? Opacity(opacity: 0, child: child) : child,
+    );
+  }
+}
+
+/// A small, overlapping fan anchored at the front card's original position.
+/// Faces are local hand widgets or explicitly public event cards only.
+class CardFlightFan extends StatelessWidget {
+  const CardFlightFan({super.key, required this.faces, this.count});
+  final List<Widget> faces;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    if (faces.isEmpty) return const SizedBox.shrink();
+    if ((count ?? faces.length) <= 1) return faces.last;
+    final visible = faces.length > 5 ? faces.sublist(faces.length - 5) : faces;
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.expand,
+      children: [
+        for (var i = 0; i < visible.length; i++)
+          FractionalTranslation(
+            translation: Offset(
+              -.16 * (visible.length - 1 - i),
+              -.045 * (visible.length - 1 - i),
+            ),
+            child: visible[i],
+          ),
+        Positioned(
+          top: -8,
+          right: -8,
+          child: ExcludeSemantics(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                shape: BoxShape.circle,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Text(
+                  '${count ?? faces.length}',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -178,6 +243,18 @@ bool hasPlayableAction(GameViewState view) =>
     view.actions.any(
       (a) => !a.id.startsWith('difficulty_') && a.id != 'bot_step',
     );
+
+/// Keep contrast and action hit targets intact; only the table surface changes.
+Color tableSurface(BuildContext context, GameViewState view) {
+  final colors = Theme.of(context).colorScheme;
+  if (view.phase != GamePhase.playing) return colors.surface;
+  return Color.alphaBlend(
+    (hasPlayableAction(view) ? colors.primary : colors.onSurface).withAlpha(
+      hasPlayableAction(view) ? 18 : 10,
+    ),
+    colors.surface,
+  );
+}
 
 class TableActivityLayer extends StatefulWidget {
   const TableActivityLayer({
@@ -298,14 +375,17 @@ class _TableActivityLayerState extends State<TableActivityLayer>
           'play',
           'draw',
           'drawTable',
+          'drawGive',
+          'tableGive',
+          'tableDeck',
+          'returnDeck',
           'give',
           'take',
           'chips',
           'payout',
-          'roll',
-          'move',
         ].contains(event['kind'])) {
-          if (event['kind'] == 'play' && event['actor'] == widget.view.you) {
+          if (['play', 'give', 'returnDeck'].contains(event['kind']) &&
+              event['actor'] == widget.view.you) {
             event['_release'] = _anchors.playRelease;
             _anchors.playRelease = null;
           }
@@ -347,6 +427,10 @@ class _TableActivityLayerState extends State<TableActivityLayer>
         'drawTable' => ('deck', 'table'),
         'take' => ('table', player),
         'give' => (player, target),
+        'drawGive' => ('deck', target),
+        'tableGive' => ('table', target),
+        'tableDeck' => ('table', 'deck'),
+        'returnDeck' => (player, 'deck'),
         'chips' => (actor, 'pot'),
         'payout' => ('pot', actor),
         'roll' => (actor, 'dice'),
@@ -379,6 +463,10 @@ class _TableActivityLayerState extends State<TableActivityLayer>
         'play',
         'draw',
         'drawTable',
+        'drawGive',
+        'tableGive',
+        'tableDeck',
+        'returnDeck',
         'take',
         'give',
       ].contains(kind);
@@ -456,14 +544,38 @@ class _TableActivityLayerState extends State<TableActivityLayer>
 
   Widget _flightFace(Map<String, dynamic> event) {
     final kind = event['kind'];
-    final cards = event['cards'];
+    final publicCards = (event['cards'] as List? ?? const [])
+        .whereType<String>()
+        .toList();
+    final kindIsPublic = ['play', 'drawTable', 'take'].contains(kind);
+    final count = kindIsPublic && publicCards.isNotEmpty
+        ? publicCards.length
+        : (['play', 'give', 'returnDeck'].contains(kind) &&
+                  event['count'] is int
+              ? event['count'] as int
+              : 1);
+    if (count > 1) {
+      return CardFlightFan(
+        count: count,
+        faces: [
+          for (var i = math.max(0, count - 5); i < count; i++)
+            _singleFlightFace(
+              event,
+              kindIsPublic && i < publicCards.length ? publicCards[i] : null,
+            ),
+        ],
+      );
+    }
+    return _singleFlightFace(
+      event,
+      kindIsPublic ? publicCards.lastOrNull : null,
+    );
+  }
+
+  Widget _singleFlightFace(Map<String, dynamic> event, String? id) {
+    final kind = event['kind'];
     final asset = _anchors.cardAsset;
-    if (['play', 'drawTable', 'take'].contains(kind) &&
-        cards is List &&
-        cards.isNotEmpty &&
-        cards.last is String &&
-        asset != null) {
-      final id = cards.last as String;
+    if (id != null && asset != null) {
       return PlayingCard(
         assetPath: asset(id),
         label: id,
@@ -471,7 +583,16 @@ class _TableActivityLayerState extends State<TableActivityLayer>
         height: 102,
       );
     }
-    if (['play', 'draw', 'take', 'give'].contains(kind) &&
+    if ([
+          'play',
+          'draw',
+          'take',
+          'give',
+          'drawGive',
+          'tableGive',
+          'tableDeck',
+          'returnDeck',
+        ].contains(kind) &&
         widget.view.gameData['cardBack'] != null &&
         asset != null) {
       return PlayingCard(
@@ -525,6 +646,14 @@ class _TableActivityLayerState extends State<TableActivityLayer>
       key: _root,
       fit: StackFit.expand,
       children: [
+        Positioned.fill(
+          child: AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 240),
+            color: tableSurface(context, widget.view),
+          ),
+        ),
         LayoutBuilder(
           builder: (context, constraints) => Column(
             children: [
@@ -534,10 +663,7 @@ class _TableActivityLayerState extends State<TableActivityLayer>
                 ),
                 child: SingleChildScrollView(
                   primary: false,
-                  child: _ActivityHeader(
-                    view: widget.view,
-                    onAction: widget.onAction,
-                  ),
+                  child: _ActivityHeader(view: widget.view),
                 ),
               ),
               Expanded(child: widget.child),
@@ -655,42 +781,8 @@ class OpponentHand extends StatelessWidget {
 }
 
 class _ActivityHeader extends StatelessWidget {
-  const _ActivityHeader({required this.view, this.onAction});
+  const _ActivityHeader({required this.view});
   final GameViewState view;
-  final bool Function(TableAction)? onAction;
-
-  Future<void> _difficulty(
-    BuildContext context,
-    List<ActionView> actions,
-  ) async {
-    final choice = await showModalBottomSheet<ActionView>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(context.l10n.botDifficulty),
-              subtitle: Text(context.gameText('Applies to all bots')),
-            ),
-            for (final action in actions)
-              ListTile(
-                leading: Icon(
-                  action.id == 'difficulty_${view.gameData['botDifficulty']}'
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                ),
-                title: Text(
-                  context.gameText(action.label.replaceFirst('● ', '')),
-                ),
-                onTap: () => Navigator.pop(context, action),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (choice != null && context.mounted) onAction?.call(choice.toAction());
-  }
 
   void _history(BuildContext context, List<Map<String, dynamic>> events) {
     showModalBottomSheet<void>(
@@ -725,9 +817,7 @@ class _ActivityHeader extends StatelessWidget {
     final ready = hasPlayableAction(view);
     final turns = view.players.where((p) => p.turn).toList();
     final events = tableEvents(view);
-    final difficulty = view.actions
-        .where((a) => a.id.startsWith('difficulty_'))
-        .toList();
+
     final headline = view.gameData['activityHeadline'] is String
         ? view.gameData['activityHeadline'] as String
         : view.phase == GamePhase.finished
@@ -740,7 +830,7 @@ class _ActivityHeader extends StatelessWidget {
         ? '${turns.single.name}’s turn'
         : 'Waiting for players';
     return Material(
-      color: colors.surface,
+      color: Colors.transparent,
       child: SafeArea(
         top: false,
         bottom: false,
@@ -756,39 +846,8 @@ class _ActivityHeader extends StatelessWidget {
                       name: 'center',
                       child: Semantics(
                         liveRegion: true,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: ready
-                                ? colors.primaryContainer
-                                : colors.surfaceContainerLow,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                ready
-                                    ? Icons.touch_app_rounded
-                                    : Icons.hourglass_bottom_rounded,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  context.gameText(headline),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        label: context.gameText(headline),
+                        child: const SizedBox(height: 1),
                       ),
                     ),
                   ),
@@ -796,10 +855,10 @@ class _ActivityHeader extends StatelessWidget {
                     tooltip: context.gameText('Recent actions'),
                     onPressed: () => _history(context, events),
                     icon: const Icon(Icons.history),
+                    visualDensity: VisualDensity.compact,
                   ),
                 ],
               ),
-              const SizedBox(height: 5),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final seats = view.players;
@@ -820,68 +879,60 @@ class _ActivityHeader extends StatelessWidget {
                             children: [
                               ActivityAnchor(
                                 name: 'player:${p.id}',
-                                child: Semantics(
-                                  button:
-                                      p.bot &&
-                                      difficulty.isNotEmpty &&
-                                      onAction != null,
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(32),
-                                    onTap:
-                                        p.bot &&
-                                            difficulty.isNotEmpty &&
-                                            onAction != null
-                                        ? () => _difficulty(context, difficulty)
-                                        : null,
-                                    child: Stack(
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                        AnimatedContainer(
-                                          duration: const Duration(
-                                            milliseconds: 180,
-                                          ),
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: p.turn
-                                                  ? colors.primary
-                                                  : colors.outlineVariant,
-                                              width: p.turn ? 3 : 1,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    AnimatedContainer(
+                                      width: 46,
+                                      height: 46,
+                                      alignment: Alignment.center,
+                                      duration: const Duration(
+                                        milliseconds: 180,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: p.turn
+                                              ? colors.primary
+                                              : colors.outlineVariant,
+                                          width: p.turn ? 3 : 1,
+                                        ),
+                                        color: p.turn
+                                            ? colors.primaryContainer
+                                            : colors.surface,
+                                      ),
+                                      child: PlayerAvatar(
+                                        avatar: p.avatar,
+                                        bot: p.bot,
+                                        size: 32,
+                                      ),
+                                    ),
+                                    if (p.bot &&
+                                        (view.gameData['botThinkingPlayer'] ==
+                                                null
+                                            ? p.turn
+                                            : view.gameData['botThinkingPlayer'] ==
+                                                  p.id) &&
+                                        view.gameData['botThinking'] == true &&
+                                        view.phase == GamePhase.playing)
+                                      Positioned.fill(
+                                        child: IgnorePointer(
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            value:
+                                                MediaQuery.disableAnimationsOf(
+                                                  context,
+                                                )
+                                                ? .75
+                                                : null,
+                                            color: colors.primary,
+                                            semanticsLabel: context.gameText(
+                                              '${p.name} is thinking…',
                                             ),
-                                            color: p.turn
-                                                ? colors.primaryContainer
-                                                : colors.surface,
-                                          ),
-                                          child: PlayerAvatar(
-                                            avatar: p.avatar,
-                                            bot: p.bot,
-                                            size: 32,
                                           ),
                                         ),
-                                        if (p.bot &&
-                                            difficulty.isNotEmpty &&
-                                            onAction != null)
-                                          Positioned(
-                                            right: -3,
-                                            bottom: -3,
-                                            child: DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                color: colors.primaryContainer,
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: const Padding(
-                                                padding: EdgeInsets.all(2),
-                                                child: Icon(
-                                                  Icons.settings,
-                                                  size: 13,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
+                                  ],
                                 ),
                               ),
                               Text(
@@ -903,7 +954,7 @@ class _ActivityHeader extends StatelessWidget {
                                   context.gameText(p.note),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.labelSmall,
+                                  style: theme.textTheme.bodyMedium,
                                 ),
                             ],
                           ),

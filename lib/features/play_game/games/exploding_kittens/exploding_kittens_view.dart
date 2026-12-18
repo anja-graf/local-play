@@ -80,7 +80,7 @@ class ExplodingKittensView extends StatelessWidget {
     descriptionFor: _cardDescription,
     rulesText: _kittenRules,
     showCardNames: true,
-    scrollHand: true,
+    scrollHand: false,
     sortHand: true,
     showDrawPile: true,
     deckAsset: '$explodingKittensAssetDirectory/Back1.png',

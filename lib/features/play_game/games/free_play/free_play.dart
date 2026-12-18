@@ -54,7 +54,63 @@ class FreePlay extends StandardCardGame {
     final id = action.id;
     final cards = action.cards;
     final name = nameOf(playerId);
-    if (id == 'draw') {
+    if (id.startsWith('drawGive:')) {
+      final target = id.substring('drawGive:'.length);
+      require(
+        cards.isEmpty &&
+            target != playerId &&
+            hands.containsKey(target) &&
+            deck.isNotEmpty,
+        'Invalid recipient or empty draw pile',
+      );
+      draw(target);
+      _status = '$name dealt a card to ${nameOf(target)}.';
+      announce(playerId, 'drawGive', 'Dealt a card', target: target);
+      return;
+    } else if (id == 'returnDeck') {
+      checkSelection(playerId, cards);
+      removeCards(playerId, cards);
+      deck.addAll(cards);
+      deck.shuffle(random);
+      _status = '$name shuffled cards into the draw pile.';
+      announce(
+        playerId,
+        'returnDeck',
+        'Returned cards to deck',
+        count: cards.length,
+      );
+      return;
+    } else if (id.startsWith('tableGive:') || id.startsWith('tableDeck:')) {
+      final parts = id.split(':');
+      final toDeck = parts.first == 'tableDeck';
+      require(cards.isEmpty && parts.length >= 2, 'Invalid table action');
+      final slot = int.tryParse(parts[1]);
+      require(
+        slot != null && slot >= 0 && slot < _pile.length,
+        'Unknown table slot',
+      );
+      final target = toDeck ? null : parts.skip(2).join(':');
+      require(
+        toDeck
+            ? parts.length == 2
+            : target != playerId && hands.containsKey(target),
+        'Unknown recipient',
+      );
+      final card = _pile.removeAt(slot!);
+      if (toDeck) {
+        deck.add(card.id);
+        deck.shuffle(random);
+        _status = '$name returned a table card to the draw pile.';
+        announce(playerId, 'tableDeck', 'Returned a table card to deck');
+      } else {
+        final recipient = target!;
+        handOf(recipient).add(card.id);
+        _status = '$name gave a table card to ${nameOf(recipient)}.';
+        announce(playerId, 'tableGive', 'Gave a table card', target: recipient);
+      }
+      return;
+    } else if (id == 'draw') {
+      require(cards.isEmpty, 'No card selection expected');
       draw(playerId);
       _status = '$name drew a card.';
     } else if (id == 'drawTable') {
@@ -189,12 +245,13 @@ class FreePlay extends StandardCardGame {
     status: _status,
     hand: List.of(handOf(playerId)),
     table: _pile.map((c) => c.faceUp ? c.id : 'back').toList(),
-    tableLabel: 'Table · ${_pile.length} cards (top at right)',
+    tableLabel: 'Table · ${_pile.length} cards',
     info: 'Draw pile: ${deck.length}',
     gameData: {
       'drawCount': deck.length,
       'cardBack': options.cardBack,
       'cardSet': options.cardSet,
+      'stackedTable': options.stackedTable,
       'cardBackAsset': options.asset('back'),
       'tableSlots': [for (var i = 0; i < _pile.length; i++) i],
     },
@@ -203,10 +260,14 @@ class FreePlay extends StandardCardGame {
       if (deck.isNotEmpty) ...[
         actionButton('draw', 'Draw card'),
         actionButton('drawTable', 'Draw face up to table'),
+        for (final p in players)
+          if (p.id != playerId)
+            actionButton('drawGive:${p.id}', 'Deal to ${p.name}'),
       ],
       if (handOf(playerId).isNotEmpty) ...[
         actionButton('play', 'Play face up', selection: true),
         actionButton('playHidden', 'Play face down', selection: true),
+        actionButton('returnDeck', 'Shuffle into draw pile', selection: true),
         for (final p in players)
           if (p.id != playerId)
             actionButton('give:${p.id}', 'Give to ${p.name}', selection: true),
@@ -217,6 +278,10 @@ class FreePlay extends StandardCardGame {
         for (var i = 0; i < _pile.length; i++) ...[
           actionButton('take:$i', 'Take card into hand'),
           actionButton('flip:$i', 'Flip card'),
+          actionButton('tableDeck:$i', 'Shuffle into draw pile'),
+          for (final p in players)
+            if (p.id != playerId)
+              actionButton('tableGive:$i:${p.id}', 'Give to ${p.name}'),
         ],
       ],
       if (playerId == 'host') ...[

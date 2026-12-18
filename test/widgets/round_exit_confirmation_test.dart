@@ -8,6 +8,7 @@ import 'package:localplay/core/services/app_settings.dart';
 import 'package:localplay/features/play_game/game_page.dart';
 import 'package:localplay/features/play_game/games/blackjack/blackjack_definition.dart';
 import 'package:localplay/features/play_game/games/free_play/free_play_definition.dart';
+import 'package:localplay/features/play_game/games/blackjack/blackjack.dart';
 
 // Route, Hero and dialog transitions are finite, but some UI animations
 // can keep scheduling frames indefinitely. Advance a fixed number of frames
@@ -18,6 +19,17 @@ Future<void> pumpNavigation(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 100));
   }
   await tester.pump();
+}
+
+class SingleRoundBlackjackDefinition extends BlackjackDefinition {
+  const SingleRoundBlackjackDefinition();
+
+  @override
+  TableGame createGame(
+    List<TablePlayer> players,
+    Random random, {
+    int initialHandSize = 5,
+  }) => Blackjack(players, random, continuous: false);
 }
 
 void main() {
@@ -56,7 +68,10 @@ void main() {
   testWidgets('Finished round returns directly without confirmation', (
     tester,
   ) async {
-    final session = GameSession(const BlackjackDefinition(), random: Random(7));
+    final session = GameSession(
+      const SingleRoundBlackjackDefinition(),
+      random: Random(7),
+    );
     addTearDown(session.close);
     session.start();
     const host = GameSession.hostId;

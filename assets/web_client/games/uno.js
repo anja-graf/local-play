@@ -48,12 +48,13 @@ export function createUnoView() {
       const redundant = a => (a.id === 'draw' && state.gameData?.drawCount !== 0 && !a.label.toLowerCase().includes('pass')) || (a.id === 'play' && !card);
       renderActions({...state, actions: showButtons ? actions : actions.filter(a => !redundant(a))}, {busy, selected, onAction});
       if (!showButtons && actions.length && actions.every(redundant)) $('actions').replaceChildren();
-      if (actions.some(redundant)) {
+      if (showButtons || actions.some(redundant)) {
         const toggle = document.createElement('button'); toggle.type = 'button';
         toggle.textContent = showButtons ? gameText('Hide action buttons') : gameText('Show action buttons');
         toggle.onclick = () => { showButtons = !showButtons; rerender(); };
         $('actions').prepend(toggle);
       }
+      return {showGestureHints: showButtons};
     },
   };
 }

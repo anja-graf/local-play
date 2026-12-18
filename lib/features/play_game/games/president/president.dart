@@ -43,6 +43,12 @@ class President extends StandardCardGame {
     _runBots();
   }
   int _value(String card) => _order.indexOf(rankOf(card));
+
+  bool _beats(List<String> cards) =>
+      _table.isEmpty ||
+      (cards.length == 4 && _table.length != 4) ||
+      (cards.length == _table.length &&
+          _value(cards.first) > _value(_table.first));
   List<String> get _active => players
       .map((p) => p.id)
       .where((id) => !_placements.contains(id))
@@ -81,9 +87,8 @@ class President extends StandardCardGame {
       );
       if (_table.isNotEmpty) {
         require(
-          cards.length == _table.length &&
-              _value(cards.first) > _value(_table.first),
-          'Play the same number of cards with a higher rank',
+          _beats(cards),
+          'Play a higher matching group or a four-card bomb',
         );
       }
       removeCards(id, cards);
@@ -147,6 +152,9 @@ class President extends StandardCardGame {
           break;
         }
       }
+      choice ??= groups.values
+          .where((group) => group.length == 4 && _beats(group))
+          .firstOrNull;
       _move(
         _turn,
         choice == null
@@ -166,7 +174,7 @@ class President extends StandardCardGame {
       if (finished) 'winnerIds': [_placements.first],
     },
     tableLabel: 'Current trick',
-    info: '3 low · 2 high. Match group size and beat rank. Pass until next trick.',
+    info: '3 low · 2 high. Match group size and beat rank. Four equal cards beat any smaller group. Pass until next trick.',
     publicPlayers: cardPlayers(
       turn: finished ? null : _turn,
       notes: {

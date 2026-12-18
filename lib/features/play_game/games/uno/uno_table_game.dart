@@ -45,7 +45,7 @@ class UnoTableGame extends TableGame {
 
   late final UnoGame _game;
 
-  RobotDifficulty _difficulty = RobotDifficulty.medium;
+  final RobotDifficulty _difficulty;
 
   /// Recent events, newest last.
   final List<String> _log = [];
@@ -54,7 +54,9 @@ class UnoTableGame extends TableGame {
     List<TablePlayer> players,
     Random random, {
     UnoRules rules = const UnoRules(),
-  }) : super(players, random) {
+    RobotDifficulty botDifficulty = RobotDifficulty.medium,
+  }) : _difficulty = botDifficulty,
+       super(players, random) {
     require(
       players.length >= minPlayers && players.length <= maxPlayers,
       'UNO requires $minPlayers–$maxPlayers players',
@@ -114,17 +116,6 @@ class UnoTableGame extends TableGame {
     return index;
   }
 
-  String _difficultyLabel(RobotDifficulty d) {
-    switch (d) {
-      case RobotDifficulty.easy:
-        return 'Easy';
-      case RobotDifficulty.medium:
-        return 'Medium';
-      case RobotDifficulty.hard:
-        return 'Hard';
-    }
-  }
-
   List<ActionView> _mainActions(int index) {
     if (_pendingUno) {
       return index == _game.unoPlayerIndex
@@ -150,35 +141,24 @@ class UnoTableGame extends TableGame {
             'Play wild: ${color.name}',
             selection: true,
           ),
-      ActionView(
-        'draw',
-        _game.pendingDraw > 0
-            ? 'Draw ${_game.pendingDraw} cards'
-            : _game.canDraw
-            ? 'Draw card'
-            : 'Pass (empty pile)',
-      ),
+      if (_game.awaitingDrawDecision)
+        const ActionView('pass', 'Pass')
+      else
+        ActionView(
+          'draw',
+          _game.pendingDraw > 0
+              ? 'Draw ${_game.pendingDraw} cards'
+              : _game.canDraw
+              ? 'Draw card'
+              : 'Pass (empty pile)',
+        ),
     ];
   }
 
   List<ActionView> _actions(int index) {
     if (!canStillPlay(players[index].id) || players[index].bot) return const [];
 
-    final actions = <ActionView>[..._mainActions(index)];
-
-    // Bot difficulty can be changed at any time.
-    if (players.any((p) => p.bot)) {
-      for (final d in RobotDifficulty.values) {
-        actions.add(
-          ActionView(
-            'difficulty_${d.name}',
-            '${d == _difficulty ? "● " : ""}${_difficultyLabel(d)}',
-          ),
-        );
-      }
-    }
-
-    return actions;
+    return _mainActions(index);
   }
 
   @override
@@ -191,17 +171,6 @@ class UnoTableGame extends TableGame {
       _actions(index).any((a) => a.id == action.id),
       'Action not available',
     );
-
-    if (action.id.startsWith('difficulty_')) {
-      require(action.cards.isEmpty, 'No card selection expected');
-      final name = action.id.substring('difficulty_'.length);
-      final matches = RobotDifficulty.values.where((d) => d.name == name);
-      require(matches.isNotEmpty, 'Unknown difficulty');
-      if (_difficulty == matches.first) return;
-      _difficulty = matches.first;
-      _record('Bot difficulty set to ${_difficultyLabel(_difficulty)}');
-      return;
-    }
 
     final beforeCount = _game.players[index].hand.length;
     final beforeHands = [for (final p in _game.players) p.hand.length];
@@ -217,6 +186,10 @@ class UnoTableGame extends TableGame {
       case 'catch_uno':
         require(action.cards.isEmpty, 'No card selection expected');
         _game.catchUno(index);
+        break;
+      case 'pass':
+        require(action.cards.isEmpty, 'No card selection expected');
+        _game.passAfterDraw();
         break;
       case 'draw':
         require(action.cards.isEmpty, 'No card selection expected');
@@ -278,6 +251,8 @@ class UnoTableGame extends TableGame {
         count > 0 ? 'Drew $count card(s)' : 'Passed',
         count: count > 0 ? count : 1,
       );
+    } else if (action.id == 'pass') {
+      announce(playerId, 'pass', 'Passed');
     } else if (action.id == 'play' ||
         action.id == 'jumpIn' ||
         action.id.startsWith('play_')) {
@@ -391,7 +366,11 @@ class UnoTableGame extends TableGame {
 
     if (playable.isEmpty) {
       final before = hand.length;
-      _game.drawCard();
+      if (_game.awaitingDrawDecision) {
+        _game.passAfterDraw();
+      } else {
+        _game.drawCard();
+      }
       final count = _game.players[index].hand.length - before;
       announce(
         players[index].id,

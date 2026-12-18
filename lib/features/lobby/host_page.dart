@@ -113,7 +113,8 @@ class _HostPageState extends State<HostPage> {
     }
   }
 
-  String get _gameUrl => 'http://${info?.hotspot.address ?? 'game.local'}/';
+  String get _gameUrl =>
+      'http://${info?.hotspot.address ?? 'game.local'}:8080/';
 
   void _showWebsiteQr() {
     final url = _gameUrl;
@@ -193,7 +194,7 @@ class _HostPageState extends State<HostPage> {
               children: [
                 Expanded(
                   child: SelectableText(
-                    info!.mdnsStarted ? 'http://game.local' : _gameUrl,
+                    info!.mdnsStarted ? 'http://game.local:8080' : _gameUrl,
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,

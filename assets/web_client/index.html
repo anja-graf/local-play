@@ -30,8 +30,16 @@
     <section id="cardSection" hidden>
       <h2 id="tableLabel">Table</h2>
       <div id="table" class="cards"></div>
-      <h2>Your hand</h2>
-      <div id="hand" class="cards"></div>
+      <div id="deckArea">
+      <div id="deck" hidden aria-label="Draw pile">
+        <div class="deck-card"></div>
+        <div class="deck-card"></div>
+        <div class="deck-card"></div>
+      </div>
+    </div>
+
+    <h2>Your hand</h2>
+    <div id="hand" class="cards"></div>
     </section>
     <div id="actions"></div>
     <footer><button id="leave" hidden>Leave lobby</button></footer>

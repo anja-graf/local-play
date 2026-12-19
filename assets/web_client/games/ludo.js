@@ -1,8 +1,11 @@
 import { $, renderPrivate, renderPlayers, renderActions, show } from '../widgets.js';
+import { creationDice3D, rollDice3D } from '../dice3d.js'
 
 const color = value => `#${(Number(value) >>> 0).toString(16).padStart(8, '0').slice(-6)}`;
 export function createLudoView() {
   let boardSection;
+  let lastDice;
+
   return {
     reset() { boardSection?.remove(); boardSection = undefined; },
     render(state, { busy, onAction }) {
@@ -46,9 +49,27 @@ export function createLudoView() {
           for (const piece of cell.children) piece.style.width = width;
         }
       }
-      const dice = document.createElement('p');
-      dice.className = 'ludo-dice'; dice.textContent = `Dice: ${data.dice ?? '–'}`;
-      boardSection.append(board, dice);
+      const diceChanged = lastDice !== undefined && data.dice != null && data.dice !== lastDice;
+
+      const diceArea = document.createElement('div');
+      diceArea.className = 'ludo-dice-area';
+
+      const dice = createDice3D(
+        Number.isInteger(data.dice) && data.dice >= 1 && data.dice <= 6
+          ? data.dice
+          : 1
+      );
+
+      if (diceChanged){rollDice3D(dice, data.data); }
+     
+      diceArea.append(diceLabel, dice);
+      lastDice = data.dice;
+
+      const boardWrapper = document.createElement('div');
+      boardWrapper.className = 'ludo-board-wrapper';
+
+      boardWrapper.append(board, diceArea);
+      boardSection.append(boardWrapper);      
       renderActions(state, { busy, onAction });
     },
   };

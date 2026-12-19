@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/game/game_model.dart';
 
 class ActionButtons extends StatelessWidget {
@@ -20,13 +21,18 @@ class ActionButtons extends StatelessWidget {
     if (actions.isEmpty && waiting) {
       return const Text('Waiting for other players…');
     }
-    return Wrap(spacing: 8, runSpacing: 8, children: [
-      for (final action in actions)
-        FilledButton(
-          onPressed: action.selection && !hasSelection
-              ? null : () => onAction(action),
-          child: Text(action.label),
-        ),
-    ]);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final action in actions)
+          FilledButton(
+            onPressed: action.selection && !hasSelection
+                ? null
+                : () => onAction(action),
+            child: Text(action.label),
+          ),
+      ],
+    );
   }
 }

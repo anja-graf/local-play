@@ -4,6 +4,14 @@ import { createDefaultView } from './games/default_game.js';
 import { createWerewolfView } from './games/werewolf.js';
 import { createUnoView } from './games/uno.js';
 import { createLudoView } from './games/ludo.js';
+import {
+  $,
+  text,
+  show,
+  clearGameWidgets,
+  renderPlayers,
+  animateCollectToDeck,
+} from './widgets.js';
 
 const api = new ClientApi();
 const gameViews = {
@@ -66,8 +74,20 @@ function render() {
     activeView = (gameViews[activeType] ?? createDefaultView)();
   }
   const displayedVersion = state.version;
-  activeView.render(state, { busy, rerender: render,
-    onAction: action => perform(action, displayedVersion) });
+
+  const updateView = () => {
+    activeView.render(state, {
+      busy,
+      rerender: render,
+      onAction: action => perform(action, displayedVersion)
+    });
+  };
+
+  if (document.startViewTransition) {
+    document.startViewTransition(updateView);
+  } else {
+    updateView();
+  }
 }
 
 async function poll() {
@@ -92,8 +112,16 @@ async function perform(action, version) {
   operation++;
   render();
   fail('');
-  try {
-    acceptState(await api.send('action', { ...action, version }));
+    try {
+      const nextState = await api.send('action', {
+      ...action,
+      version,
+    });
+
+    if (action.id === 'collect') {
+      animateCollectToDeck();
+    }
+    acceptState(nextState);
     activeView?.reset();
     text('connection', 'Connected to local host');
   } catch (error) {

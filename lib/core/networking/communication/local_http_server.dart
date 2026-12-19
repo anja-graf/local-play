@@ -25,7 +25,7 @@ class LocalHttpServer {
   Future<void> start() async {
     if (_server != null) return;
 
-    final server = await HttpServer.bind(InternetAddress.anyIPv4, 8080);
+    final server = await HttpServer.bind(InternetAddress.anyIPv4, 80);
 
     _server = server;
     server.listen(_handle);
